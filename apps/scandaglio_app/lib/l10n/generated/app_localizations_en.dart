@@ -1,0 +1,798 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Scandaglio';
+
+  @override
+  String get workspaceDefaultName => 'My Kitchen';
+
+  @override
+  String get navRecipes => 'Recipes';
+
+  @override
+  String get navPurchases => 'Purchases';
+
+  @override
+  String get navIngredients => 'Ingredients';
+
+  @override
+  String get navGuide => 'How it works';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonOk => 'OK';
+
+  @override
+  String get commonEdit => 'Edit';
+
+  @override
+  String get commonDelete => 'Delete';
+
+  @override
+  String get commonAdd => 'Add';
+
+  @override
+  String get commonRemove => 'Remove';
+
+  @override
+  String get commonApply => 'Apply';
+
+  @override
+  String get commonLoading => 'Loading…';
+
+  @override
+  String get commonErrorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get commonLoadSample => 'Load Carbonara sample';
+
+  @override
+  String get commonSampleLoaded => 'Sample data loaded.';
+
+  @override
+  String commonDeleteConfirmTitle(String itemName) {
+    return 'Delete $itemName?';
+  }
+
+  @override
+  String get commonDeleteConfirmBody =>
+      'This removes the item from your lists.';
+
+  @override
+  String get commonNoPrice => 'No price yet (add in Purchases)';
+
+  @override
+  String get commonLearnHow => 'How it works';
+
+  @override
+  String commonPortionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count portions',
+      one: '1 portion',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonPortionsDecimal(String amount) {
+    return '$amount portions';
+  }
+
+  @override
+  String get dimensionMass => 'Weight (g / kg)';
+
+  @override
+  String get dimensionVolume => 'Volume (ml / l)';
+
+  @override
+  String get dimensionCount => 'Count (pc / dozen)';
+
+  @override
+  String get unitGram => 'g';
+
+  @override
+  String get unitKilogram => 'kg';
+
+  @override
+  String get unitMillilitre => 'ml';
+
+  @override
+  String get unitCentilitre => 'cl';
+
+  @override
+  String get unitDecilitre => 'dl';
+
+  @override
+  String get unitLitre => 'l';
+
+  @override
+  String get unitPiece => 'pc';
+
+  @override
+  String get unitDozen => 'dz';
+
+  @override
+  String get costingMethodLastPrice => 'Last price paid';
+
+  @override
+  String get costingMethodWeightedAverage => 'Weighted average';
+
+  @override
+  String get validationNameRequired => 'Please enter a name.';
+
+  @override
+  String get validationYieldOutOfRange =>
+      'Yield must be greater than 0% and at most 100%.';
+
+  @override
+  String get validationPortionsTooSmall => 'Portions must be at least 1.';
+
+  @override
+  String get validationLinesRequired => 'Add at least one line.';
+
+  @override
+  String get validationQuantityNotPositive =>
+      'Quantities must be greater than zero.';
+
+  @override
+  String get validationPriceNegative => 'Prices must not be negative.';
+
+  @override
+  String get validationUnknownIngredient =>
+      'Choose an ingredient for every line.';
+
+  @override
+  String get validationUnitDimensionMismatch =>
+      'Selected unit does not match the ingredient measurement type.';
+
+  @override
+  String get validationPercentageOutOfRange =>
+      'Percentage is outside the allowed range.';
+
+  @override
+  String get validationCurrencyMismatch =>
+      'Currency does not match the workspace currency.';
+
+  @override
+  String get validationCurrencyInvalid =>
+      'Enter a 3-letter ISO currency code (e.g. EUR).';
+
+  @override
+  String get validationInvalidNumber => 'Enter a valid number.';
+
+  @override
+  String get validationNotFound => 'This item could not be found.';
+
+  @override
+  String validationIngredientInUseRecipes(String recipes) {
+    return 'Cannot delete: still used in recipes ($recipes). Remove it there first.';
+  }
+
+  @override
+  String validationIngredientInUsePurchases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cannot delete: still used in $count purchases. Remove it there first.',
+      one: 'Cannot delete: still used in 1 purchase. Remove it there first.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String validationIngredientInUseBoth(String recipes, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cannot delete: still used in recipes ($recipes) and $count purchases. Remove it there first.',
+      one:
+          'Cannot delete: still used in recipes ($recipes) and 1 purchase. Remove it there first.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ingredientsTitle => 'Ingredients';
+
+  @override
+  String get ingredientsHintBanner =>
+      'Your pantry catalog — define each item and its trim yield % here. Prices and stock are entered in Purchases (not here) because grocery prices change each trip.';
+
+  @override
+  String get ingredientsAddButton => 'New ingredient';
+
+  @override
+  String get ingredientsEmptyTitle => 'No ingredients yet';
+
+  @override
+  String get ingredientsEmptyBody =>
+      'Ingredients are the items you cook with (no prices here). Add them with their usable yield % after trimming, then record what you bought and paid in Purchases.';
+
+  @override
+  String get ingredientsFormNewTitle => 'New ingredient';
+
+  @override
+  String get ingredientsFormEditTitle => 'Edit ingredient';
+
+  @override
+  String get ingredientsNameLabel => 'Ingredient name';
+
+  @override
+  String get ingredientsCategoryLabel => 'Category (optional)';
+
+  @override
+  String get ingredientsDimensionLabel => 'Measured by';
+
+  @override
+  String get ingredientsYieldLabel => 'Usable yield (%)';
+
+  @override
+  String get ingredientsYieldHelper =>
+      'Usable portion after trimming or peeling (100% = no waste, 90% = 10% trim). Prices come from Purchases.';
+
+  @override
+  String ingredientsYieldBadge(String percent) {
+    return 'Yield $percent';
+  }
+
+  @override
+  String ingredientsStockLabel(String quantity) {
+    return 'Usable stock: $quantity';
+  }
+
+  @override
+  String ingredientsEpCostLabel(String price, String unit) {
+    return 'Usable cost: $price/$unit';
+  }
+
+  @override
+  String ingredientsPaidToUsableCostLabel(
+    String paid,
+    String usable,
+    String unit,
+    String yield,
+  ) {
+    return 'Paid $paid/$unit → Usable $usable/$unit (÷ $yield)';
+  }
+
+  @override
+  String get purchasesTitle => 'Shopping lists & purchases';
+
+  @override
+  String get purchasesHintBanner =>
+      'This is where prices and stock live. Enter what you bought and paid on each trip — Scandaglio computes every ingredient\'s unit cost and updates how many plates your stock can make.';
+
+  @override
+  String get purchasesAddButton => 'New purchase';
+
+  @override
+  String get purchasesEmptyTitle => 'No purchases recorded';
+
+  @override
+  String get purchasesEmptyBody =>
+      'Enter your grocery receipts or supplier deliveries with pack sizes and prices here. Recipes automatically use these prices and quantities.';
+
+  @override
+  String get purchasesFormNewTitle => 'New shopping list';
+
+  @override
+  String get purchasesFormEditTitle => 'Edit shopping list';
+
+  @override
+  String get purchasesSupplierLabel => 'Supplier / store (optional)';
+
+  @override
+  String get purchasesDateLabel => 'Purchase date';
+
+  @override
+  String get purchasesNoteLabel => 'Note (optional)';
+
+  @override
+  String get purchasesLinesHeading => 'Bought items';
+
+  @override
+  String get purchasesAddLine => 'Add item';
+
+  @override
+  String get purchasesNewIngredientInline => 'Create ingredient';
+
+  @override
+  String get purchasesIngredientLabel => 'Ingredient';
+
+  @override
+  String get purchasesPackCountLabel => 'Packs';
+
+  @override
+  String get purchasesPackSizeLabel => 'Pack size';
+
+  @override
+  String get purchasesUnitLabel => 'Unit';
+
+  @override
+  String purchasesTotalPriceLabel(String currency) {
+    return 'Line total ($currency)';
+  }
+
+  @override
+  String purchasesUnitCostPreview(String price, String unit) {
+    return '$price/$unit paid';
+  }
+
+  @override
+  String get purchasesDefaultSupplier => 'Grocery run';
+
+  @override
+  String purchasesLineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get purchasesTotalLabel => 'Total';
+
+  @override
+  String get recipesTitle => 'Recipes & plate costing';
+
+  @override
+  String get recipesHintBanner =>
+      'Write each dish with cleaned (usable) amounts for 1 plate or a batch. Costs and available portions are calculated automatically from your Purchases.';
+
+  @override
+  String get recipesAddButton => 'New recipe';
+
+  @override
+  String get recipesEmptyTitle => 'No recipes yet';
+
+  @override
+  String get recipesEmptyBody =>
+      'Create a recipe for 1 portion or a whole batch to see exact food cost per plate, suggested menu prices, profit per plate, and how many portions your stock can make.';
+
+  @override
+  String get recipesFormNewTitle => 'New recipe';
+
+  @override
+  String get recipesFormEditTitle => 'Edit recipe';
+
+  @override
+  String get recipesNameLabel => 'Recipe name';
+
+  @override
+  String get recipesPortionsLabel => 'Portions yielded';
+
+  @override
+  String recipesQFactorLabel(String defaultPercent) {
+    return 'Q-factor % (blank = default $defaultPercent)';
+  }
+
+  @override
+  String recipesMenuPriceLabel(String currency) {
+    return 'Menu price incl. VAT ($currency, optional)';
+  }
+
+  @override
+  String get recipesNotesLabel => 'Notes (optional)';
+
+  @override
+  String get recipesLinesHeading => 'Ingredients (usable / cleaned amounts)';
+
+  @override
+  String get recipesAddLine => 'Add ingredient';
+
+  @override
+  String get recipesQuantityLabel => 'Usable quantity';
+
+  @override
+  String get recipesCardCostPerPlate => 'Cost / plate';
+
+  @override
+  String get recipesCardMenuPrice => 'Menu price';
+
+  @override
+  String get recipesCardFoodCost => 'Food cost';
+
+  @override
+  String get recipesCardProfit => 'Profit / plate';
+
+  @override
+  String get recipesCardMaxPortions => 'Stock allows';
+
+  @override
+  String get recipesUnpricedWarning =>
+      'Some ingredients have no purchase yet — add them in Purchases so the plate cost is complete.';
+
+  @override
+  String get recipesDetailNotFound => 'Recipe not found.';
+
+  @override
+  String get recipesTabCosting => 'Cost & scaling';
+
+  @override
+  String get recipesTabPricing => 'Pricing & profit';
+
+  @override
+  String get recipesTabProduction => 'Stock & leftovers';
+
+  @override
+  String get costingScaleHeading => 'Scale recipe';
+
+  @override
+  String get costingScalePortionsLabel => 'Target portions';
+
+  @override
+  String costingBaseYieldLabel(String portions) {
+    return 'Base recipe: $portions';
+  }
+
+  @override
+  String get costingSubtotalLabel => 'Ingredients subtotal';
+
+  @override
+  String costingQFactorRowLabel(String percent) {
+    return 'Q-factor ($percent — salt, oil, spices)';
+  }
+
+  @override
+  String costingBatchTotalLabel(String portions) {
+    return 'Total for $portions';
+  }
+
+  @override
+  String get costingTopDriverBadge => 'Top cost';
+
+  @override
+  String costingShareLabel(String percent) {
+    return '$percent of cost';
+  }
+
+  @override
+  String costingLineFormula(String qty, String price, String unit) {
+    return '$qty × $price/$unit usable';
+  }
+
+  @override
+  String costingFormulaSummary(
+    String subtotal,
+    String qFactorPercent,
+    String qFactorAmount,
+    String portions,
+    String perPortion,
+  ) {
+    return 'Formula: ($subtotal ingredients + $qFactorPercent Q-factor $qFactorAmount) ÷ $portions = $perPortion / plate';
+  }
+
+  @override
+  String get pricingSuggesterTitle => 'Suggest a selling price';
+
+  @override
+  String get pricingModeAddPercent => 'Add % on cost';
+
+  @override
+  String get pricingModeFoodCost => 'Target food cost %';
+
+  @override
+  String get pricingAddPercentInputLabel => '% added on top of cost (e.g. 200)';
+
+  @override
+  String get pricingFoodCostInputLabel =>
+      'Target food cost % of net price (e.g. 28)';
+
+  @override
+  String get pricingSuggestedNet => 'Net price (before VAT)';
+
+  @override
+  String pricingSuggestedGross(String vat) {
+    return 'Menu price (incl. $vat VAT)';
+  }
+
+  @override
+  String pricingFormulaAddPercent(
+    String cost,
+    String percent,
+    String net,
+    String vat,
+    String gross,
+  ) {
+    return 'Formula: $cost × (1 + $percent) = $net net · × (1 + $vat VAT) = $gross menu';
+  }
+
+  @override
+  String pricingFormulaFoodCost(
+    String cost,
+    String percent,
+    String net,
+    String vat,
+    String gross,
+  ) {
+    return 'Formula: $cost ÷ $percent = $net net · × (1 + $vat VAT) = $gross menu';
+  }
+
+  @override
+  String get pricingUseAsMenuPrice => 'Use as menu price';
+
+  @override
+  String get pricingAnalyzerTitle => 'Analyze your menu price';
+
+  @override
+  String pricingMenuPriceInputLabel(Object currency) {
+    return 'Menu price incl. VAT ($currency)';
+  }
+
+  @override
+  String get pricingSaveMenuPrice => 'Save menu price';
+
+  @override
+  String get pricingMenuPriceSaved => 'Menu price updated.';
+
+  @override
+  String get pricingNetPriceLabel => 'Net price (before VAT)';
+
+  @override
+  String pricingVatAmountLabel(String percent) {
+    return 'VAT ($percent)';
+  }
+
+  @override
+  String get pricingFoodCostLabel => 'Food cost %';
+
+  @override
+  String get pricingMarkupLabel => 'Added % on cost';
+
+  @override
+  String get pricingGrossProfitLabel => 'Profit / plate';
+
+  @override
+  String pricingFormulaAnalyze(
+    String gross,
+    String vat,
+    String net,
+    String cost,
+    String profit,
+  ) {
+    return 'Formula: $gross ÷ (1 + $vat VAT) = $net net · $net − $cost cost = $profit profit · Food cost = $cost ÷ $net';
+  }
+
+  @override
+  String pricingOverTargetWarning(String target) {
+    return 'Above your $target food cost target.';
+  }
+
+  @override
+  String pricingWithinTarget(String target) {
+    return 'Within your $target food cost target.';
+  }
+
+  @override
+  String get productionSummaryTitle => 'Maximum portions from stock';
+
+  @override
+  String get productionFormulaSummary =>
+      'Formula: Usable stock = Bought × Yield % · Max portions = lowest (Usable stock ÷ Needed per portion)';
+
+  @override
+  String get productionLimitingLabel => 'Runs out first';
+
+  @override
+  String get productionPlanHeading => 'Plan production & leftovers';
+
+  @override
+  String get productionPlanPortionsLabel => 'Portions to make';
+
+  @override
+  String productionSetToMax(int count) {
+    return 'Max ($count)';
+  }
+
+  @override
+  String get productionAvailableColumn => 'Usable stock';
+
+  @override
+  String get productionNeededColumn => 'Needed';
+
+  @override
+  String get productionLeftoverColumn => 'Leftover';
+
+  @override
+  String productionShortageBadge(String amount) {
+    return 'Short by $amount';
+  }
+
+  @override
+  String productionAllowsLabel(String amount) {
+    return 'Covers $amount';
+  }
+
+  @override
+  String get settingsTitle => 'Workspace settings';
+
+  @override
+  String get settingsHintBanner =>
+      'Defaults used across formulas: VAT is added to suggested menu prices and removed from menu prices before counting profit; Q-factor covers unmeasured salt, oil, and spices.';
+
+  @override
+  String get settingsWorkspaceNameLabel => 'Restaurant / workspace name';
+
+  @override
+  String get settingsCurrencyLabel => 'Currency (ISO code, e.g. EUR)';
+
+  @override
+  String get settingsVatLabel => 'Default VAT / IVA (%)';
+
+  @override
+  String get settingsTargetFoodCostLabel => 'Target food cost (%)';
+
+  @override
+  String get settingsDefaultQFactorLabel => 'Default Q-factor (%)';
+
+  @override
+  String get settingsCostingMethodLabel => 'Ingredient costing method';
+
+  @override
+  String get settingsSaved => 'Workspace settings saved.';
+
+  @override
+  String get guideTitle => 'How Scandaglio works';
+
+  @override
+  String get guideWorkflowHeading => 'How the 3 sections fit together';
+
+  @override
+  String get guideStep1Title =>
+      '1. Ingredients — your pantry catalog (no prices here)';
+
+  @override
+  String get guideStep1Body =>
+      'Add each product you cook with, how it is measured (weight, volume, or count), and its usable yield % after trimming/peeling (e.g. 90% if 10% is rind or waste). Prices are NOT stored here because grocery prices change every time you shop.';
+
+  @override
+  String get guideStep2Title =>
+      '2. Purchases — your shopping lists (this is where prices & stock live)';
+
+  @override
+  String get guideStep2Body =>
+      'Enter each grocery receipt or supplier delivery with pack sizes and what you paid (e.g. 1 kg Guanciale for €18.00, or 6 × 1 l Milk for €12.00). Scandaglio calculates each ingredient\'s unit cost from your purchases and adds the bought quantities to your kitchen stock.';
+
+  @override
+  String get guideStep3Title =>
+      '3. Recipes — your dishes (1 plate or N portions)';
+
+  @override
+  String get guideStep3Body =>
+      'List the cleaned, usable ingredient amounts needed for 1 portion (default) or a batch of N portions. Scandaglio pulls the latest (or average) price from Purchases, adjusts for trim yield, adds Q-factor for salt/oil/spices, and shows the exact cost of 1 plate.';
+
+  @override
+  String get guideStep4Title =>
+      '4. Pricing & Stock — profit per plate and leftovers';
+
+  @override
+  String get guideStep4Body =>
+      'Open any recipe to add a % on top of cost (or set a target food cost %) to get a VAT-included menu price, enter your actual menu price to see profit per plate, or check Stock & leftovers to see how many plates your purchases can make and what runs out first.';
+
+  @override
+  String get guideFormulasHeading => 'Formulas used everywhere';
+
+  @override
+  String get guideFormulaPaidUnitTitle => 'Paid unit price (from Purchases)';
+
+  @override
+  String get guideFormulaPaidUnitExpr =>
+      'Paid unit price = Line total ÷ Total bought';
+
+  @override
+  String get guideFormulaPaidUnitExample =>
+      'Example: 6 × 1 l Milk for €12.00 → €12.00 ÷ 6 l = €2.00 / l.';
+
+  @override
+  String get guideFormulaUsableUnitTitle =>
+      'Usable (edible) unit cost (trim adjustment)';
+
+  @override
+  String get guideFormulaUsableUnitExpr =>
+      'Usable unit cost = Paid unit price ÷ Yield %';
+
+  @override
+  String get guideFormulaUsableUnitExample =>
+      'Example: Guanciale bought at €18.00/kg with 90% yield (10% rind removed) → €18.00 ÷ 0.90 = €20.00 / kg usable.';
+
+  @override
+  String get guideFormulaPlateCostTitle => 'Cost per plate';
+
+  @override
+  String get guideFormulaPlateCostExpr =>
+      'Plate cost = (Sum of (Usable qty × Usable unit cost) × (1 + Q-factor %)) ÷ Portions';
+
+  @override
+  String get guideFormulaPlateCostExample =>
+      'Example (Carbonara): €1.98 ingredients × 1.03 (3% Q-factor) ÷ 1 portion = €2.04 / plate.';
+
+  @override
+  String get guideFormulaSuggestPriceTitle => 'Suggested menu price';
+
+  @override
+  String get guideFormulaSuggestPriceExpr =>
+      'Add % on cost: Net = Plate cost × (1 + Added %) · Target food cost %: Net = Plate cost ÷ Food cost % · Menu price = Net × (1 + VAT %)';
+
+  @override
+  String get guideFormulaSuggestPriceExample =>
+      'Example: €2.04 plate at 28% target food cost → €2.04 ÷ 0.28 = €7.28 net → × 1.10 (10% VAT) = €8.01 menu price.';
+
+  @override
+  String get guideFormulaProfitTitle => 'Profit & food cost % from menu price';
+
+  @override
+  String get guideFormulaProfitExpr =>
+      'Net = Menu price ÷ (1 + VAT %) · Profit / plate = Net − Plate cost · Food cost % = Plate cost ÷ Net · Added % = Profit ÷ Plate cost';
+
+  @override
+  String get guideFormulaProfitExample =>
+      'Example: €12.00 menu price (10% VAT) → €10.91 net − €2.04 cost = €8.87 profit / plate (18.7% food cost).';
+
+  @override
+  String get guideFormulaStockTitle => 'Portions from stock & leftovers';
+
+  @override
+  String get guideFormulaStockExpr =>
+      'Usable stock = Bought × Yield % · Max portions = lowest (Usable stock ÷ Needed per portion) · Leftover = Usable stock − (Portions × Needed per portion)';
+
+  @override
+  String get guideFormulaStockExample =>
+      'Example: 1 kg Spaghetti (100 g/plate → 10) limits Carbonara to 10 plates; 900 g usable Guanciale − 400 g used = 500 g leftover.';
+
+  @override
+  String get sampleSpaghetti => 'Spaghetti';
+
+  @override
+  String get sampleGuanciale => 'Guanciale';
+
+  @override
+  String get samplePecorino => 'Pecorino Romano';
+
+  @override
+  String get sampleEggs => 'Eggs';
+
+  @override
+  String get sampleCategoryPasta => 'Pasta';
+
+  @override
+  String get sampleCategoryMeat => 'Cured meat';
+
+  @override
+  String get sampleCategoryDairy => 'Dairy & cheese';
+
+  @override
+  String get sampleCategoryEggs => 'Eggs';
+
+  @override
+  String get sampleSupplier => 'Local Market';
+
+  @override
+  String get sampleRecipeName => 'Spaghetti alla carbonara';
+
+  @override
+  String get sampleRecipeNotes =>
+      'Worked example from DOMAIN.md (90% guanciale yield, 3% Q-factor, 10% IVA).';
+}

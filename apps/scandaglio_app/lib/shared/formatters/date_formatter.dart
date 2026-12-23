@@ -1,0 +1,12 @@
+import 'package:intl/intl.dart';
+
+/// Formats UTC instants in local time using the active locale (US-704).
+final class DateFormatter {
+  const DateFormatter(this.localeName);
+
+  final String localeName;
+
+  /// Short localized date, e.g. `Dec 22, 2026`.
+  String formatDate(DateTime utcDate) =>
+      DateFormat.yMMMd(localeName).format(utcDate.toLocal());
+}

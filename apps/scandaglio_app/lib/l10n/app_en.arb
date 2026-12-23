@@ -1,0 +1,1066 @@
+{
+  "@@locale": "en",
+  "appTitle": "Scandaglio",
+  "@appTitle": {
+    "description": "Application name shown in window title and app bar."
+  },
+  "workspaceDefaultName": "My Kitchen",
+  "@workspaceDefaultName": {
+    "description": "Default restaurant workspace name created on first launch."
+  },
+  "navRecipes": "Recipes",
+  "@navRecipes": {
+    "description": "Navigation label for the Recipes section."
+  },
+  "navPurchases": "Purchases",
+  "@navPurchases": {
+    "description": "Navigation label for the Purchases / shopping lists section."
+  },
+  "navIngredients": "Ingredients",
+  "@navIngredients": {
+    "description": "Navigation label for the Ingredients catalog section."
+  },
+  "navGuide": "How it works",
+  "@navGuide": {
+    "description": "Navigation label for the Guide and Formulas reference screen."
+  },
+  "navSettings": "Settings",
+  "@navSettings": {
+    "description": "Navigation label for the Workspace Settings section."
+  },
+  "commonSave": "Save",
+  "@commonSave": {
+    "description": "Generic save action button label."
+  },
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Generic cancel action button label."
+  },
+  "commonOk": "OK",
+  "@commonOk": {
+    "description": "Generic confirmation button on informational dialogs."
+  },
+  "commonEdit": "Edit",
+  "@commonEdit": {
+    "description": "Generic edit action tooltip or button."
+  },
+  "commonDelete": "Delete",
+  "@commonDelete": {
+    "description": "Generic delete action."
+  },
+  "commonAdd": "Add",
+  "@commonAdd": {
+    "description": "Generic add action label."
+  },
+  "commonRemove": "Remove",
+  "@commonRemove": {
+    "description": "Generic remove line tooltip."
+  },
+  "commonApply": "Apply",
+  "@commonApply": {
+    "description": "Apply a calculated suggestion."
+  },
+  "commonLoading": "Loading…",
+  "@commonLoading": {
+    "description": "Generic loading indicator text."
+  },
+  "commonErrorGeneric": "Something went wrong. Please try again.",
+  "@commonErrorGeneric": {
+    "description": "Fallback error message when an unexpected error occurs."
+  },
+  "commonLoadSample": "Load Carbonara sample",
+  "@commonLoadSample": {
+    "description": "Action to seed the worked example from DOMAIN.md."
+  },
+  "commonSampleLoaded": "Sample data loaded.",
+  "@commonSampleLoaded": {
+    "description": "Confirmation snackbar after loading the Carbonara sample."
+  },
+  "commonDeleteConfirmTitle": "Delete {itemName}?",
+  "@commonDeleteConfirmTitle": {
+    "description": "Dialog title asking confirmation before deleting an item.",
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      }
+    }
+  },
+  "commonDeleteConfirmBody": "This removes the item from your lists.",
+  "@commonDeleteConfirmBody": {
+    "description": "Confirmation explanation shown before deleting an item."
+  },
+  "commonNoPrice": "No price yet (add in Purchases)",
+  "@commonNoPrice": {
+    "description": "Badge shown when an ingredient has no purchase price yet."
+  },
+  "commonLearnHow": "How it works",
+  "@commonLearnHow": {
+    "description": "Compact button inside inline help banners linking to the Guide screen."
+  },
+  "commonPortionsCount": "{count, plural, =1{1 portion} other{{count} portions}}",
+  "@commonPortionsCount": {
+    "description": "Localized count of whole portions.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonPortionsDecimal": "{amount} portions",
+  "@commonPortionsDecimal": {
+    "description": "Localized label for fractional or decimal portion counts.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dimensionMass": "Weight (g / kg)",
+  "@dimensionMass": {
+    "description": "Mass measurement dimension label."
+  },
+  "dimensionVolume": "Volume (ml / l)",
+  "@dimensionVolume": {
+    "description": "Volume measurement dimension label."
+  },
+  "dimensionCount": "Count (pc / dozen)",
+  "@dimensionCount": {
+    "description": "Piece count measurement dimension label."
+  },
+  "unitGram": "g",
+  "@unitGram": {
+    "description": "Localized abbreviation for gram."
+  },
+  "unitKilogram": "kg",
+  "@unitKilogram": {
+    "description": "Localized abbreviation for kilogram."
+  },
+  "unitMillilitre": "ml",
+  "@unitMillilitre": {
+    "description": "Localized abbreviation for millilitre."
+  },
+  "unitCentilitre": "cl",
+  "@unitCentilitre": {
+    "description": "Localized abbreviation for centilitre."
+  },
+  "unitDecilitre": "dl",
+  "@unitDecilitre": {
+    "description": "Localized abbreviation for decilitre."
+  },
+  "unitLitre": "l",
+  "@unitLitre": {
+    "description": "Localized abbreviation for litre."
+  },
+  "unitPiece": "pc",
+  "@unitPiece": {
+    "description": "Localized abbreviation for single piece."
+  },
+  "unitDozen": "dz",
+  "@unitDozen": {
+    "description": "Localized abbreviation for dozen."
+  },
+  "costingMethodLastPrice": "Last price paid",
+  "@costingMethodLastPrice": {
+    "description": "Costing strategy that uses the latest purchase price."
+  },
+  "costingMethodWeightedAverage": "Weighted average",
+  "@costingMethodWeightedAverage": {
+    "description": "Costing strategy that averages cost across all purchases."
+  },
+  "validationNameRequired": "Please enter a name.",
+  "@validationNameRequired": {
+    "description": "Validation message when a required name field is blank."
+  },
+  "validationYieldOutOfRange": "Yield must be greater than 0% and at most 100%.",
+  "@validationYieldOutOfRange": {
+    "description": "Validation message when ingredient yield is outside (0, 100]."
+  },
+  "validationPortionsTooSmall": "Portions must be at least 1.",
+  "@validationPortionsTooSmall": {
+    "description": "Validation message when recipe portions are below 1."
+  },
+  "validationLinesRequired": "Add at least one line.",
+  "@validationLinesRequired": {
+    "description": "Validation message when a purchase or recipe has no lines."
+  },
+  "validationQuantityNotPositive": "Quantities must be greater than zero.",
+  "@validationQuantityNotPositive": {
+    "description": "Validation message when a line quantity or pack count is <= 0."
+  },
+  "validationPriceNegative": "Prices must not be negative.",
+  "@validationPriceNegative": {
+    "description": "Validation message when a price is negative."
+  },
+  "validationUnknownIngredient": "Choose an ingredient for every line.",
+  "@validationUnknownIngredient": {
+    "description": "Validation message when a line references no valid ingredient."
+  },
+  "validationUnitDimensionMismatch": "Selected unit does not match the ingredient measurement type.",
+  "@validationUnitDimensionMismatch": {
+    "description": "Validation message when a line unit conflicts with the ingredient dimension."
+  },
+  "validationPercentageOutOfRange": "Percentage is outside the allowed range.",
+  "@validationPercentageOutOfRange": {
+    "description": "Validation message when a percentage is invalid."
+  },
+  "validationCurrencyMismatch": "Currency does not match the workspace currency.",
+  "@validationCurrencyMismatch": {
+    "description": "Validation message when money currency mismatches workspace."
+  },
+  "validationCurrencyInvalid": "Enter a 3-letter ISO currency code (e.g. EUR).",
+  "@validationCurrencyInvalid": {
+    "description": "Validation message when currency code is invalid."
+  },
+  "validationInvalidNumber": "Enter a valid number.",
+  "@validationInvalidNumber": {
+    "description": "Validation message when numeric text cannot be parsed."
+  },
+  "validationNotFound": "This item could not be found.",
+  "@validationNotFound": {
+    "description": "Error shown when trying to update a missing record."
+  },
+  "validationIngredientInUseRecipes": "Cannot delete: still used in recipes ({recipes}). Remove it there first.",
+  "@validationIngredientInUseRecipes": {
+    "description": "Error shown when deleting an ingredient still referenced by recipes.",
+    "placeholders": {
+      "recipes": {
+        "type": "String"
+      }
+    }
+  },
+  "validationIngredientInUsePurchases": "{count, plural, =1{Cannot delete: still used in 1 purchase. Remove it there first.} other{Cannot delete: still used in {count} purchases. Remove it there first.}}",
+  "@validationIngredientInUsePurchases": {
+    "description": "Error shown when deleting an ingredient still referenced by purchases.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "validationIngredientInUseBoth": "{count, plural, =1{Cannot delete: still used in recipes ({recipes}) and 1 purchase. Remove it there first.} other{Cannot delete: still used in recipes ({recipes}) and {count} purchases. Remove it there first.}}",
+  "@validationIngredientInUseBoth": {
+    "description": "Error shown when deleting an ingredient still referenced by both recipes and purchases.",
+    "placeholders": {
+      "recipes": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ingredientsTitle": "Ingredients",
+  "@ingredientsTitle": {
+    "description": "Title of the ingredients screen."
+  },
+  "ingredientsHintBanner": "Your pantry catalog — define each item and its trim yield % here. Prices and stock are entered in Purchases (not here) because grocery prices change each trip.",
+  "@ingredientsHintBanner": {
+    "description": "Inline explanation at the top of the Ingredients screen."
+  },
+  "ingredientsAddButton": "New ingredient",
+  "@ingredientsAddButton": {
+    "description": "Button to open the create ingredient dialog."
+  },
+  "ingredientsEmptyTitle": "No ingredients yet",
+  "@ingredientsEmptyTitle": {
+    "description": "Empty state heading on the ingredients screen."
+  },
+  "ingredientsEmptyBody": "Ingredients are the items you cook with (no prices here). Add them with their usable yield % after trimming, then record what you bought and paid in Purchases.",
+  "@ingredientsEmptyBody": {
+    "description": "Empty state explanation on the ingredients screen."
+  },
+  "ingredientsFormNewTitle": "New ingredient",
+  "@ingredientsFormNewTitle": {
+    "description": "Dialog title for creating an ingredient."
+  },
+  "ingredientsFormEditTitle": "Edit ingredient",
+  "@ingredientsFormEditTitle": {
+    "description": "Dialog title for editing an ingredient."
+  },
+  "ingredientsNameLabel": "Ingredient name",
+  "@ingredientsNameLabel": {
+    "description": "Label for ingredient name field."
+  },
+  "ingredientsCategoryLabel": "Category (optional)",
+  "@ingredientsCategoryLabel": {
+    "description": "Label for ingredient category field."
+  },
+  "ingredientsDimensionLabel": "Measured by",
+  "@ingredientsDimensionLabel": {
+    "description": "Label for ingredient measurement dimension selector."
+  },
+  "ingredientsYieldLabel": "Usable yield (%)",
+  "@ingredientsYieldLabel": {
+    "description": "Label for ingredient yield percentage field."
+  },
+  "ingredientsYieldHelper": "Usable portion after trimming or peeling (100% = no waste, 90% = 10% trim). Prices come from Purchases.",
+  "@ingredientsYieldHelper": {
+    "description": "Helper explaining AP to EP yield percentage and where prices live."
+  },
+  "ingredientsYieldBadge": "Yield {percent}",
+  "@ingredientsYieldBadge": {
+    "description": "Short badge showing ingredient yield percentage.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "ingredientsStockLabel": "Usable stock: {quantity}",
+  "@ingredientsStockLabel": {
+    "description": "Shows edible-portion stock on hand for an ingredient.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "ingredientsEpCostLabel": "Usable cost: {price}/{unit}",
+  "@ingredientsEpCostLabel": {
+    "description": "Shows edible-portion unit cost per display unit.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "ingredientsPaidToUsableCostLabel": "Paid {paid}/{unit} → Usable {usable}/{unit} (÷ {yield})",
+  "@ingredientsPaidToUsableCostLabel": {
+    "description": "Shows both paid price and trim-adjusted usable cost when yield is below 100%.",
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "usable": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "yield": {
+        "type": "String"
+      }
+    }
+  },
+  "purchasesTitle": "Shopping lists & purchases",
+  "@purchasesTitle": {
+    "description": "Title of the purchases screen."
+  },
+  "purchasesHintBanner": "This is where prices and stock live. Enter what you bought and paid on each trip — Scandaglio computes every ingredient's unit cost and updates how many plates your stock can make.",
+  "@purchasesHintBanner": {
+    "description": "Inline explanation at the top of the Purchases screen."
+  },
+  "purchasesAddButton": "New purchase",
+  "@purchasesAddButton": {
+    "description": "Button to create a new purchase / shopping list."
+  },
+  "purchasesEmptyTitle": "No purchases recorded",
+  "@purchasesEmptyTitle": {
+    "description": "Empty state heading on purchases screen."
+  },
+  "purchasesEmptyBody": "Enter your grocery receipts or supplier deliveries with pack sizes and prices here. Recipes automatically use these prices and quantities.",
+  "@purchasesEmptyBody": {
+    "description": "Empty state description on purchases screen."
+  },
+  "purchasesFormNewTitle": "New shopping list",
+  "@purchasesFormNewTitle": {
+    "description": "Dialog title for creating a purchase."
+  },
+  "purchasesFormEditTitle": "Edit shopping list",
+  "@purchasesFormEditTitle": {
+    "description": "Dialog title for editing a purchase."
+  },
+  "purchasesSupplierLabel": "Supplier / store (optional)",
+  "@purchasesSupplierLabel": {
+    "description": "Label for supplier name input."
+  },
+  "purchasesDateLabel": "Purchase date",
+  "@purchasesDateLabel": {
+    "description": "Label for purchase date picker."
+  },
+  "purchasesNoteLabel": "Note (optional)",
+  "@purchasesNoteLabel": {
+    "description": "Label for purchase note input."
+  },
+  "purchasesLinesHeading": "Bought items",
+  "@purchasesLinesHeading": {
+    "description": "Section heading for purchase lines."
+  },
+  "purchasesAddLine": "Add item",
+  "@purchasesAddLine": {
+    "description": "Button to add a line to a purchase."
+  },
+  "purchasesNewIngredientInline": "Create ingredient",
+  "@purchasesNewIngredientInline": {
+    "description": "Button inside purchase form to create a missing ingredient inline."
+  },
+  "purchasesIngredientLabel": "Ingredient",
+  "@purchasesIngredientLabel": {
+    "description": "Dropdown label for selecting an ingredient in a purchase line."
+  },
+  "purchasesPackCountLabel": "Packs",
+  "@purchasesPackCountLabel": {
+    "description": "Label for number of packs bought."
+  },
+  "purchasesPackSizeLabel": "Pack size",
+  "@purchasesPackSizeLabel": {
+    "description": "Label for size of each pack."
+  },
+  "purchasesUnitLabel": "Unit",
+  "@purchasesUnitLabel": {
+    "description": "Label for unit dropdown."
+  },
+  "purchasesTotalPriceLabel": "Line total ({currency})",
+  "@purchasesTotalPriceLabel": {
+    "description": "Label for total price paid on a purchase line.",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "purchasesUnitCostPreview": "{price}/{unit} paid",
+  "@purchasesUnitCostPreview": {
+    "description": "Live paid unit cost preview inside purchase line editor.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "purchasesDefaultSupplier": "Grocery run",
+  "@purchasesDefaultSupplier": {
+    "description": "Fallback display title when a purchase has no supplier name."
+  },
+  "purchasesLineCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@purchasesLineCount": {
+    "description": "Count of line items on a purchase.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchasesTotalLabel": "Total",
+  "@purchasesTotalLabel": {
+    "description": "Label for total amount of a shopping list."
+  },
+  "recipesTitle": "Recipes & plate costing",
+  "@recipesTitle": {
+    "description": "Title of the recipes screen."
+  },
+  "recipesHintBanner": "Write each dish with cleaned (usable) amounts for 1 plate or a batch. Costs and available portions are calculated automatically from your Purchases.",
+  "@recipesHintBanner": {
+    "description": "Inline explanation at the top of the Recipes screen."
+  },
+  "recipesAddButton": "New recipe",
+  "@recipesAddButton": {
+    "description": "Button to create a new recipe."
+  },
+  "recipesEmptyTitle": "No recipes yet",
+  "@recipesEmptyTitle": {
+    "description": "Empty state title on the recipes screen."
+  },
+  "recipesEmptyBody": "Create a recipe for 1 portion or a whole batch to see exact food cost per plate, suggested menu prices, profit per plate, and how many portions your stock can make.",
+  "@recipesEmptyBody": {
+    "description": "Empty state body on the recipes screen."
+  },
+  "recipesFormNewTitle": "New recipe",
+  "@recipesFormNewTitle": {
+    "description": "Dialog title for creating a recipe."
+  },
+  "recipesFormEditTitle": "Edit recipe",
+  "@recipesFormEditTitle": {
+    "description": "Dialog title for editing a recipe."
+  },
+  "recipesNameLabel": "Recipe name",
+  "@recipesNameLabel": {
+    "description": "Label for recipe name field."
+  },
+  "recipesPortionsLabel": "Portions yielded",
+  "@recipesPortionsLabel": {
+    "description": "Label for number of portions a recipe yields."
+  },
+  "recipesQFactorLabel": "Q-factor % (blank = default {defaultPercent})",
+  "@recipesQFactorLabel": {
+    "description": "Label for recipe-specific Q-factor override.",
+    "placeholders": {
+      "defaultPercent": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesMenuPriceLabel": "Menu price incl. VAT ({currency}, optional)",
+  "@recipesMenuPriceLabel": {
+    "description": "Label for recipe menu price field.",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesNotesLabel": "Notes (optional)",
+  "@recipesNotesLabel": {
+    "description": "Label for recipe notes field."
+  },
+  "recipesLinesHeading": "Ingredients (usable / cleaned amounts)",
+  "@recipesLinesHeading": {
+    "description": "Section heading for recipe ingredient lines."
+  },
+  "recipesAddLine": "Add ingredient",
+  "@recipesAddLine": {
+    "description": "Button to add a line to a recipe."
+  },
+  "recipesQuantityLabel": "Usable quantity",
+  "@recipesQuantityLabel": {
+    "description": "Label for edible-portion quantity on a recipe line."
+  },
+  "recipesCardCostPerPlate": "Cost / plate",
+  "@recipesCardCostPerPlate": {
+    "description": "KPI label for plate food cost."
+  },
+  "recipesCardMenuPrice": "Menu price",
+  "@recipesCardMenuPrice": {
+    "description": "KPI label for menu selling price."
+  },
+  "recipesCardFoodCost": "Food cost",
+  "@recipesCardFoodCost": {
+    "description": "KPI label for food cost percentage."
+  },
+  "recipesCardProfit": "Profit / plate",
+  "@recipesCardProfit": {
+    "description": "KPI label for net profit per plate before overhead."
+  },
+  "recipesCardMaxPortions": "Stock allows",
+  "@recipesCardMaxPortions": {
+    "description": "KPI label for max portions producible from stock."
+  },
+  "recipesUnpricedWarning": "Some ingredients have no purchase yet — add them in Purchases so the plate cost is complete.",
+  "@recipesUnpricedWarning": {
+    "description": "Banner shown when at least one ingredient in a recipe lacks a purchase price."
+  },
+  "recipesDetailNotFound": "Recipe not found.",
+  "@recipesDetailNotFound": {
+    "description": "Fallback when navigating to an unknown recipe id."
+  },
+  "recipesTabCosting": "Cost & scaling",
+  "@recipesTabCosting": {
+    "description": "First tab in recipe detail: cost breakdown and portion scaling."
+  },
+  "recipesTabPricing": "Pricing & profit",
+  "@recipesTabPricing": {
+    "description": "Second tab in recipe detail: price suggestion and profit analysis."
+  },
+  "recipesTabProduction": "Stock & leftovers",
+  "@recipesTabProduction": {
+    "description": "Third tab in recipe detail: max portions, limiting ingredient, leftovers."
+  },
+  "costingScaleHeading": "Scale recipe",
+  "@costingScaleHeading": {
+    "description": "Heading for the portion scaler control."
+  },
+  "costingScalePortionsLabel": "Target portions",
+  "@costingScalePortionsLabel": {
+    "description": "Input label for target portions when scaling a recipe."
+  },
+  "costingBaseYieldLabel": "Base recipe: {portions}",
+  "@costingBaseYieldLabel": {
+    "description": "Subtitle showing how many portions the recipe is defined for.",
+    "placeholders": {
+      "portions": {
+        "type": "String"
+      }
+    }
+  },
+  "costingSubtotalLabel": "Ingredients subtotal",
+  "@costingSubtotalLabel": {
+    "description": "Row label for ingredient subtotal before Q-factor."
+  },
+  "costingQFactorRowLabel": "Q-factor ({percent} — salt, oil, spices)",
+  "@costingQFactorRowLabel": {
+    "description": "Row label for Q-factor seasoning/oil allowance.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "costingBatchTotalLabel": "Total for {portions}",
+  "@costingBatchTotalLabel": {
+    "description": "Row label for total cost of the scaled or base batch.",
+    "placeholders": {
+      "portions": {
+        "type": "String"
+      }
+    }
+  },
+  "costingTopDriverBadge": "Top cost",
+  "@costingTopDriverBadge": {
+    "description": "Badge highlighting the most expensive ingredient line(s) in a recipe."
+  },
+  "costingShareLabel": "{percent} of cost",
+  "@costingShareLabel": {
+    "description": "Line share of subtotal cost.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "costingLineFormula": "{qty} × {price}/{unit} usable",
+  "@costingLineFormula": {
+    "description": "Live per-line cost formula shown under each recipe ingredient.",
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "costingFormulaSummary": "Formula: ({subtotal} ingredients + {qFactorPercent} Q-factor {qFactorAmount}) ÷ {portions} = {perPortion} / plate",
+  "@costingFormulaSummary": {
+    "description": "Live formula showing how plate cost is computed.",
+    "placeholders": {
+      "subtotal": {
+        "type": "String"
+      },
+      "qFactorPercent": {
+        "type": "String"
+      },
+      "qFactorAmount": {
+        "type": "String"
+      },
+      "portions": {
+        "type": "String"
+      },
+      "perPortion": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingSuggesterTitle": "Suggest a selling price",
+  "@pricingSuggesterTitle": {
+    "description": "Card title for price suggestion calculator."
+  },
+  "pricingModeAddPercent": "Add % on cost",
+  "@pricingModeAddPercent": {
+    "description": "Price suggester mode adding a chosen percentage on top of plate cost."
+  },
+  "pricingModeFoodCost": "Target food cost %",
+  "@pricingModeFoodCost": {
+    "description": "Price suggester mode setting ingredient cost as a target percentage of net price."
+  },
+  "pricingAddPercentInputLabel": "% added on top of cost (e.g. 200)",
+  "@pricingAddPercentInputLabel": {
+    "description": "Input label when suggesting a price by adding % on top of cost."
+  },
+  "pricingFoodCostInputLabel": "Target food cost % of net price (e.g. 28)",
+  "@pricingFoodCostInputLabel": {
+    "description": "Input label when suggesting a price from target food cost %."
+  },
+  "pricingSuggestedNet": "Net price (before VAT)",
+  "@pricingSuggestedNet": {
+    "description": "Label for suggested selling price before VAT."
+  },
+  "pricingSuggestedGross": "Menu price (incl. {vat} VAT)",
+  "@pricingSuggestedGross": {
+    "description": "Label for suggested selling price including VAT.",
+    "placeholders": {
+      "vat": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingFormulaAddPercent": "Formula: {cost} × (1 + {percent}) = {net} net · × (1 + {vat} VAT) = {gross} menu",
+  "@pricingFormulaAddPercent": {
+    "description": "Live formula for Add % on cost price suggestion.",
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      },
+      "net": {
+        "type": "String"
+      },
+      "vat": {
+        "type": "String"
+      },
+      "gross": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingFormulaFoodCost": "Formula: {cost} ÷ {percent} = {net} net · × (1 + {vat} VAT) = {gross} menu",
+  "@pricingFormulaFoodCost": {
+    "description": "Live formula for Target food cost % price suggestion.",
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      },
+      "net": {
+        "type": "String"
+      },
+      "vat": {
+        "type": "String"
+      },
+      "gross": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingUseAsMenuPrice": "Use as menu price",
+  "@pricingUseAsMenuPrice": {
+    "description": "Button to save the suggested gross price onto the recipe."
+  },
+  "pricingAnalyzerTitle": "Analyze your menu price",
+  "@pricingAnalyzerTitle": {
+    "description": "Card title for analyzing a menu price."
+  },
+  "pricingMenuPriceInputLabel": "Menu price incl. VAT ({currency})",
+  "@pricingMenuPriceInputLabel": {
+    "description": "Input field for testing or saving a menu selling price."
+  },
+  "pricingSaveMenuPrice": "Save menu price",
+  "@pricingSaveMenuPrice": {
+    "description": "Button to persist the analyzed menu price on the recipe."
+  },
+  "pricingMenuPriceSaved": "Menu price updated.",
+  "@pricingMenuPriceSaved": {
+    "description": "Snackbar confirming recipe menu price was saved."
+  },
+  "pricingNetPriceLabel": "Net price (before VAT)",
+  "@pricingNetPriceLabel": {
+    "description": "Label for net price after removing VAT."
+  },
+  "pricingVatAmountLabel": "VAT ({percent})",
+  "@pricingVatAmountLabel": {
+    "description": "Label for VAT amount inside the menu price.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingFoodCostLabel": "Food cost %",
+  "@pricingFoodCostLabel": {
+    "description": "Label for computed food cost %."
+  },
+  "pricingMarkupLabel": "Added % on cost",
+  "@pricingMarkupLabel": {
+    "description": "Label for computed percentage added on top of plate cost."
+  },
+  "pricingGrossProfitLabel": "Profit / plate",
+  "@pricingGrossProfitLabel": {
+    "description": "Label for net selling price minus plate cost."
+  },
+  "pricingFormulaAnalyze": "Formula: {gross} ÷ (1 + {vat} VAT) = {net} net · {net} − {cost} cost = {profit} profit · Food cost = {cost} ÷ {net}",
+  "@pricingFormulaAnalyze": {
+    "description": "Live formula explaining how profit and food cost % are computed from menu price.",
+    "placeholders": {
+      "gross": {
+        "type": "String"
+      },
+      "vat": {
+        "type": "String"
+      },
+      "net": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      },
+      "profit": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingOverTargetWarning": "Above your {target} food cost target.",
+  "@pricingOverTargetWarning": {
+    "description": "Alert when actual food cost % exceeds workspace target.",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingWithinTarget": "Within your {target} food cost target.",
+  "@pricingWithinTarget": {
+    "description": "Confirmation when actual food cost % is at or below target.",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "productionSummaryTitle": "Maximum portions from stock",
+  "@productionSummaryTitle": {
+    "description": "Heading for production capability card."
+  },
+  "productionFormulaSummary": "Formula: Usable stock = Bought × Yield % · Max portions = lowest (Usable stock ÷ Needed per portion)",
+  "@productionFormulaSummary": {
+    "description": "Formula summary shown on the Stock & leftovers tab."
+  },
+  "productionLimitingLabel": "Runs out first",
+  "@productionLimitingLabel": {
+    "description": "Badge marking the ingredient that runs out first."
+  },
+  "productionPlanHeading": "Plan production & leftovers",
+  "@productionPlanHeading": {
+    "description": "Heading for interactive leftover planner."
+  },
+  "productionPlanPortionsLabel": "Portions to make",
+  "@productionPlanPortionsLabel": {
+    "description": "Input field for choosing how many portions to simulate."
+  },
+  "productionSetToMax": "Max ({count})",
+  "@productionSetToMax": {
+    "description": "Quick button to set planned portions to maximum available.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productionAvailableColumn": "Usable stock",
+  "@productionAvailableColumn": {
+    "description": "Label for available edible-portion stock."
+  },
+  "productionNeededColumn": "Needed",
+  "@productionNeededColumn": {
+    "description": "Label for required edible-portion quantity."
+  },
+  "productionLeftoverColumn": "Leftover",
+  "@productionLeftoverColumn": {
+    "description": "Label for remaining edible-portion quantity after production."
+  },
+  "productionShortageBadge": "Short by {amount}",
+  "@productionShortageBadge": {
+    "description": "Badge showing how much more of an ingredient is needed when stock is insufficient.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "productionAllowsLabel": "Covers {amount}",
+  "@productionAllowsLabel": {
+    "description": "Shows how many portions a single ingredient's stock covers.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTitle": "Workspace settings",
+  "@settingsTitle": {
+    "description": "Title of the settings screen."
+  },
+  "settingsHintBanner": "Defaults used across formulas: VAT is added to suggested menu prices and removed from menu prices before counting profit; Q-factor covers unmeasured salt, oil, and spices.",
+  "@settingsHintBanner": {
+    "description": "Inline explanation at the top of the Settings screen."
+  },
+  "settingsWorkspaceNameLabel": "Restaurant / workspace name",
+  "@settingsWorkspaceNameLabel": {
+    "description": "Label for workspace name field."
+  },
+  "settingsCurrencyLabel": "Currency (ISO code, e.g. EUR)",
+  "@settingsCurrencyLabel": {
+    "description": "Label for workspace currency input."
+  },
+  "settingsVatLabel": "Default VAT / IVA (%)",
+  "@settingsVatLabel": {
+    "description": "Label for workspace VAT rate field."
+  },
+  "settingsTargetFoodCostLabel": "Target food cost (%)",
+  "@settingsTargetFoodCostLabel": {
+    "description": "Label for workspace target food cost % field."
+  },
+  "settingsDefaultQFactorLabel": "Default Q-factor (%)",
+  "@settingsDefaultQFactorLabel": {
+    "description": "Label for workspace default Q-factor % field."
+  },
+  "settingsCostingMethodLabel": "Ingredient costing method",
+  "@settingsCostingMethodLabel": {
+    "description": "Label for selecting last price vs weighted average."
+  },
+  "settingsSaved": "Workspace settings saved.",
+  "@settingsSaved": {
+    "description": "Snackbar shown after saving workspace settings."
+  },
+  "guideTitle": "How Scandaglio works",
+  "@guideTitle": {
+    "description": "Title of the How it works / Formulas reference screen."
+  },
+  "guideWorkflowHeading": "How the 3 sections fit together",
+  "@guideWorkflowHeading": {
+    "description": "Heading for the step-by-step workflow card on the Guide screen."
+  },
+  "guideStep1Title": "1. Ingredients — your pantry catalog (no prices here)",
+  "@guideStep1Title": {
+    "description": "Workflow step 1 title on Guide screen."
+  },
+  "guideStep1Body": "Add each product you cook with, how it is measured (weight, volume, or count), and its usable yield % after trimming/peeling (e.g. 90% if 10% is rind or waste). Prices are NOT stored here because grocery prices change every time you shop.",
+  "@guideStep1Body": {
+    "description": "Workflow step 1 body explaining Ingredients vs Purchases."
+  },
+  "guideStep2Title": "2. Purchases — your shopping lists (this is where prices & stock live)",
+  "@guideStep2Title": {
+    "description": "Workflow step 2 title on Guide screen."
+  },
+  "guideStep2Body": "Enter each grocery receipt or supplier delivery with pack sizes and what you paid (e.g. 1 kg Guanciale for €18.00, or 6 × 1 l Milk for €12.00). Scandaglio calculates each ingredient's unit cost from your purchases and adds the bought quantities to your kitchen stock.",
+  "@guideStep2Body": {
+    "description": "Workflow step 2 body explaining Purchases."
+  },
+  "guideStep3Title": "3. Recipes — your dishes (1 plate or N portions)",
+  "@guideStep3Title": {
+    "description": "Workflow step 3 title on Guide screen."
+  },
+  "guideStep3Body": "List the cleaned, usable ingredient amounts needed for 1 portion (default) or a batch of N portions. Scandaglio pulls the latest (or average) price from Purchases, adjusts for trim yield, adds Q-factor for salt/oil/spices, and shows the exact cost of 1 plate.",
+  "@guideStep3Body": {
+    "description": "Workflow step 3 body explaining Recipes."
+  },
+  "guideStep4Title": "4. Pricing & Stock — profit per plate and leftovers",
+  "@guideStep4Title": {
+    "description": "Workflow step 4 title on Guide screen."
+  },
+  "guideStep4Body": "Open any recipe to add a % on top of cost (or set a target food cost %) to get a VAT-included menu price, enter your actual menu price to see profit per plate, or check Stock & leftovers to see how many plates your purchases can make and what runs out first.",
+  "@guideStep4Body": {
+    "description": "Workflow step 4 body explaining Pricing and Stock tabs."
+  },
+  "guideFormulasHeading": "Formulas used everywhere",
+  "@guideFormulasHeading": {
+    "description": "Heading for the Formulas reference card on the Guide screen."
+  },
+  "guideFormulaPaidUnitTitle": "Paid unit price (from Purchases)",
+  "@guideFormulaPaidUnitTitle": {
+    "description": "Formula name for AP unit price."
+  },
+  "guideFormulaPaidUnitExpr": "Paid unit price = Line total ÷ Total bought",
+  "@guideFormulaPaidUnitExpr": {
+    "description": "Formula expression for paid unit price."
+  },
+  "guideFormulaPaidUnitExample": "Example: 6 × 1 l Milk for €12.00 → €12.00 ÷ 6 l = €2.00 / l.",
+  "@guideFormulaPaidUnitExample": {
+    "description": "Worked example for paid unit price."
+  },
+  "guideFormulaUsableUnitTitle": "Usable (edible) unit cost (trim adjustment)",
+  "@guideFormulaUsableUnitTitle": {
+    "description": "Formula name for yield-adjusted usable unit cost."
+  },
+  "guideFormulaUsableUnitExpr": "Usable unit cost = Paid unit price ÷ Yield %",
+  "@guideFormulaUsableUnitExpr": {
+    "description": "Formula expression for usable unit cost."
+  },
+  "guideFormulaUsableUnitExample": "Example: Guanciale bought at €18.00/kg with 90% yield (10% rind removed) → €18.00 ÷ 0.90 = €20.00 / kg usable.",
+  "@guideFormulaUsableUnitExample": {
+    "description": "Worked example for yield adjustment."
+  },
+  "guideFormulaPlateCostTitle": "Cost per plate",
+  "@guideFormulaPlateCostTitle": {
+    "description": "Formula name for plate cost."
+  },
+  "guideFormulaPlateCostExpr": "Plate cost = (Sum of (Usable qty × Usable unit cost) × (1 + Q-factor %)) ÷ Portions",
+  "@guideFormulaPlateCostExpr": {
+    "description": "Formula expression for plate cost."
+  },
+  "guideFormulaPlateCostExample": "Example (Carbonara): €1.98 ingredients × 1.03 (3% Q-factor) ÷ 1 portion = €2.04 / plate.",
+  "@guideFormulaPlateCostExample": {
+    "description": "Worked example for plate cost."
+  },
+  "guideFormulaSuggestPriceTitle": "Suggested menu price",
+  "@guideFormulaSuggestPriceTitle": {
+    "description": "Formula name for suggested menu price."
+  },
+  "guideFormulaSuggestPriceExpr": "Add % on cost: Net = Plate cost × (1 + Added %) · Target food cost %: Net = Plate cost ÷ Food cost % · Menu price = Net × (1 + VAT %)",
+  "@guideFormulaSuggestPriceExpr": {
+    "description": "Formula expression for suggested price."
+  },
+  "guideFormulaSuggestPriceExample": "Example: €2.04 plate at 28% target food cost → €2.04 ÷ 0.28 = €7.28 net → × 1.10 (10% VAT) = €8.01 menu price.",
+  "@guideFormulaSuggestPriceExample": {
+    "description": "Worked example for suggested price."
+  },
+  "guideFormulaProfitTitle": "Profit & food cost % from menu price",
+  "@guideFormulaProfitTitle": {
+    "description": "Formula name for analyzing a menu price."
+  },
+  "guideFormulaProfitExpr": "Net = Menu price ÷ (1 + VAT %) · Profit / plate = Net − Plate cost · Food cost % = Plate cost ÷ Net · Added % = Profit ÷ Plate cost",
+  "@guideFormulaProfitExpr": {
+    "description": "Formula expression for profit and food cost %."
+  },
+  "guideFormulaProfitExample": "Example: €12.00 menu price (10% VAT) → €10.91 net − €2.04 cost = €8.87 profit / plate (18.7% food cost).",
+  "@guideFormulaProfitExample": {
+    "description": "Worked example for menu price analysis."
+  },
+  "guideFormulaStockTitle": "Portions from stock & leftovers",
+  "@guideFormulaStockTitle": {
+    "description": "Formula name for production planning and leftovers."
+  },
+  "guideFormulaStockExpr": "Usable stock = Bought × Yield % · Max portions = lowest (Usable stock ÷ Needed per portion) · Leftover = Usable stock − (Portions × Needed per portion)",
+  "@guideFormulaStockExpr": {
+    "description": "Formula expression for stock and leftovers."
+  },
+  "guideFormulaStockExample": "Example: 1 kg Spaghetti (100 g/plate → 10) limits Carbonara to 10 plates; 900 g usable Guanciale − 400 g used = 500 g leftover.",
+  "@guideFormulaStockExample": {
+    "description": "Worked example for stock and leftovers."
+  },
+  "sampleSpaghetti": "Spaghetti",
+  "@sampleSpaghetti": {
+    "description": "Sample ingredient name from DOMAIN.md worked example."
+  },
+  "sampleGuanciale": "Guanciale",
+  "@sampleGuanciale": {
+    "description": "Sample ingredient name from DOMAIN.md worked example."
+  },
+  "samplePecorino": "Pecorino Romano",
+  "@samplePecorino": {
+    "description": "Sample ingredient name from DOMAIN.md worked example."
+  },
+  "sampleEggs": "Eggs",
+  "@sampleEggs": {
+    "description": "Sample ingredient name from DOMAIN.md worked example."
+  },
+  "sampleCategoryPasta": "Pasta",
+  "@sampleCategoryPasta": {
+    "description": "Sample category name."
+  },
+  "sampleCategoryMeat": "Cured meat",
+  "@sampleCategoryMeat": {
+    "description": "Sample category name."
+  },
+  "sampleCategoryDairy": "Dairy & cheese",
+  "@sampleCategoryDairy": {
+    "description": "Sample category name."
+  },
+  "sampleCategoryEggs": "Eggs",
+  "@sampleCategoryEggs": {
+    "description": "Sample category name."
+  },
+  "sampleSupplier": "Local Market",
+  "@sampleSupplier": {
+    "description": "Sample purchase supplier name."
+  },
+  "sampleRecipeName": "Spaghetti alla carbonara",
+  "@sampleRecipeName": {
+    "description": "Sample recipe name from DOMAIN.md worked example."
+  },
+  "sampleRecipeNotes": "Worked example from DOMAIN.md (90% guanciale yield, 3% Q-factor, 10% IVA).",
+  "@sampleRecipeNotes": {
+    "description": "Notes attached to the sample Carbonara recipe."
+  }
+}

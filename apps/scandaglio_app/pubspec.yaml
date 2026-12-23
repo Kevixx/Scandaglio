@@ -1,0 +1,38 @@
+name: scandaglio_app
+description: Restaurant-grade food costing and production planning.
+publish_to: none
+version: 0.1.0+1
+
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  decimal: ^3.2.1
+  drift: ^2.32.0
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  go_router: ^17.5.0
+  intl: any
+  material_ui: ^1.14.0
+  meta: ^1.16.0
+  path: ^1.9.1
+  path_provider: ^2.1.5
+  scandaglio_core:
+    path: ../../packages/scandaglio_core
+  scandaglio_data:
+    path: ../../packages/scandaglio_data
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  mocktail: ^1.0.4
+  very_good_analysis: ^10.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true

@@ -1,0 +1,1408 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+
+  /// Application name shown in window title and app bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Scandaglio'**
+  String get appTitle;
+
+  /// Default restaurant workspace name created on first launch.
+  ///
+  /// In en, this message translates to:
+  /// **'My Kitchen'**
+  String get workspaceDefaultName;
+
+  /// Navigation label for the Recipes section.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipes'**
+  String get navRecipes;
+
+  /// Navigation label for the Purchases / shopping lists section.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get navPurchases;
+
+  /// Navigation label for the Ingredients catalog section.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients'**
+  String get navIngredients;
+
+  /// Navigation label for the Guide and Formulas reference screen.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get navGuide;
+
+  /// Navigation label for the Workspace Settings section.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// Generic save action button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get commonSave;
+
+  /// Generic cancel action button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// Generic confirmation button on informational dialogs.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get commonOk;
+
+  /// Generic edit action tooltip or button.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get commonEdit;
+
+  /// Generic delete action.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get commonDelete;
+
+  /// Generic add action label.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get commonAdd;
+
+  /// Generic remove line tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get commonRemove;
+
+  /// Apply a calculated suggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get commonApply;
+
+  /// Generic loading indicator text.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get commonLoading;
+
+  /// Fallback error message when an unexpected error occurs.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get commonErrorGeneric;
+
+  /// Action to seed the worked example from DOMAIN.md.
+  ///
+  /// In en, this message translates to:
+  /// **'Load Carbonara sample'**
+  String get commonLoadSample;
+
+  /// Confirmation snackbar after loading the Carbonara sample.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample data loaded.'**
+  String get commonSampleLoaded;
+
+  /// Dialog title asking confirmation before deleting an item.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {itemName}?'**
+  String commonDeleteConfirmTitle(String itemName);
+
+  /// Confirmation explanation shown before deleting an item.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the item from your lists.'**
+  String get commonDeleteConfirmBody;
+
+  /// Badge shown when an ingredient has no purchase price yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No price yet (add in Purchases)'**
+  String get commonNoPrice;
+
+  /// Compact button inside inline help banners linking to the Guide screen.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get commonLearnHow;
+
+  /// Localized count of whole portions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 portion} other{{count} portions}}'**
+  String commonPortionsCount(int count);
+
+  /// Localized label for fractional or decimal portion counts.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} portions'**
+  String commonPortionsDecimal(String amount);
+
+  /// Mass measurement dimension label.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (g / kg)'**
+  String get dimensionMass;
+
+  /// Volume measurement dimension label.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume (ml / l)'**
+  String get dimensionVolume;
+
+  /// Piece count measurement dimension label.
+  ///
+  /// In en, this message translates to:
+  /// **'Count (pc / dozen)'**
+  String get dimensionCount;
+
+  /// Localized abbreviation for gram.
+  ///
+  /// In en, this message translates to:
+  /// **'g'**
+  String get unitGram;
+
+  /// Localized abbreviation for kilogram.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get unitKilogram;
+
+  /// Localized abbreviation for millilitre.
+  ///
+  /// In en, this message translates to:
+  /// **'ml'**
+  String get unitMillilitre;
+
+  /// Localized abbreviation for centilitre.
+  ///
+  /// In en, this message translates to:
+  /// **'cl'**
+  String get unitCentilitre;
+
+  /// Localized abbreviation for decilitre.
+  ///
+  /// In en, this message translates to:
+  /// **'dl'**
+  String get unitDecilitre;
+
+  /// Localized abbreviation for litre.
+  ///
+  /// In en, this message translates to:
+  /// **'l'**
+  String get unitLitre;
+
+  /// Localized abbreviation for single piece.
+  ///
+  /// In en, this message translates to:
+  /// **'pc'**
+  String get unitPiece;
+
+  /// Localized abbreviation for dozen.
+  ///
+  /// In en, this message translates to:
+  /// **'dz'**
+  String get unitDozen;
+
+  /// Costing strategy that uses the latest purchase price.
+  ///
+  /// In en, this message translates to:
+  /// **'Last price paid'**
+  String get costingMethodLastPrice;
+
+  /// Costing strategy that averages cost across all purchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Weighted average'**
+  String get costingMethodWeightedAverage;
+
+  /// Validation message when a required name field is blank.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a name.'**
+  String get validationNameRequired;
+
+  /// Validation message when ingredient yield is outside (0, 100].
+  ///
+  /// In en, this message translates to:
+  /// **'Yield must be greater than 0% and at most 100%.'**
+  String get validationYieldOutOfRange;
+
+  /// Validation message when recipe portions are below 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Portions must be at least 1.'**
+  String get validationPortionsTooSmall;
+
+  /// Validation message when a purchase or recipe has no lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one line.'**
+  String get validationLinesRequired;
+
+  /// Validation message when a line quantity or pack count is <= 0.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantities must be greater than zero.'**
+  String get validationQuantityNotPositive;
+
+  /// Validation message when a price is negative.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices must not be negative.'**
+  String get validationPriceNegative;
+
+  /// Validation message when a line references no valid ingredient.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an ingredient for every line.'**
+  String get validationUnknownIngredient;
+
+  /// Validation message when a line unit conflicts with the ingredient dimension.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected unit does not match the ingredient measurement type.'**
+  String get validationUnitDimensionMismatch;
+
+  /// Validation message when a percentage is invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage is outside the allowed range.'**
+  String get validationPercentageOutOfRange;
+
+  /// Validation message when money currency mismatches workspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency does not match the workspace currency.'**
+  String get validationCurrencyMismatch;
+
+  /// Validation message when currency code is invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 3-letter ISO currency code (e.g. EUR).'**
+  String get validationCurrencyInvalid;
+
+  /// Validation message when numeric text cannot be parsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number.'**
+  String get validationInvalidNumber;
+
+  /// Error shown when trying to update a missing record.
+  ///
+  /// In en, this message translates to:
+  /// **'This item could not be found.'**
+  String get validationNotFound;
+
+  /// Error shown when deleting an ingredient still referenced by recipes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot delete: still used in recipes ({recipes}). Remove it there first.'**
+  String validationIngredientInUseRecipes(String recipes);
+
+  /// Error shown when deleting an ingredient still referenced by purchases.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Cannot delete: still used in 1 purchase. Remove it there first.} other{Cannot delete: still used in {count} purchases. Remove it there first.}}'**
+  String validationIngredientInUsePurchases(int count);
+
+  /// Error shown when deleting an ingredient still referenced by both recipes and purchases.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Cannot delete: still used in recipes ({recipes}) and 1 purchase. Remove it there first.} other{Cannot delete: still used in recipes ({recipes}) and {count} purchases. Remove it there first.}}'**
+  String validationIngredientInUseBoth(String recipes, int count);
+
+  /// Title of the ingredients screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients'**
+  String get ingredientsTitle;
+
+  /// Inline explanation at the top of the Ingredients screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pantry catalog — define each item and its trim yield % here. Prices and stock are entered in Purchases (not here) because grocery prices change each trip.'**
+  String get ingredientsHintBanner;
+
+  /// Button to open the create ingredient dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'New ingredient'**
+  String get ingredientsAddButton;
+
+  /// Empty state heading on the ingredients screen.
+  ///
+  /// In en, this message translates to:
+  /// **'No ingredients yet'**
+  String get ingredientsEmptyTitle;
+
+  /// Empty state explanation on the ingredients screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients are the items you cook with (no prices here). Add them with their usable yield % after trimming, then record what you bought and paid in Purchases.'**
+  String get ingredientsEmptyBody;
+
+  /// Dialog title for creating an ingredient.
+  ///
+  /// In en, this message translates to:
+  /// **'New ingredient'**
+  String get ingredientsFormNewTitle;
+
+  /// Dialog title for editing an ingredient.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit ingredient'**
+  String get ingredientsFormEditTitle;
+
+  /// Label for ingredient name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredient name'**
+  String get ingredientsNameLabel;
+
+  /// Label for ingredient category field.
+  ///
+  /// In en, this message translates to:
+  /// **'Category (optional)'**
+  String get ingredientsCategoryLabel;
+
+  /// Label for ingredient measurement dimension selector.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured by'**
+  String get ingredientsDimensionLabel;
+
+  /// Label for ingredient yield percentage field.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable yield (%)'**
+  String get ingredientsYieldLabel;
+
+  /// Helper explaining AP to EP yield percentage and where prices live.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable portion after trimming or peeling (100% = no waste, 90% = 10% trim). Prices come from Purchases.'**
+  String get ingredientsYieldHelper;
+
+  /// Short badge showing ingredient yield percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Yield {percent}'**
+  String ingredientsYieldBadge(String percent);
+
+  /// Shows edible-portion stock on hand for an ingredient.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable stock: {quantity}'**
+  String ingredientsStockLabel(String quantity);
+
+  /// Shows edible-portion unit cost per display unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable cost: {price}/{unit}'**
+  String ingredientsEpCostLabel(String price, String unit);
+
+  /// Shows both paid price and trim-adjusted usable cost when yield is below 100%.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {paid}/{unit} → Usable {usable}/{unit} (÷ {yield})'**
+  String ingredientsPaidToUsableCostLabel(
+    String paid,
+    String usable,
+    String unit,
+    String yield,
+  );
+
+  /// Title of the purchases screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping lists & purchases'**
+  String get purchasesTitle;
+
+  /// Inline explanation at the top of the Purchases screen.
+  ///
+  /// In en, this message translates to:
+  /// **'This is where prices and stock live. Enter what you bought and paid on each trip — Scandaglio computes every ingredient\'s unit cost and updates how many plates your stock can make.'**
+  String get purchasesHintBanner;
+
+  /// Button to create a new purchase / shopping list.
+  ///
+  /// In en, this message translates to:
+  /// **'New purchase'**
+  String get purchasesAddButton;
+
+  /// Empty state heading on purchases screen.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchases recorded'**
+  String get purchasesEmptyTitle;
+
+  /// Empty state description on purchases screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your grocery receipts or supplier deliveries with pack sizes and prices here. Recipes automatically use these prices and quantities.'**
+  String get purchasesEmptyBody;
+
+  /// Dialog title for creating a purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'New shopping list'**
+  String get purchasesFormNewTitle;
+
+  /// Dialog title for editing a purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit shopping list'**
+  String get purchasesFormEditTitle;
+
+  /// Label for supplier name input.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier / store (optional)'**
+  String get purchasesSupplierLabel;
+
+  /// Label for purchase date picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase date'**
+  String get purchasesDateLabel;
+
+  /// Label for purchase note input.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get purchasesNoteLabel;
+
+  /// Section heading for purchase lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought items'**
+  String get purchasesLinesHeading;
+
+  /// Button to add a line to a purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get purchasesAddLine;
+
+  /// Button inside purchase form to create a missing ingredient inline.
+  ///
+  /// In en, this message translates to:
+  /// **'Create ingredient'**
+  String get purchasesNewIngredientInline;
+
+  /// Dropdown label for selecting an ingredient in a purchase line.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredient'**
+  String get purchasesIngredientLabel;
+
+  /// Label for number of packs bought.
+  ///
+  /// In en, this message translates to:
+  /// **'Packs'**
+  String get purchasesPackCountLabel;
+
+  /// Label for size of each pack.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack size'**
+  String get purchasesPackSizeLabel;
+
+  /// Label for unit dropdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get purchasesUnitLabel;
+
+  /// Label for total price paid on a purchase line.
+  ///
+  /// In en, this message translates to:
+  /// **'Line total ({currency})'**
+  String purchasesTotalPriceLabel(String currency);
+
+  /// Live paid unit cost preview inside purchase line editor.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/{unit} paid'**
+  String purchasesUnitCostPreview(String price, String unit);
+
+  /// Fallback display title when a purchase has no supplier name.
+  ///
+  /// In en, this message translates to:
+  /// **'Grocery run'**
+  String get purchasesDefaultSupplier;
+
+  /// Count of line items on a purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String purchasesLineCount(int count);
+
+  /// Label for total amount of a shopping list.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get purchasesTotalLabel;
+
+  /// Title of the recipes screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipes & plate costing'**
+  String get recipesTitle;
+
+  /// Inline explanation at the top of the Recipes screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Write each dish with cleaned (usable) amounts for 1 plate or a batch. Costs and available portions are calculated automatically from your Purchases.'**
+  String get recipesHintBanner;
+
+  /// Button to create a new recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'New recipe'**
+  String get recipesAddButton;
+
+  /// Empty state title on the recipes screen.
+  ///
+  /// In en, this message translates to:
+  /// **'No recipes yet'**
+  String get recipesEmptyTitle;
+
+  /// Empty state body on the recipes screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a recipe for 1 portion or a whole batch to see exact food cost per plate, suggested menu prices, profit per plate, and how many portions your stock can make.'**
+  String get recipesEmptyBody;
+
+  /// Dialog title for creating a recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'New recipe'**
+  String get recipesFormNewTitle;
+
+  /// Dialog title for editing a recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit recipe'**
+  String get recipesFormEditTitle;
+
+  /// Label for recipe name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe name'**
+  String get recipesNameLabel;
+
+  /// Label for number of portions a recipe yields.
+  ///
+  /// In en, this message translates to:
+  /// **'Portions yielded'**
+  String get recipesPortionsLabel;
+
+  /// Label for recipe-specific Q-factor override.
+  ///
+  /// In en, this message translates to:
+  /// **'Q-factor % (blank = default {defaultPercent})'**
+  String recipesQFactorLabel(String defaultPercent);
+
+  /// Label for recipe menu price field.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu price incl. VAT ({currency}, optional)'**
+  String recipesMenuPriceLabel(String currency);
+
+  /// Label for recipe notes field.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get recipesNotesLabel;
+
+  /// Section heading for recipe ingredient lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients (usable / cleaned amounts)'**
+  String get recipesLinesHeading;
+
+  /// Button to add a line to a recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Add ingredient'**
+  String get recipesAddLine;
+
+  /// Label for edible-portion quantity on a recipe line.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable quantity'**
+  String get recipesQuantityLabel;
+
+  /// KPI label for plate food cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost / plate'**
+  String get recipesCardCostPerPlate;
+
+  /// KPI label for menu selling price.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu price'**
+  String get recipesCardMenuPrice;
+
+  /// KPI label for food cost percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Food cost'**
+  String get recipesCardFoodCost;
+
+  /// KPI label for net profit per plate before overhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit / plate'**
+  String get recipesCardProfit;
+
+  /// KPI label for max portions producible from stock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock allows'**
+  String get recipesCardMaxPortions;
+
+  /// Banner shown when at least one ingredient in a recipe lacks a purchase price.
+  ///
+  /// In en, this message translates to:
+  /// **'Some ingredients have no purchase yet — add them in Purchases so the plate cost is complete.'**
+  String get recipesUnpricedWarning;
+
+  /// Fallback when navigating to an unknown recipe id.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe not found.'**
+  String get recipesDetailNotFound;
+
+  /// First tab in recipe detail: cost breakdown and portion scaling.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost & scaling'**
+  String get recipesTabCosting;
+
+  /// Second tab in recipe detail: price suggestion and profit analysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing & profit'**
+  String get recipesTabPricing;
+
+  /// Third tab in recipe detail: max portions, limiting ingredient, leftovers.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock & leftovers'**
+  String get recipesTabProduction;
+
+  /// Heading for the portion scaler control.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale recipe'**
+  String get costingScaleHeading;
+
+  /// Input label for target portions when scaling a recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Target portions'**
+  String get costingScalePortionsLabel;
+
+  /// Subtitle showing how many portions the recipe is defined for.
+  ///
+  /// In en, this message translates to:
+  /// **'Base recipe: {portions}'**
+  String costingBaseYieldLabel(String portions);
+
+  /// Row label for ingredient subtotal before Q-factor.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients subtotal'**
+  String get costingSubtotalLabel;
+
+  /// Row label for Q-factor seasoning/oil allowance.
+  ///
+  /// In en, this message translates to:
+  /// **'Q-factor ({percent} — salt, oil, spices)'**
+  String costingQFactorRowLabel(String percent);
+
+  /// Row label for total cost of the scaled or base batch.
+  ///
+  /// In en, this message translates to:
+  /// **'Total for {portions}'**
+  String costingBatchTotalLabel(String portions);
+
+  /// Badge highlighting the most expensive ingredient line(s) in a recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Top cost'**
+  String get costingTopDriverBadge;
+
+  /// Line share of subtotal cost.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of cost'**
+  String costingShareLabel(String percent);
+
+  /// Live per-line cost formula shown under each recipe ingredient.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} × {price}/{unit} usable'**
+  String costingLineFormula(String qty, String price, String unit);
+
+  /// Live formula showing how plate cost is computed.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula: ({subtotal} ingredients + {qFactorPercent} Q-factor {qFactorAmount}) ÷ {portions} = {perPortion} / plate'**
+  String costingFormulaSummary(
+    String subtotal,
+    String qFactorPercent,
+    String qFactorAmount,
+    String portions,
+    String perPortion,
+  );
+
+  /// Card title for price suggestion calculator.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a selling price'**
+  String get pricingSuggesterTitle;
+
+  /// Price suggester mode adding a chosen percentage on top of plate cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Add % on cost'**
+  String get pricingModeAddPercent;
+
+  /// Price suggester mode setting ingredient cost as a target percentage of net price.
+  ///
+  /// In en, this message translates to:
+  /// **'Target food cost %'**
+  String get pricingModeFoodCost;
+
+  /// Input label when suggesting a price by adding % on top of cost.
+  ///
+  /// In en, this message translates to:
+  /// **'% added on top of cost (e.g. 200)'**
+  String get pricingAddPercentInputLabel;
+
+  /// Input label when suggesting a price from target food cost %.
+  ///
+  /// In en, this message translates to:
+  /// **'Target food cost % of net price (e.g. 28)'**
+  String get pricingFoodCostInputLabel;
+
+  /// Label for suggested selling price before VAT.
+  ///
+  /// In en, this message translates to:
+  /// **'Net price (before VAT)'**
+  String get pricingSuggestedNet;
+
+  /// Label for suggested selling price including VAT.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu price (incl. {vat} VAT)'**
+  String pricingSuggestedGross(String vat);
+
+  /// Live formula for Add % on cost price suggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula: {cost} × (1 + {percent}) = {net} net · × (1 + {vat} VAT) = {gross} menu'**
+  String pricingFormulaAddPercent(
+    String cost,
+    String percent,
+    String net,
+    String vat,
+    String gross,
+  );
+
+  /// Live formula for Target food cost % price suggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula: {cost} ÷ {percent} = {net} net · × (1 + {vat} VAT) = {gross} menu'**
+  String pricingFormulaFoodCost(
+    String cost,
+    String percent,
+    String net,
+    String vat,
+    String gross,
+  );
+
+  /// Button to save the suggested gross price onto the recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as menu price'**
+  String get pricingUseAsMenuPrice;
+
+  /// Card title for analyzing a menu price.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze your menu price'**
+  String get pricingAnalyzerTitle;
+
+  /// Input field for testing or saving a menu selling price.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu price incl. VAT ({currency})'**
+  String pricingMenuPriceInputLabel(Object currency);
+
+  /// Button to persist the analyzed menu price on the recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Save menu price'**
+  String get pricingSaveMenuPrice;
+
+  /// Snackbar confirming recipe menu price was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu price updated.'**
+  String get pricingMenuPriceSaved;
+
+  /// Label for net price after removing VAT.
+  ///
+  /// In en, this message translates to:
+  /// **'Net price (before VAT)'**
+  String get pricingNetPriceLabel;
+
+  /// Label for VAT amount inside the menu price.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT ({percent})'**
+  String pricingVatAmountLabel(String percent);
+
+  /// Label for computed food cost %.
+  ///
+  /// In en, this message translates to:
+  /// **'Food cost %'**
+  String get pricingFoodCostLabel;
+
+  /// Label for computed percentage added on top of plate cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Added % on cost'**
+  String get pricingMarkupLabel;
+
+  /// Label for net selling price minus plate cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit / plate'**
+  String get pricingGrossProfitLabel;
+
+  /// Live formula explaining how profit and food cost % are computed from menu price.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula: {gross} ÷ (1 + {vat} VAT) = {net} net · {net} − {cost} cost = {profit} profit · Food cost = {cost} ÷ {net}'**
+  String pricingFormulaAnalyze(
+    String gross,
+    String vat,
+    String net,
+    String cost,
+    String profit,
+  );
+
+  /// Alert when actual food cost % exceeds workspace target.
+  ///
+  /// In en, this message translates to:
+  /// **'Above your {target} food cost target.'**
+  String pricingOverTargetWarning(String target);
+
+  /// Confirmation when actual food cost % is at or below target.
+  ///
+  /// In en, this message translates to:
+  /// **'Within your {target} food cost target.'**
+  String pricingWithinTarget(String target);
+
+  /// Heading for production capability card.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum portions from stock'**
+  String get productionSummaryTitle;
+
+  /// Formula summary shown on the Stock & leftovers tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula: Usable stock = Bought × Yield % · Max portions = lowest (Usable stock ÷ Needed per portion)'**
+  String get productionFormulaSummary;
+
+  /// Badge marking the ingredient that runs out first.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs out first'**
+  String get productionLimitingLabel;
+
+  /// Heading for interactive leftover planner.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan production & leftovers'**
+  String get productionPlanHeading;
+
+  /// Input field for choosing how many portions to simulate.
+  ///
+  /// In en, this message translates to:
+  /// **'Portions to make'**
+  String get productionPlanPortionsLabel;
+
+  /// Quick button to set planned portions to maximum available.
+  ///
+  /// In en, this message translates to:
+  /// **'Max ({count})'**
+  String productionSetToMax(int count);
+
+  /// Label for available edible-portion stock.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable stock'**
+  String get productionAvailableColumn;
+
+  /// Label for required edible-portion quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed'**
+  String get productionNeededColumn;
+
+  /// Label for remaining edible-portion quantity after production.
+  ///
+  /// In en, this message translates to:
+  /// **'Leftover'**
+  String get productionLeftoverColumn;
+
+  /// Badge showing how much more of an ingredient is needed when stock is insufficient.
+  ///
+  /// In en, this message translates to:
+  /// **'Short by {amount}'**
+  String productionShortageBadge(String amount);
+
+  /// Shows how many portions a single ingredient's stock covers.
+  ///
+  /// In en, this message translates to:
+  /// **'Covers {amount}'**
+  String productionAllowsLabel(String amount);
+
+  /// Title of the settings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace settings'**
+  String get settingsTitle;
+
+  /// Inline explanation at the top of the Settings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Defaults used across formulas: VAT is added to suggested menu prices and removed from menu prices before counting profit; Q-factor covers unmeasured salt, oil, and spices.'**
+  String get settingsHintBanner;
+
+  /// Label for workspace name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurant / workspace name'**
+  String get settingsWorkspaceNameLabel;
+
+  /// Label for workspace currency input.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency (ISO code, e.g. EUR)'**
+  String get settingsCurrencyLabel;
+
+  /// Label for workspace VAT rate field.
+  ///
+  /// In en, this message translates to:
+  /// **'Default VAT / IVA (%)'**
+  String get settingsVatLabel;
+
+  /// Label for workspace target food cost % field.
+  ///
+  /// In en, this message translates to:
+  /// **'Target food cost (%)'**
+  String get settingsTargetFoodCostLabel;
+
+  /// Label for workspace default Q-factor % field.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Q-factor (%)'**
+  String get settingsDefaultQFactorLabel;
+
+  /// Label for selecting last price vs weighted average.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredient costing method'**
+  String get settingsCostingMethodLabel;
+
+  /// Snackbar shown after saving workspace settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace settings saved.'**
+  String get settingsSaved;
+
+  /// Title of the How it works / Formulas reference screen.
+  ///
+  /// In en, this message translates to:
+  /// **'How Scandaglio works'**
+  String get guideTitle;
+
+  /// Heading for the step-by-step workflow card on the Guide screen.
+  ///
+  /// In en, this message translates to:
+  /// **'How the 3 sections fit together'**
+  String get guideWorkflowHeading;
+
+  /// Workflow step 1 title on Guide screen.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Ingredients — your pantry catalog (no prices here)'**
+  String get guideStep1Title;
+
+  /// Workflow step 1 body explaining Ingredients vs Purchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Add each product you cook with, how it is measured (weight, volume, or count), and its usable yield % after trimming/peeling (e.g. 90% if 10% is rind or waste). Prices are NOT stored here because grocery prices change every time you shop.'**
+  String get guideStep1Body;
+
+  /// Workflow step 2 title on Guide screen.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Purchases — your shopping lists (this is where prices & stock live)'**
+  String get guideStep2Title;
+
+  /// Workflow step 2 body explaining Purchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter each grocery receipt or supplier delivery with pack sizes and what you paid (e.g. 1 kg Guanciale for €18.00, or 6 × 1 l Milk for €12.00). Scandaglio calculates each ingredient\'s unit cost from your purchases and adds the bought quantities to your kitchen stock.'**
+  String get guideStep2Body;
+
+  /// Workflow step 3 title on Guide screen.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Recipes — your dishes (1 plate or N portions)'**
+  String get guideStep3Title;
+
+  /// Workflow step 3 body explaining Recipes.
+  ///
+  /// In en, this message translates to:
+  /// **'List the cleaned, usable ingredient amounts needed for 1 portion (default) or a batch of N portions. Scandaglio pulls the latest (or average) price from Purchases, adjusts for trim yield, adds Q-factor for salt/oil/spices, and shows the exact cost of 1 plate.'**
+  String get guideStep3Body;
+
+  /// Workflow step 4 title on Guide screen.
+  ///
+  /// In en, this message translates to:
+  /// **'4. Pricing & Stock — profit per plate and leftovers'**
+  String get guideStep4Title;
+
+  /// Workflow step 4 body explaining Pricing and Stock tabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Open any recipe to add a % on top of cost (or set a target food cost %) to get a VAT-included menu price, enter your actual menu price to see profit per plate, or check Stock & leftovers to see how many plates your purchases can make and what runs out first.'**
+  String get guideStep4Body;
+
+  /// Heading for the Formulas reference card on the Guide screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Formulas used everywhere'**
+  String get guideFormulasHeading;
+
+  /// Formula name for AP unit price.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid unit price (from Purchases)'**
+  String get guideFormulaPaidUnitTitle;
+
+  /// Formula expression for paid unit price.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid unit price = Line total ÷ Total bought'**
+  String get guideFormulaPaidUnitExpr;
+
+  /// Worked example for paid unit price.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: 6 × 1 l Milk for €12.00 → €12.00 ÷ 6 l = €2.00 / l.'**
+  String get guideFormulaPaidUnitExample;
+
+  /// Formula name for yield-adjusted usable unit cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable (edible) unit cost (trim adjustment)'**
+  String get guideFormulaUsableUnitTitle;
+
+  /// Formula expression for usable unit cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable unit cost = Paid unit price ÷ Yield %'**
+  String get guideFormulaUsableUnitExpr;
+
+  /// Worked example for yield adjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: Guanciale bought at €18.00/kg with 90% yield (10% rind removed) → €18.00 ÷ 0.90 = €20.00 / kg usable.'**
+  String get guideFormulaUsableUnitExample;
+
+  /// Formula name for plate cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost per plate'**
+  String get guideFormulaPlateCostTitle;
+
+  /// Formula expression for plate cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Plate cost = (Sum of (Usable qty × Usable unit cost) × (1 + Q-factor %)) ÷ Portions'**
+  String get guideFormulaPlateCostExpr;
+
+  /// Worked example for plate cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Example (Carbonara): €1.98 ingredients × 1.03 (3% Q-factor) ÷ 1 portion = €2.04 / plate.'**
+  String get guideFormulaPlateCostExample;
+
+  /// Formula name for suggested menu price.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested menu price'**
+  String get guideFormulaSuggestPriceTitle;
+
+  /// Formula expression for suggested price.
+  ///
+  /// In en, this message translates to:
+  /// **'Add % on cost: Net = Plate cost × (1 + Added %) · Target food cost %: Net = Plate cost ÷ Food cost % · Menu price = Net × (1 + VAT %)'**
+  String get guideFormulaSuggestPriceExpr;
+
+  /// Worked example for suggested price.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: €2.04 plate at 28% target food cost → €2.04 ÷ 0.28 = €7.28 net → × 1.10 (10% VAT) = €8.01 menu price.'**
+  String get guideFormulaSuggestPriceExample;
+
+  /// Formula name for analyzing a menu price.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit & food cost % from menu price'**
+  String get guideFormulaProfitTitle;
+
+  /// Formula expression for profit and food cost %.
+  ///
+  /// In en, this message translates to:
+  /// **'Net = Menu price ÷ (1 + VAT %) · Profit / plate = Net − Plate cost · Food cost % = Plate cost ÷ Net · Added % = Profit ÷ Plate cost'**
+  String get guideFormulaProfitExpr;
+
+  /// Worked example for menu price analysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: €12.00 menu price (10% VAT) → €10.91 net − €2.04 cost = €8.87 profit / plate (18.7% food cost).'**
+  String get guideFormulaProfitExample;
+
+  /// Formula name for production planning and leftovers.
+  ///
+  /// In en, this message translates to:
+  /// **'Portions from stock & leftovers'**
+  String get guideFormulaStockTitle;
+
+  /// Formula expression for stock and leftovers.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable stock = Bought × Yield % · Max portions = lowest (Usable stock ÷ Needed per portion) · Leftover = Usable stock − (Portions × Needed per portion)'**
+  String get guideFormulaStockExpr;
+
+  /// Worked example for stock and leftovers.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: 1 kg Spaghetti (100 g/plate → 10) limits Carbonara to 10 plates; 900 g usable Guanciale − 400 g used = 500 g leftover.'**
+  String get guideFormulaStockExample;
+
+  /// Sample ingredient name from DOMAIN.md worked example.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaghetti'**
+  String get sampleSpaghetti;
+
+  /// Sample ingredient name from DOMAIN.md worked example.
+  ///
+  /// In en, this message translates to:
+  /// **'Guanciale'**
+  String get sampleGuanciale;
+
+  /// Sample ingredient name from DOMAIN.md worked example.
+  ///
+  /// In en, this message translates to:
+  /// **'Pecorino Romano'**
+  String get samplePecorino;
+
+  /// Sample ingredient name from DOMAIN.md worked example.
+  ///
+  /// In en, this message translates to:
+  /// **'Eggs'**
+  String get sampleEggs;
+
+  /// Sample category name.
+  ///
+  /// In en, this message translates to:
+  /// **'Pasta'**
+  String get sampleCategoryPasta;
+
+  /// Sample category name.
+  ///
+  /// In en, this message translates to:
+  /// **'Cured meat'**
+  String get sampleCategoryMeat;
+
+  /// Sample category name.
+  ///
+  /// In en, this message translates to:
+  /// **'Dairy & cheese'**
+  String get sampleCategoryDairy;
+
+  /// Sample category name.
+  ///
+  /// In en, this message translates to:
+  /// **'Eggs'**
+  String get sampleCategoryEggs;
+
+  /// Sample purchase supplier name.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Market'**
+  String get sampleSupplier;
+
+  /// Sample recipe name from DOMAIN.md worked example.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaghetti alla carbonara'**
+  String get sampleRecipeName;
+
+  /// Notes attached to the sample Carbonara recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked example from DOMAIN.md (90% guanciale yield, 3% Q-factor, 10% IVA).'**
+  String get sampleRecipeNotes;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

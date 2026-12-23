@@ -1,0 +1,6 @@
+include: ../../analysis_options.yaml
+
+linter:
+  rules:
+    # Public APIs in scandaglio_core must have /// doc comments (AGENTS.md §9).
+    public_member_api_docs: true

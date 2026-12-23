@@ -1,0 +1,125 @@
+# Scandaglio
+
+> *Scandaglio* (Italian): a sounding line — the tool sailors use to measure depth.
+> This app measures the real cost behind every plate.
+
+Restaurant-grade **food costing**: enter what you bought, write your recipes, and instantly see
+the **cost of one plate**, the **price** needed for your target **margin**, and **how many portions**
+your stock allows — with the limiting ingredient and the leftovers.
+
+> [!NOTE]
+> This README is a **living document**. It is updated with every change (see `AGENTS.md` §2).
+
+---
+
+## Status
+
+**Phase:** 1 — MVP implemented and verified on Linux (Omarchy).
+
+| Area | Status |
+|---|---|
+| Docs (README, AGENTS, user stories, domain, ADR) | ✅ Done |
+| Tech stack decision (ADR 0001) | ✅ Accepted |
+| Toolchain (`mise`) + monorepo scaffold + CI | ✅ Done |
+| Core domain (`scandaglio_core` — 100% line coverage) | ✅ Done |
+| Local database (`scandaglio_data` — Drift SQLite, Liskov contracts) | ✅ Done |
+| Flutter UI (`scandaglio_app` — adaptive Linux/desktop & phone, 89% coverage) | ✅ Done |
+| Italian localization (`app_it.arb`) | ⬜ Next |
+| macOS / iOS signed builds | ⬜ Next |
+| Sync between devices (PowerSync + Supabase) | ⬜ Later |
+
+Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (28/59 stories done — all MVP stories complete).
+
+## Features
+
+Implemented in MVP:
+
+- **Ingredients** with base unit (`g` / `ml` / `pc`), automatic unit conversion (`kg↔g`, `l↔dl↔cl↔ml`, `dz↔pc`), and **yield %** (trim/waste: AP → EP).
+- **Shopping lists / purchases** with pack pricing (`6 × 1 l` for `€12`), live AP unit cost preview, supplier, date, and **inline ingredient creation**.
+- **Recipes** for 1 portion (default) or N portions / batches, interactive **portion scaling**, and optional per-recipe **Q-factor %**.
+- **Costing:** exact `Decimal` cost per portion with per-line share breakdown, top-cost driver highlighting, and unpriced-ingredient warnings.
+- **Pricing:** suggest net & menu (incl. VAT) prices by **adding a % on top of cost** or choosing a **target food cost %**; analyze actual menu prices (profit/plate, food cost %, added % on cost, VAT) with live formulas shown right next to the numbers.
+- **Production planning:** max portions possible from purchases, **runs out first** limiting ingredient highlight, and interactive **leftovers / shortages** planner for any target portion count.
+- **Built-in guide & live formulas:** a dedicated **How it works** screen explaining the difference between Ingredients (pantry catalog, no prices), Purchases (where prices & stock live), and Recipes, plus inline help banners and live formula breakdowns across every calculation.
+- **Delete with safety:** straightforward **Delete** actions everywhere (with safety checks preventing accidental deletion of ingredients still used in recipes or purchases).
+- **Settings & i18n:** workspace currency, VAT % (default 10%), target food cost %, default Q-factor %, costing method (*Last price paid* or *Weighted average*), English localization (`AppLocalizations`), locale-aware formatting with `,` and `.` numeric input, light & dark themes.
+- **One-click sample:** load the worked *Spaghetti alla carbonara* example from [`docs/DOMAIN.md`](docs/DOMAIN.md) directly from any empty state.
+
+Planned next: Italian localization, sub-recipes, menu overview & PDF/CSV export, macOS/iOS release builds, and PowerSync + Supabase shared-workspace sync.
+
+Formulas and worked example: [`docs/DOMAIN.md`](docs/DOMAIN.md)
+
+## Platforms
+
+| Platform | Role | Status |
+|---|---|---|
+| Linux (Omarchy / Hyprland) | Development & testing | ✅ Builds & runs |
+| macOS | Production | 🟨 Runner scaffolded (build on macOS/Xcode) |
+| iOS / iPadOS | Next | 🟨 Runner scaffolded (build on macOS/Xcode) |
+| Android, Windows | Open for later | 🟨 Runners scaffolded |
+
+## Tech stack
+
+Flutter 3.50.3 + Dart 3.14 · Riverpod 3 · go_router · Drift (SQLite) · `decimal` · `intl`/ARB i18n ·
+future sync with PowerSync + Supabase. Rationale: [`docs/adr/0001-tech-stack.md`](docs/adr/0001-tech-stack.md)
+
+```mermaid
+flowchart LR
+  app["apps/scandaglio_app<br/>Flutter UI"] --> data["packages/scandaglio_data<br/>Drift / SQLite"]
+  app --> core["packages/scandaglio_core<br/>pure Dart domain"]
+  data --> core
+  data -. later .-> sync["PowerSync + Supabase<br/>shared workspace"]
+```
+
+## Getting started
+
+```bash
+mise install                                   # install pinned Flutter 3.50.3
+flutter pub get                                # resolve the whole pub workspace
+cd apps/scandaglio_app && flutter run -d linux # launch on Omarchy
+```
+
+Run tests & checks:
+
+```bash
+dart format --output=none --set-exit-if-changed packages apps/scandaglio_app/lib apps/scandaglio_app/test
+(cd packages/scandaglio_core && dart analyze && dart test)
+(cd packages/scandaglio_data && dart analyze && dart test)
+(cd apps/scandaglio_app && flutter analyze && flutter test)
+```
+
+Linux build dependencies (Arch/Omarchy): `clang cmake ninja pkgconf gtk3 xz`.
+macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
+
+## Project docs
+
+| Doc | What |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | Engineering rules: SOLID, testing, i18n, structure, Definition of Done |
+| [`docs/USER_STORIES.md`](docs/USER_STORIES.md) | Backlog and progress |
+| [`docs/DOMAIN.md`](docs/DOMAIN.md) | Glossary, formulas, worked example |
+| [`docs/adr/`](docs/adr/) | Architecture decisions |
+
+## Roadmap
+
+1. **Foundation** — toolchain, monorepo, lints, CI, value objects, DB schema (E0). ✅
+2. **MVP** — ingredients, purchases, recipes, cost per portion, pricing, portions & leftovers on Linux (E1–E5, E7, E9 MVP stories). ✅
+3. **Polish** — Italian (`app_it.arb`), sub-recipes, menu overview, price-change alerts, backups, macOS signed release.
+4. **Mobile & sync** — iOS app, accounts, shared workspace sync.
+5. **Beyond** — Android/Windows releases, menu engineering, invoice scanning.
+
+## Changelog
+
+### 2026-12-23
+- Removed confusing "margin %" terminology across UI, core pricing, and docs in favor of **Profit / plate**, **Add % on cost**, and **Food cost %**.
+- Replaced **Archive** with **Delete** across UI, domain use cases, and repositories, with safety validation blocking deletion of ingredients still referenced in active recipes or purchases.
+- Added **How it works** guide screen (`/guide`), inline screen explanation banners clarifying Ingredients vs. Purchases vs. Recipes (and where prices live), and live **Formula** breakdowns next to costing, pricing, trim-yield, and stock numbers.
+
+### 2026-12-22
+- Implemented Scandaglio MVP across `scandaglio_core`, `scandaglio_data`, and `scandaglio_app` (E0 + MVP stories of E1–E5, E7, E9; plus US-205 costing method toggle and US-705 system light/dark theme).
+- Added pure-Dart costing/pricing/production engine with 100% line coverage including the `docs/DOMAIN.md` Spaghetti alla carbonara oracle.
+- Added sync-ready Drift SQLite database (UUIDv7, `workspace_id`, UTC timestamps, soft deletes, decimal text storage) with Liskov repository contract tests.
+- Added adaptive Flutter app (Linux/macOS/iOS/Android/Windows runners, English ARB localizations, `,`/`.` numeric parsing, Carbonara sample loader) with 89% widget/formatter test coverage and verified Linux desktop build.
+- Added GitHub Actions CI workflow enforcing format, zero-warning analysis, coverage floors, and Linux desktop build.
+- Accepted ADR 0001 (tech stack).
+- Created project documentation: README, AGENTS.md, user stories, domain model, ADR 0001.

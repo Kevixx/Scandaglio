@@ -1,0 +1,18 @@
+# Dart / Flutter
+.dart_tool/
+build/
+coverage/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.g.dart.bak
+
+# Env / secrets
+.env
+*.env.json
+env/*.json
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store

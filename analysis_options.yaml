@@ -1,0 +1,17 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/l10n/generated/**"
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+
+linter:
+  rules:
+    public_member_api_docs: false
+    # Small DI/ISP interfaces (Clock, IdGenerator, *Writer, CostingStrategy)
+    # intentionally have a single member (see AGENTS.md §6).
+    one_member_abstracts: false

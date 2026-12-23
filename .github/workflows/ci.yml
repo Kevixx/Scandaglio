@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+
+      - name: Install Linux desktop build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
+
+      - name: Resolve workspace dependencies
+        run: flutter pub get
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed packages apps/scandaglio_app/lib apps/scandaglio_app/test
+
+      - name: Analyze workspace
+        run: |
+          (cd packages/scandaglio_core && dart analyze --fatal-infos)
+          (cd packages/scandaglio_data && dart analyze --fatal-infos)
+          (cd apps/scandaglio_app && flutter analyze --fatal-infos)
+
+      - name: Test scandaglio_core with coverage (>= 95%)
+        run: |
+          cd packages/scandaglio_core
+          dart test --coverage=coverage
+          dart run coverage:format_coverage --lcov --in=coverage --out=coverage/lcov.info --report-on=lib --packages=../../.dart_tool/package_config.json
+          python3 -c "
+          hit = found = 0
+          for line in open('coverage/lcov.info'):
+              if line.startswith('LH:'): hit += int(line[3:])
+              elif line.startswith('LF:'): found += int(line[3:])
+          pct = 100.0 * hit / found
+          print(f'scandaglio_core coverage: {hit}/{found} ({pct:.1f}%)')
+          assert pct >= 95.0, f'Coverage {pct:.1f}% < 95%'
+          "
+
+      - name: Test scandaglio_data with coverage (>= 85% runtime)
+        run: |
+          cd packages/scandaglio_data
+          dart test --coverage=coverage
+          dart run coverage:format_coverage --lcov --in=coverage --out=coverage/lcov.info --report-on=lib --packages=../../.dart_tool/package_config.json
+          python3 -c "
+          sf = ''
+          hit = found = 0
+          for line in open('coverage/lcov.info'):
+              line = line.strip()
+              if line.startswith('SF:'): sf = line[3:]
+              elif sf.endswith('.g.dart') or '_table.dart' in sf: continue
+              elif line.startswith('LH:'): hit += int(line[3:])
+              elif line.startswith('LF:'): found += int(line[3:])
+          pct = 100.0 * hit / found
+          print(f'scandaglio_data runtime coverage: {hit}/{found} ({pct:.1f}%)')
+          assert pct >= 85.0, f'Coverage {pct:.1f}% < 85%'
+          "
+
+      - name: Test scandaglio_app with coverage (>= 70%)
+        run: |
+          cd apps/scandaglio_app
+          flutter test --coverage
+          python3 -c "
+          sf = ''
+          hit = found = 0
+          for line in open('coverage/lcov.info'):
+              line = line.strip()
+              if line.startswith('SF:'): sf = line[3:]
+              elif 'generated' in sf: continue
+              elif line.startswith('LH:'): hit += int(line[3:])
+              elif line.startswith('LF:'): found += int(line[3:])
+          pct = 100.0 * hit / found
+          print(f'scandaglio_app coverage: {hit}/{found} ({pct:.1f}%)')
+          assert pct >= 70.0, f'Coverage {pct:.1f}% < 70%'
+          "
+
+      - name: Build Linux desktop debug binary
+        run: (cd apps/scandaglio_app && flutter build linux --debug)

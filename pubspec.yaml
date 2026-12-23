@@ -1,0 +1,10 @@
+name: scandaglio_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+workspace:
+  - packages/scandaglio_core
+  - packages/scandaglio_data
+  - apps/scandaglio_app
