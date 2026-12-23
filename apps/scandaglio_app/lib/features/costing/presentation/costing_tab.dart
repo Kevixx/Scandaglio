@@ -9,8 +9,9 @@ import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/formatters/money_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
-import 'package:scandaglio_app/shared/widgets/formula_caption.dart';
 import 'package:scandaglio_app/shared/widgets/kpi_tile.dart';
+import 'package:scandaglio_app/shared/widgets/math_formula.dart';
+import 'package:scandaglio_app/shared/widgets/scandaglio_formulas.dart';
 import 'package:scandaglio_app/shared/widgets/section_card.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
@@ -152,13 +153,12 @@ class _CostingTabState extends ConsumerState<CostingTab> {
                     bold: true,
                   ),
                   const SizedBox(height: 12),
-                  FormulaCaption(
-                    text: l10n.costingFormulaSummary(
-                      moneyFmt.format(scaledSubtotal),
-                      pctFmt.formatCompact(cost.qFactor),
-                      moneyFmt.format(scaledQFactor),
-                      localizer.portions(_targetPortions, locale),
-                      moneyFmt.format(cost.perPortion),
+                  MathFormulaBlock(
+                    equations: ScandaglioFormulas.plateCostLive(
+                      subtotal: moneyFmt.format(scaledSubtotal),
+                      qFactorPercent: pctFmt.formatCompact(cost.qFactor),
+                      portions: localizer.portions(_targetPortions, locale),
+                      perPortion: moneyFmt.format(cost.perPortion),
                     ),
                   ),
                 ],

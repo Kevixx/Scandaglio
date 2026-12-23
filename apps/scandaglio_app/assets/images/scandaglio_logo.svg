@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Scandaglio logo">
+  <defs>
+    <linearGradient id="scandaglio-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D4653F"/>
+      <stop offset="100%" stop-color="#A84321"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded badge -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#scandaglio-bg)"/>
+  <!-- Subtle outer plate rim (open at bottom for the sounding plumb) -->
+  <path d="M 15.5 39 A 18 18 0 1 1 48.5 39" fill="none" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Inner plate arc -->
+  <path d="M 21 35 A 12 12 0 1 1 43 35" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Calibration depth ticks along the sounding line -->
+  <line x1="28.5" y1="22.5" x2="35.5" y2="22.5" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="29.8" y1="28.5" x2="34.2" y2="28.5" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Vertical sounding line from top anchor to plumb bob -->
+  <line x1="32" y1="15.5" x2="32" y2="38.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Top anchor eyelet -->
+  <circle cx="32" cy="14" r="2.6" fill="#FFFFFF"/>
+  <!-- Sounding plumb bob (teardrop / diamond weight measuring depth beneath the plate) -->
+  <path d="M 32 37.5 L 38.8 45.2 L 32 52.8 L 25.2 45.2 Z" fill="#FFFFFF"/>
+  <circle cx="32" cy="45.2" r="2.1" fill="#B54925"/>
+</svg>

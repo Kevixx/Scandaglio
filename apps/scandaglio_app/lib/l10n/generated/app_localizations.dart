@@ -137,6 +137,18 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get navSettings;
 
+  /// Sidebar section label for the primary recipe food costing area.
+  ///
+  /// In en, this message translates to:
+  /// **'Food cost'**
+  String get navSectionCore;
+
+  /// Sidebar section label indicating Ingredients and Purchases are optional tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional · Pantry & stock'**
+  String get navSectionOptional;
+
   /// Generic save action button label.
   ///
   /// In en, this message translates to:
@@ -221,10 +233,10 @@ abstract class AppLocalizations {
   /// **'This removes the item from your lists.'**
   String get commonDeleteConfirmBody;
 
-  /// Badge shown when an ingredient has no purchase price yet.
+  /// Badge shown when an ingredient has no price yet.
   ///
   /// In en, this message translates to:
-  /// **'No price yet (add in Purchases)'**
+  /// **'No price yet'**
   String get commonNoPrice;
 
   /// Compact button inside inline help banners linking to the Guide screen.
@@ -434,7 +446,7 @@ abstract class AppLocalizations {
   /// Inline explanation at the top of the Ingredients screen.
   ///
   /// In en, this message translates to:
-  /// **'Your pantry catalog — define each item and its trim yield % here. Prices and stock are entered in Purchases (not here) because grocery prices change each trip.'**
+  /// **'Optional pantry catalog — ingredients are also created automatically when you add a recipe. Set a direct price here, or record receipts in Purchases to track kitchen stock.'**
   String get ingredientsHintBanner;
 
   /// Button to open the create ingredient dialog.
@@ -491,11 +503,29 @@ abstract class AppLocalizations {
   /// **'Usable yield (%)'**
   String get ingredientsYieldLabel;
 
-  /// Helper explaining AP to EP yield percentage and where prices live.
+  /// Short helper explaining AP to EP yield percentage.
   ///
   /// In en, this message translates to:
-  /// **'Usable portion after trimming or peeling (100% = no waste, 90% = 10% trim). Prices come from Purchases.'**
+  /// **'100% = no waste, 90% = 10% trim loss.'**
   String get ingredientsYieldHelper;
+
+  /// Optional direct price per unit on an ingredient.
+  ///
+  /// In en, this message translates to:
+  /// **'Price ({currency}, optional)'**
+  String ingredientsDirectPriceLabel(String currency);
+
+  /// Unit selector label next to an ingredient price (e.g. per kg, per l, per pc).
+  ///
+  /// In en, this message translates to:
+  /// **'Per'**
+  String get ingredientsPriceUnitLabel;
+
+  /// Expandable section label hiding optional advanced fields in the ingredient form.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced options (waste %, category, unit conversions)'**
+  String get ingredientsAdvancedToggle;
 
   /// Subheading for density and weight-per-piece fields in the ingredient form.
   ///
@@ -518,7 +548,7 @@ abstract class AppLocalizations {
   /// Input label for ingredient average weight per piece in grams.
   ///
   /// In en, this message translates to:
-  /// **'Average weight per piece (g/pc)'**
+  /// **'Weight per piece (g/pc)'**
   String get ingredientsGramsPerPieceLabel;
 
   /// Helper explaining weight-per-piece conversion.
@@ -775,7 +805,7 @@ abstract class AppLocalizations {
   /// Inline explanation at the top of the Recipes screen.
   ///
   /// In en, this message translates to:
-  /// **'Write each dish with cleaned (usable) amounts for 1 plate or a batch. Costs and available portions are calculated automatically from your Purchases.'**
+  /// **'Calculate food cost right here: create a dish, type ingredients with their prices, and get instant plate cost, food cost %, and suggested menu price. Purchases & stock are optional.'**
   String get recipesHintBanner;
 
   /// Button to create a new recipe.
@@ -867,6 +897,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Usable quantity'**
   String get recipesQuantityLabel;
+
+  /// Autocomplete field label allowing selecting an existing ingredient or typing a new name.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredient (pick or type new)'**
+  String get recipesIngredientNameLabel;
+
+  /// Inline ingredient unit price input in the recipe calculator.
+  ///
+  /// In en, this message translates to:
+  /// **'Price ({currency})'**
+  String recipesUnitPriceLabel(String currency);
+
+  /// Unit label for the inline ingredient price (e.g. per kg, l, pc).
+  ///
+  /// In en, this message translates to:
+  /// **'Per'**
+  String get recipesPricePerLabel;
+
+  /// Heading for the live calculated cost summary inside the recipe editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Live food cost preview'**
+  String get recipesLiveSummaryTitle;
+
+  /// Label for live suggested menu price at the target food cost percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested menu ({target})'**
+  String recipesSuggestedMenuLabel(String target);
+
+  /// Collapsed advanced options toggle in the recipe calculator.
+  ///
+  /// In en, this message translates to:
+  /// **'More options (Q-factor %, notes)'**
+  String get recipesMoreOptionsLabel;
+
+  /// Helper explaining inline ingredient creation inside the recipe calculator.
+  ///
+  /// In en, this message translates to:
+  /// **'Type any ingredient name and price — new ingredients are added to your pantry automatically.'**
+  String get recipesAutoCreateHint;
 
   /// KPI label for plate food cost.
   ///
@@ -1452,7 +1524,7 @@ abstract class AppLocalizations {
   /// Heading for the step-by-step workflow card on the Guide screen.
   ///
   /// In en, this message translates to:
-  /// **'How the 3 sections fit together'**
+  /// **'How Scandaglio fits together'**
   String get guideWorkflowHeading;
 
   /// Title of the Mermaid workflow diagram card on the Guide screen.
@@ -1506,50 +1578,188 @@ abstract class AppLocalizations {
   /// Workflow step 1 title on Guide screen.
   ///
   /// In en, this message translates to:
-  /// **'1. Ingredients — your pantry catalog (no prices here)'**
+  /// **'1. Recipes — instant food cost calculator (start here)'**
   String get guideStep1Title;
 
-  /// Workflow step 1 body explaining Ingredients vs Purchases.
+  /// Workflow step 1 body explaining direct recipe costing.
   ///
   /// In en, this message translates to:
-  /// **'Add each product you cook with, how it is measured (weight, volume, or count), and its usable yield % after trimming/peeling (e.g. 90% if 10% is rind or waste). Prices are NOT stored here because grocery prices change every time you shop.'**
+  /// **'Create a dish and type ingredients, quantities, and prices directly in one place. Any new ingredient is saved to your pantry automatically — no need to set up Ingredients or Purchases first.'**
   String get guideStep1Body;
 
   /// Workflow step 2 title on Guide screen.
   ///
   /// In en, this message translates to:
-  /// **'2. Purchases — your shopping lists (this is where prices & stock live)'**
+  /// **'2. Pricing & profit — target food cost % per dish'**
   String get guideStep2Title;
 
-  /// Workflow step 2 body explaining Purchases.
+  /// Workflow step 2 body explaining Pricing tab.
   ///
   /// In en, this message translates to:
-  /// **'Enter each grocery receipt or supplier delivery with pack sizes and what you paid (e.g. 1 kg Guanciale for €18.00, or 6 × 1 l Milk for €12.00). Scandaglio calculates each ingredient\'s unit cost from your purchases and adds the bought quantities to your kitchen stock.'**
+  /// **'Set a target food cost % for each recipe (or use your restaurant default) to get the suggested menu price incl. VAT, or enter your actual menu price to inspect food cost % and profit per plate.'**
   String get guideStep2Body;
 
   /// Workflow step 3 title on Guide screen.
   ///
   /// In en, this message translates to:
-  /// **'3. Recipes — your dishes (1 plate or N portions)'**
+  /// **'3. Ingredients (Optional) — reusable pantry & trim waste'**
   String get guideStep3Title;
 
-  /// Workflow step 3 body explaining Recipes.
+  /// Workflow step 3 body explaining optional Ingredients catalog.
   ///
   /// In en, this message translates to:
-  /// **'List the cleaned, usable ingredient amounts needed for 1 portion (default) or a batch of N portions. Scandaglio pulls the latest (or average) price from Purchases, adjusts for trim yield, adds Q-factor for salt/oil/spices, and shows the exact cost of 1 plate.'**
+  /// **'Ingredients created from recipes appear here so you can reuse them across dishes, update direct prices, or expand Advanced options for trim waste % and unit conversions.'**
   String get guideStep3Body;
 
   /// Workflow step 4 title on Guide screen.
   ///
   /// In en, this message translates to:
-  /// **'4. Pricing & Stock — profit per plate and leftovers'**
+  /// **'4. Purchases (Optional) — shopping lists, stock & leftovers'**
   String get guideStep4Title;
 
-  /// Workflow step 4 body explaining Pricing and Stock tabs.
+  /// Workflow step 4 body explaining optional Purchases & Stock.
   ///
   /// In en, this message translates to:
-  /// **'Open any recipe to add a % on top of cost (or set a target food cost %) to get a VAT-included menu price, enter your actual menu price to see profit per plate, or check Stock & leftovers to see how many plates your purchases can make and what runs out first.'**
+  /// **'Whenever you want to log grocery receipts or supplier deliveries, Purchases automatically update ingredient costs and unlock kitchen stock tracking: max plates possible, what runs out first, and leftovers.'**
   String get guideStep4Body;
+
+  /// Short tax symbol used inside mathematical formulas (VAT in English, IVA in Italian).
+  ///
+  /// In en, this message translates to:
+  /// **'VAT'**
+  String get mathTaxSymbol;
+
+  /// Plain explanation for symbol P in the paid unit price formula.
+  ///
+  /// In en, this message translates to:
+  /// **'Total amount paid for the item on your receipt'**
+  String get mathSymPaidTotal;
+
+  /// Plain explanation for symbol Q in the paid unit price formula.
+  ///
+  /// In en, this message translates to:
+  /// **'Total quantity bought (in g, ml, or pieces)'**
+  String get mathSymBoughtQty;
+
+  /// Plain explanation for symbol c_paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Price paid per base unit before trimming'**
+  String get mathSymPaidUnitCost;
+
+  /// Plain explanation for symbol y (yield).
+  ///
+  /// In en, this message translates to:
+  /// **'Usable share left after peeling or trimming (e.g. 90% = 0.90)'**
+  String get mathSymYield;
+
+  /// Plain explanation for symbol q_i.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaned, usable amount of each ingredient in the recipe'**
+  String get mathSymLineQty;
+
+  /// Plain explanation for symbol c_i.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable cost per unit of each ingredient'**
+  String get mathSymLineUnitCost;
+
+  /// Plain explanation for symbol k (seasoning/Q-factor buffer).
+  ///
+  /// In en, this message translates to:
+  /// **'Small % buffer for unmeasured salt, oil & spices (Q-factor, e.g. 3% = 0.03)'**
+  String get mathSymSeasoningBuffer;
+
+  /// Plain explanation for symbol N.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of portions the recipe makes'**
+  String get mathSymPortions;
+
+  /// Plain explanation for symbol C.
+  ///
+  /// In en, this message translates to:
+  /// **'Total ingredient cost of one plate'**
+  String get mathSymPlateCost;
+
+  /// Plain explanation for symbol m.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage added on top of plate cost (e.g. +200% = 2.00)'**
+  String get mathSymMarkup;
+
+  /// Plain explanation for symbol FC.
+  ///
+  /// In en, this message translates to:
+  /// **'Desired food cost share of the ex-VAT price (e.g. 28% = 0.28)'**
+  String get mathSymTargetFc;
+
+  /// Plain explanation for symbol VAT.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales tax rate added to menu prices (e.g. 10% = 0.10)'**
+  String get mathSymVat;
+
+  /// Plain explanation for symbol P_menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling price shown on the menu (VAT included)'**
+  String get mathSymMenuPrice;
+
+  /// Plain explanation for symbol P_net.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue you actually keep per plate after removing VAT'**
+  String get mathSymNetPrice;
+
+  /// Plain explanation for symbol Π.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross profit left per plate (before staff, rent & utilities)'**
+  String get mathSymProfit;
+
+  /// Plain explanation for symbol S_i.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable stock currently available for each ingredient'**
+  String get mathSymStock;
+
+  /// Plain explanation for symbol q_i in stock planning.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable amount of each ingredient needed for 1 plate'**
+  String get mathSymDosePerPlate;
+
+  /// Plain explanation for symbol N_max.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest number of whole plates your stock can make (rounded down)'**
+  String get mathSymMaxPlates;
+
+  /// Plain explanation for symbol R_i.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining usable stock after preparing N plates'**
+  String get mathSymLeftover;
+
+  /// Short caption introducing the markup pricing equation.
+  ///
+  /// In en, this message translates to:
+  /// **'Option 1 — Adding a % on top of cost'**
+  String get mathOptionMarkupLabel;
+
+  /// Short caption introducing the target food cost pricing equation.
+  ///
+  /// In en, this message translates to:
+  /// **'Option 2 — Targeting a food cost %'**
+  String get mathOptionFoodCostLabel;
+
+  /// Short caption introducing the VAT-inclusive gross menu price equation.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu price with tax included'**
+  String get mathOptionGrossLabel;
 
   /// Heading for the Formulas reference card on the Guide screen.
   ///

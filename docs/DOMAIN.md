@@ -7,16 +7,16 @@ Code in `packages/scandaglio_core` must match this document; tests reference the
 
 ```mermaid
 flowchart TD
-  purchases["Purchases<br/>Shopping lists, pack sizes & prices"]
-  ingredients["Ingredients<br/>Pantry items & trim yield %"]
-  recipes["Recipes<br/>Usable quantities for 1 or N plates + Q-factor"]
-  pricing["Pricing & profit<br/>Menu price, VAT, food cost % & profit"]
+  recipes["Recipes (Core calculator)<br/>Enter dish, ingredients & direct prices"]
+  ingredients["Ingredients (Optional)<br/>Auto-saved pantry, direct prices & trim yield %"]
+  purchases["Purchases (Optional)<br/>Receipts update prices & add kitchen stock"]
+  pricing["Pricing & profit<br/>Target food cost %, VAT, menu price & profit"]
   stock["Stock & leftovers<br/>Max plates, runs out first & leftovers"]
 
-  purchases -->|"Paid prices & bought qty"| ingredients
-  ingredients -->|"Usable cost (÷ yield) & usable stock (× yield)"| recipes
-  recipes -->|"Cost / plate"| pricing
-  recipes -->|"Needed / plate"| stock
+  purchases -->|"Receipt prices & bought qty"| ingredients
+  ingredients -->|"Reusable items & unit costs"| recipes
+  recipes -->|"Plate cost"| pricing
+  recipes -->|"Dose / plate"| stock
 ```
 
 (Bundled as `.mmd` assets in `apps/scandaglio_app/assets/diagrams/workflow_{en,it}.mmd` and rendered inside the app's **How it works** screen.)

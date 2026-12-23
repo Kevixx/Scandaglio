@@ -4,19 +4,15 @@ import 'package:scandaglio_app/features/guide/presentation/mermaid_flowchart_vie
 import 'package:scandaglio_app/features/guide/presentation/price_breakdown_chart.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/widgets/formula_caption.dart';
+import 'package:scandaglio_app/shared/widgets/math_formula.dart';
+import 'package:scandaglio_app/shared/widgets/scandaglio_formulas.dart';
 import 'package:scandaglio_app/shared/widgets/section_card.dart';
 
-/// Dedicated "How it works" & Formulas reference screen with a Mermaid (`.mmd`)
-/// workflow diagram, price breakdown chart, step explanations, and formulas.
-class GuideScreen extends StatefulWidget {
+/// Dedicated "How it works" & Formulas reference screen with a visual workflow
+/// diagram, price breakdown chart, step explanations, and mathematical
+/// equations.
+class GuideScreen extends StatelessWidget {
   const GuideScreen({super.key});
-
-  @override
-  State<GuideScreen> createState() => _GuideScreenState();
-}
-
-class _GuideScreenState extends State<GuideScreen> {
-  bool _showMermaidSource = false;
 
   @override
   Widget build(BuildContext context) {
@@ -37,23 +33,7 @@ class _GuideScreenState extends State<GuideScreen> {
             children: [
               SectionCard(
                 title: l10n.guideDiagramTitle,
-                trailing: TextButton.icon(
-                  onPressed: () =>
-                      setState(() => _showMermaidSource = !_showMermaidSource),
-                  icon: Icon(
-                    _showMermaidSource ? Icons.code_off : Icons.code_rounded,
-                    size: 16,
-                  ),
-                  label: Text(
-                    _showMermaidSource
-                        ? l10n.guideHideMermaidSource
-                        : l10n.guideShowMermaidSource,
-                  ),
-                ),
-                child: MermaidFlowchartView(
-                  assetPath: diagramAsset,
-                  showSource: _showMermaidSource,
-                ),
+                child: MermaidFlowchartView(assetPath: diagramAsset),
               ),
               const SizedBox(height: 16),
               SectionCard(
@@ -98,37 +78,37 @@ class _GuideScreenState extends State<GuideScreen> {
                   children: [
                     _FormulaBlock(
                       title: l10n.guideFormulaPaidUnitTitle,
-                      expression: l10n.guideFormulaPaidUnitExpr,
+                      spec: ScandaglioFormulas.paidUnitSymbolic(l10n),
                       example: l10n.guideFormulaPaidUnitExample,
                     ),
                     const SizedBox(height: 12),
                     _FormulaBlock(
                       title: l10n.guideFormulaUsableUnitTitle,
-                      expression: l10n.guideFormulaUsableUnitExpr,
+                      spec: ScandaglioFormulas.usableUnitSymbolic(l10n),
                       example: l10n.guideFormulaUsableUnitExample,
                     ),
                     const SizedBox(height: 12),
                     _FormulaBlock(
                       title: l10n.guideFormulaPlateCostTitle,
-                      expression: l10n.guideFormulaPlateCostExpr,
+                      spec: ScandaglioFormulas.plateCostSymbolic(l10n),
                       example: l10n.guideFormulaPlateCostExample,
                     ),
                     const SizedBox(height: 12),
                     _FormulaBlock(
                       title: l10n.guideFormulaSuggestPriceTitle,
-                      expression: l10n.guideFormulaSuggestPriceExpr,
+                      spec: ScandaglioFormulas.suggestPriceSymbolic(l10n),
                       example: l10n.guideFormulaSuggestPriceExample,
                     ),
                     const SizedBox(height: 12),
                     _FormulaBlock(
                       title: l10n.guideFormulaProfitTitle,
-                      expression: l10n.guideFormulaProfitExpr,
+                      spec: ScandaglioFormulas.analyzeSymbolic(l10n),
                       example: l10n.guideFormulaProfitExample,
                     ),
                     const SizedBox(height: 12),
                     _FormulaBlock(
                       title: l10n.guideFormulaStockTitle,
-                      expression: l10n.guideFormulaStockExpr,
+                      spec: ScandaglioFormulas.stockSymbolic(l10n),
                       example: l10n.guideFormulaStockExample,
                     ),
                   ],
@@ -195,12 +175,12 @@ class _StepTile extends StatelessWidget {
 class _FormulaBlock extends StatelessWidget {
   const _FormulaBlock({
     required this.title,
-    required this.expression,
+    required this.spec,
     required this.example,
   });
 
   final String title;
-  final String expression;
+  final FormulaSpec spec;
   final String example;
 
   @override
@@ -220,7 +200,11 @@ class _FormulaBlock extends StatelessWidget {
       children: [
         Text(title, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
-        FormulaCaption(text: expression, showHeader: false),
+        MathFormulaBlock(
+          equations: spec.equations,
+          legendItems: spec.legend,
+          showHeader: false,
+        ),
         const SizedBox(height: 8),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,

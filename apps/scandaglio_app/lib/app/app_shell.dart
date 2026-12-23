@@ -33,7 +33,7 @@ class AppShell extends ConsumerWidget {
 
     if (width < _tabletBreakpoint) {
       return Scaffold(
-        body: navigationShell,
+        body: SelectionArea(child: navigationShell),
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: p.border)),
@@ -64,7 +64,11 @@ class AppShell extends ConsumerWidget {
             selectedIndex: navigationShell.currentIndex,
             onSelect: _onSelect,
           ),
-          Expanded(child: ScaffoldMessenger(child: navigationShell)),
+          Expanded(
+            child: ScaffoldMessenger(
+              child: SelectionArea(child: navigationShell),
+            ),
+          ),
         ],
       ),
     );
@@ -83,15 +87,18 @@ class AppShell extends ConsumerWidget {
   ) => [
     NavDestination(
       label: l10n.navRecipes,
-      icon: Icons.menu_book_outlined,
-      selectedIcon: Icons.menu_book,
+      icon: Icons.calculate_outlined,
+      selectedIcon: Icons.calculate,
       count: counts[0],
+      sectionHeader: l10n.navSectionCore,
     ),
     NavDestination(
       label: l10n.navPurchases,
       icon: Icons.shopping_bag_outlined,
       selectedIcon: Icons.shopping_bag,
       count: counts[1],
+      sectionHeader: l10n.navSectionOptional,
+      dividerBefore: true,
     ),
     NavDestination(
       label: l10n.navIngredients,

@@ -30,6 +30,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get navSettings => 'Impostazioni';
 
   @override
+  String get navSectionCore => 'Food cost';
+
+  @override
+  String get navSectionOptional => 'Opzionale · Dispensa e scorte';
+
+  @override
   String get commonSave => 'Salva';
 
   @override
@@ -75,7 +81,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'L\'elemento verrà rimosso dai tuoi elenchi.';
 
   @override
-  String get commonNoPrice => 'Senza prezzo (aggiungi in Acquisti)';
+  String get commonNoPrice => 'Senza prezzo';
 
   @override
   String get commonLearnHow => 'Come funziona';
@@ -222,7 +228,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get ingredientsHintBanner =>
-      'Il tuo catalogo dispensa: definisci qui ogni prodotto e la sua resa utile % dopo la pulizia. Prezzi e scorte si inseriscono in Acquisti, perché i prezzi cambiano a ogni spesa.';
+      'Catalogo dispensa opzionale: gli ingredienti si creano automaticamente anche quando salvi una ricetta. Imposta qui un prezzo diretto, oppure registra le spese in Acquisti per tracciare le scorte.';
 
   @override
   String get ingredientsAddButton => 'Nuovo ingrediente';
@@ -254,7 +260,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get ingredientsYieldHelper =>
-      'Parte utilizzabile dopo pulizia o rifilatura (100% = nessuno scarto, 90% = 10% scarto). I prezzi arrivano dagli Acquisti.';
+      '100% = nessuno scarto, 90% = 10% di scarto.';
+
+  @override
+  String ingredientsDirectPriceLabel(String currency) {
+    return 'Prezzo ($currency, opzionale)';
+  }
+
+  @override
+  String get ingredientsPriceUnitLabel => 'Per';
+
+  @override
+  String get ingredientsAdvancedToggle =>
+      'Opzioni avanzate (scarto %, categoria, conversioni)';
 
   @override
   String get ingredientsConversionsHeading => 'Conversioni unità (opzionali)';
@@ -267,7 +285,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Permette di usare sia g/kg sia ml/l (es. olio d\'oliva 0,91).';
 
   @override
-  String get ingredientsGramsPerPieceLabel => 'Peso medio per pezzo (g/pz)';
+  String get ingredientsGramsPerPieceLabel => 'Peso per pezzo (g/pz)';
 
   @override
   String get ingredientsGramsPerPieceHelper =>
@@ -437,7 +455,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get recipesHintBanner =>
-      'Scrivi ogni piatto con le quantità pulite (utili) per 1 porzione o una teglia/lotto. Costo a piatto e porzioni disponibili si aggiornano dagli Acquisti.';
+      'Calcola il food cost direttamente qui: crea un piatto, inserisci ingredienti e prezzi e ottieni subito costo a piatto, food cost % e prezzo di menu consigliato. Acquisti e scorte sono opzionali.';
 
   @override
   String get recipesAddButton => 'Nuova ricetta';
@@ -492,6 +510,33 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get recipesQuantityLabel => 'Quantità utile';
+
+  @override
+  String get recipesIngredientNameLabel =>
+      'Ingrediente (scegli o scrivi nuovo)';
+
+  @override
+  String recipesUnitPriceLabel(String currency) {
+    return 'Prezzo ($currency)';
+  }
+
+  @override
+  String get recipesPricePerLabel => 'Per';
+
+  @override
+  String get recipesLiveSummaryTitle => 'Anteprima food cost';
+
+  @override
+  String recipesSuggestedMenuLabel(String target) {
+    return 'Menu consigliato ($target)';
+  }
+
+  @override
+  String get recipesMoreOptionsLabel => 'Altre opzioni (fattore Q %, note)';
+
+  @override
+  String get recipesAutoCreateHint =>
+      'Scrivi qualsiasi ingrediente e il suo prezzo: i nuovi ingredienti vengono salvati automaticamente in dispensa.';
 
   @override
   String get recipesCardCostPerPlate => 'Costo / piatto';
@@ -850,7 +895,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get guideTitle => 'Come funziona Scandaglio';
 
   @override
-  String get guideWorkflowHeading => 'Come collaborano le 3 sezioni';
+  String get guideWorkflowHeading => 'Passo dopo passo';
 
   @override
   String get guideDiagramTitle => 'Come si collegano i dati';
@@ -879,35 +924,121 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get guideStep1Title =>
-      '1. Ingredienti — il tuo catalogo dispensa (senza prezzi)';
+      '1. Ricette — calcolatore food cost diretto (inizia qui)';
 
   @override
   String get guideStep1Body =>
-      'Inserisci ogni prodotto con cui cucini, come lo misuri (peso, volume o pezzi) e la resa utile % dopo pulizia o scarto (es. 90% se il 10% è cotenna o buccia). I prezzi NON vanno qui perché cambiano a ogni spesa.';
+      'Crea un piatto e inserisci ingredienti, dosi e prezzi in un\'unica schermata. Ogni nuovo ingrediente viene salvato automaticamente in dispensa, senza dover passare prima da Ingredienti o Acquisti.';
 
   @override
   String get guideStep2Title =>
-      '2. Acquisti — le tue spese (qui vivono prezzi e scorte)';
+      '2. Prezzo e guadagno — obiettivo food cost % per piatto';
 
   @override
   String get guideStep2Body =>
-      'Registra ogni spesa o fornitura con confezioni e importo pagato (es. 1 kg Guanciale a 18,00 €, oppure 6 × 1 l Latte a 12,00 €). Scandaglio calcola il costo unitario di ogni ingrediente e aggiorna le scorte di cucina.';
+      'Imposta un obiettivo food cost % per ogni ricetta (o usa quello predefinito) per ottenere il prezzo di menu IVA inclusa, oppure inserisci il tuo prezzo attuale per vedere food cost % e guadagno a piatto.';
 
   @override
   String get guideStep3Title =>
-      '3. Ricette — i tuoi piatti (1 porzione o N porzioni)';
+      '3. Ingredienti (Opzionale) — dispensa riutilizzabile e scarto';
 
   @override
   String get guideStep3Body =>
-      'Elenca le dosi utili (pulite) per 1 porzione (predefinito) o per un lotto di N porzioni. Scandaglio prende i prezzi dagli Acquisti, applica la resa, aggiunge il fattore Q per sale/olio/spezie e calcola il costo esatto di 1 piatto.';
+      'Gli ingredienti creati dalle ricette compaiono qui per riutilizzarli in altri piatti, aggiornare i prezzi diretti o aprire le Opzioni avanzate per resa utile % e conversioni di unità.';
 
   @override
   String get guideStep4Title =>
-      '4. Prezzi e Scorte — guadagno a piatto e avanzi';
+      '4. Acquisti (Opzionale) — spesa, scorte e avanzi';
 
   @override
   String get guideStep4Body =>
-      'Apri una ricetta per aggiungere una % sul costo (o scegliere un obiettivo food cost %) e ottenere il prezzo di menu IVA inclusa, verifica il guadagno del tuo prezzo attuale o controlla quante porzioni puoi fare e cosa finisce per primo.';
+      'Quando vuoi registrare scontrini o forniture, Acquisti aggiorna automaticamente i costi degli ingredienti e attiva il calcolo scorte: porzioni massime, cosa finisce per primo e avanzi.';
+
+  @override
+  String get mathTaxSymbol => 'IVA';
+
+  @override
+  String get mathSymPaidTotal =>
+      'Importo totale pagato per l\'articolo sullo scontrino';
+
+  @override
+  String get mathSymBoughtQty =>
+      'Quantità totale acquistata (in g, ml o pezzi)';
+
+  @override
+  String get mathSymPaidUnitCost =>
+      'Prezzo pagato per unità base prima della pulizia';
+
+  @override
+  String get mathSymYield =>
+      'Parte utilizzabile dopo pulizia o rifilatura (es. 90% = 0,90)';
+
+  @override
+  String get mathSymLineQty =>
+      'Quantità pulita e utilizzabile di ogni ingrediente nella ricetta';
+
+  @override
+  String get mathSymLineUnitCost => 'Costo unitario utile di ogni ingrediente';
+
+  @override
+  String get mathSymSeasoningBuffer =>
+      'Piccola % extra per sale, olio e spezie non pesati (es. 3% = 0,03)';
+
+  @override
+  String get mathSymPortions => 'Numero di porzioni prodotte dalla ricetta';
+
+  @override
+  String get mathSymPlateCost => 'Costo totale degli ingredienti per un piatto';
+
+  @override
+  String get mathSymMarkup =>
+      'Percentuale aggiunta sopra il costo del piatto (es. +200% = 2,00)';
+
+  @override
+  String get mathSymTargetFc =>
+      'Quota di food cost desiderata sul prezzo netto (es. 28% = 0,28)';
+
+  @override
+  String get mathSymVat =>
+      'Aliquota IVA applicata al prezzo di menu (es. 10% = 0,10)';
+
+  @override
+  String get mathSymMenuPrice =>
+      'Prezzo di vendita scritto sul menu (IVA inclusa)';
+
+  @override
+  String get mathSymNetPrice =>
+      'Ricavo reale che ti resta per piatto tolta l\'IVA';
+
+  @override
+  String get mathSymProfit =>
+      'Guadagno lordo per piatto (prima di personale, affitto e utenze)';
+
+  @override
+  String get mathSymStock =>
+      'Scorta utile disponibile in cucina per ogni ingrediente';
+
+  @override
+  String get mathSymDosePerPlate =>
+      'Dose utile di ogni ingrediente necessaria per 1 piatto';
+
+  @override
+  String get mathSymMaxPlates =>
+      'Numero massimo di piatti interi preparabili (arrotondato per difetto)';
+
+  @override
+  String get mathSymLeftover =>
+      'Scorta utile residua dopo aver preparato N piatti';
+
+  @override
+  String get mathOptionMarkupLabel => 'Opzione 1 — Aggiungendo una % sul costo';
+
+  @override
+  String get mathOptionFoodCostLabel =>
+      'Opzione 2 — Fissando un obiettivo food cost %';
+
+  @override
+  String get mathOptionGrossLabel => 'Prezzo finale in menu (IVA inclusa)';
 
   @override
   String get guideFormulasHeading => 'Formule usate nell\'app';

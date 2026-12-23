@@ -108,13 +108,16 @@ class IngredientCard extends StatelessWidget {
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
-                    Text(
-                      l10n.ingredientsStockLabel(qtyFmt.formatFriendly(stock)),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: p.inkMuted,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                    if (!stock.isZero)
+                      Text(
+                        l10n.ingredientsStockLabel(
+                          qtyFmt.formatFriendly(stock),
+                        ),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: p.inkMuted,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
-                    ),
                     if (suppliers.isNotEmpty)
                       Text(
                         l10n.ingredientsSuppliersLabel(

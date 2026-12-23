@@ -124,6 +124,13 @@ final saveRecipeProvider = Provider<SaveRecipe>(
   ),
 );
 
+final saveRecipeWithIngredientsProvider = Provider<SaveRecipeWithIngredients>(
+  (ref) => SaveRecipeWithIngredients(
+    saveIngredient: ref.watch(saveIngredientProvider),
+    saveRecipe: ref.watch(saveRecipeProvider),
+  ),
+);
+
 final deleteRecipeProvider = Provider<DeleteRecipe>(
   (ref) => DeleteRecipe(
     repository: ref.watch(recipeRepositoryProvider),
@@ -159,8 +166,14 @@ final apUnitCostsProvider = Provider<Map<String, Money>>((ref) {
   final workspace = ref.watch(workspaceProvider).asData?.value;
   if (workspace == null) return const {};
   final history = ref.watch(purchaseHistoryProvider);
+  final ingredients =
+      ref.watch(allIngredientsMapProvider).asData?.value ?? const {};
   final strategy = CostingStrategy.forMethod(workspace.costingMethod);
-  return const UnitCostResolver().resolve(history, strategy);
+  return const UnitCostResolver().resolve(
+    history,
+    strategy,
+    ingredientsById: ingredients,
+  );
 });
 
 final availableEpStockProvider = Provider<Map<String, Quantity>>((ref) {

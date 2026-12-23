@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_palette.dart';
 
-/// Crisp, serious Material 3 theme (Light + Dark) built on bundled Inter for
-/// UI copy/headings and JetBrains Mono for formula readouts.
+/// Crisp, serious Material 3 theme (Light + Dark) built on bundled IBM Plex
+/// Sans for UI copy/headings and STIX Two Text for mathematical equations.
 final class AppTheme {
   const AppTheme._();
 
-  static const String uiFont = 'Inter';
-  static const String displayFont = 'Inter';
+  static const String uiFont = 'IBMPlexSans';
+  static const String displayFont = 'IBMPlexSans';
+  static const String mathFont = 'STIXTwoText';
   static const String monoFont = 'JetBrainsMono';
 
   static ThemeData light() => _build(Brightness.light, AppPalette.light);
@@ -285,37 +286,35 @@ final class AppTheme {
   static TextTheme _textTheme(AppPalette p) => TextTheme(
     displaySmall: TextStyle(
       fontFamily: uiFont,
-      fontSize: 28,
-      fontWeight: FontWeight.w700,
-      letterSpacing: -0.6,
+      fontSize: 27,
+      fontWeight: FontWeight.w600,
+      letterSpacing: -0.2,
       color: p.ink,
     ),
     headlineMedium: TextStyle(
       fontFamily: uiFont,
       fontSize: 22,
-      fontWeight: FontWeight.w700,
-      letterSpacing: -0.45,
+      fontWeight: FontWeight.w600,
+      letterSpacing: -0.15,
       color: p.ink,
     ),
     headlineSmall: TextStyle(
       fontFamily: uiFont,
       fontSize: 19,
       fontWeight: FontWeight.w600,
-      letterSpacing: -0.3,
+      letterSpacing: -0.1,
       color: p.ink,
     ),
     titleLarge: TextStyle(
       fontFamily: uiFont,
       fontSize: 17,
       fontWeight: FontWeight.w600,
-      letterSpacing: -0.2,
       color: p.ink,
     ),
     titleMedium: TextStyle(
       fontFamily: uiFont,
       fontSize: 15,
       fontWeight: FontWeight.w600,
-      letterSpacing: -0.15,
       color: p.ink,
     ),
     titleSmall: TextStyle(

@@ -7,8 +7,9 @@ import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/formatters/money_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
-import 'package:scandaglio_app/shared/widgets/formula_caption.dart';
 import 'package:scandaglio_app/shared/widgets/kpi_tile.dart';
+import 'package:scandaglio_app/shared/widgets/math_formula.dart';
+import 'package:scandaglio_app/shared/widgets/scandaglio_formulas.dart';
 import 'package:scandaglio_app/shared/widgets/section_card.dart';
 import 'package:scandaglio_app/shared/widgets/validation_banner.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
@@ -141,21 +142,21 @@ class _PriceSuggesterCardState extends ConsumerState<PriceSuggesterCard> {
               ],
             ),
             const SizedBox(height: 10),
-            FormulaCaption(
-              text: _mode == _PricingMode.addPercent
-                  ? l10n.pricingFormulaAddPercent(
-                      moneyFmt.format(widget.snapshot.cost.perPortion),
-                      pctFmt.formatCompact(targetPct),
-                      moneyFmt.format(suggestion.net),
-                      pctFmt.formatCompact(ws.vatRate),
-                      moneyFmt.format(suggestion.gross),
+            MathFormulaBlock(
+              equations: _mode == _PricingMode.addPercent
+                  ? ScandaglioFormulas.suggestMarkupLive(
+                      cost: moneyFmt.format(widget.snapshot.cost.perPortion),
+                      markupPercent: pctFmt.formatCompact(targetPct),
+                      net: moneyFmt.format(suggestion.net),
+                      vatPercent: pctFmt.formatCompact(ws.vatRate),
+                      gross: moneyFmt.format(suggestion.gross),
                     )
-                  : l10n.pricingFormulaFoodCost(
-                      moneyFmt.format(widget.snapshot.cost.perPortion),
-                      pctFmt.formatCompact(targetPct),
-                      moneyFmt.format(suggestion.net),
-                      pctFmt.formatCompact(ws.vatRate),
-                      moneyFmt.format(suggestion.gross),
+                  : ScandaglioFormulas.suggestFoodCostLive(
+                      cost: moneyFmt.format(widget.snapshot.cost.perPortion),
+                      targetPercent: pctFmt.formatCompact(targetPct),
+                      net: moneyFmt.format(suggestion.net),
+                      vatPercent: pctFmt.formatCompact(ws.vatRate),
+                      gross: moneyFmt.format(suggestion.gross),
                     ),
             ),
             const SizedBox(height: 12),

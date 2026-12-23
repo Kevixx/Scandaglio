@@ -1,20 +1,14 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_palette.dart';
-import 'package:scandaglio_app/app/app_theme.dart';
 import 'package:scandaglio_app/features/guide/presentation/mermaid_flowchart_parser.dart';
 
 /// Loads a localized Mermaid `.mmd` asset and renders its flowchart natively
 /// with crisp themed cards, directional arrows, and edge-label pills.
 class MermaidFlowchartView extends StatefulWidget {
-  const MermaidFlowchartView({
-    required this.assetPath,
-    this.showSource = false,
-    super.key,
-  });
+  const MermaidFlowchartView({required this.assetPath, super.key});
 
   final String assetPath;
-  final bool showSource;
 
   @override
   State<MermaidFlowchartView> createState() => _MermaidFlowchartViewState();
@@ -49,16 +43,7 @@ class _MermaidFlowchartViewState extends State<MermaidFlowchartView> {
         );
       }
       final chart = const MermaidFlowchartParser().parse(source);
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _FlowchartCanvas(chart: chart),
-          if (widget.showSource) ...[
-            const SizedBox(height: 14),
-            _MermaidSourceBox(source: source),
-          ],
-        ],
-      );
+      return _FlowchartCanvas(chart: chart);
     },
   );
 }
@@ -303,38 +288,6 @@ class _EdgeLabelPill extends StatelessWidget {
           fontSize: 11.5,
           fontWeight: FontWeight.w600,
           color: palette.inkMuted,
-        ),
-      ),
-    );
-  }
-}
-
-class _MermaidSourceBox extends StatelessWidget {
-  const _MermaidSourceBox({required this.source});
-
-  final String source;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = AppPalette.of(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsetsDirectional.all(12),
-      decoration: BoxDecoration(
-        color: p.surfaceSubtle,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: p.border),
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: SelectableText(
-          source.trim(),
-          style: TextStyle(
-            fontFamily: AppTheme.monoFont,
-            fontSize: 12,
-            height: 1.5,
-            color: p.inkMuted,
-          ),
         ),
       ),
     );

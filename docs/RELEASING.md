@@ -1,0 +1,95 @@
+# Releasing & Installing Scandaglio (macOS & iOS — Zero Cost)
+
+One Git tag on Omarchy triggers [`.github/workflows/release.yml`](../.github/workflows/release.yml) on `macos-latest` to build and publish:
+
+- `Scandaglio-macOS.dmg` — ad-hoc signed Apple Silicon macOS app bundle (`Scandaglio.app`)
+- `Scandaglio-iOS-unsigned.ipa` — unsigned iOS bundle ready for SideStore / AltStore
+- `apps.json` + `scandaglio_icon_512.png` — auto-generated SideStore / AltStore source feed
+
+## 1. Ship a new release (from Omarchy)
+
+```bash
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+You can also test a build without creating a GitHub Release via **Actions → Release macOS & iOS → Run workflow**.
+
+---
+
+## 2. Install & update on MacBook
+
+One-time setup on MacBook:
+
+```bash
+brew install gh
+gh auth login
+
+mkdir -p ~/.local/bin
+cp scripts/update-scandaglio.sh ~/.local/bin/update-scandaglio
+chmod +x ~/.local/bin/update-scandaglio
+```
+
+Ensure `~/.local/bin` is on your `PATH`, then whenever you ship a tag:
+
+```bash
+update-scandaglio          # latest release
+update-scandaglio v0.2.0   # specific tag
+```
+
+Your local SQLite database lives in `~/Library/Application Support/com.scandaglio.scandaglioApp/` (outside `/Applications/Scandaglio.app`), so updates always preserve your data.
+
+---
+
+## 3. Install & update on iPhone (SideStore + Tailscale)
+
+> **Why SideStore over AltStore?** AltStore requires a Mac/PC running AltServer on the same Wi-Fi network for every update and every 7-day refresh. **SideStore** signs on-device over your Tailscale VPN (`tailrpproxy`), so your iPhone updates and auto-renews from anywhere without needing your MacBook awake.
+
+### One-time setup
+
+1. **Install SideStore on iPhone** (once over USB from MacBook or Omarchy via [iloader.app](https://iloader.app)).
+2. **Trust your Apple ID & enable Developer Mode** on iPhone:
+   - **Settings → General → VPN & Device Management** → trust your Apple ID.
+   - **Settings → Privacy & Security → Developer Mode** → On (reboot required).
+3. **Run `tailrpproxy` on Omarchy** so SideStore can refresh over Tailscale without switching VPNs:
+   ```bash
+   docker run -d --name tailrpproxy --restart unless-stopped \
+     -e RPPROXY_TRANSPORT=tsnet \
+     -e TS_AUTHKEY=<your-tailscale-reusable-auth-key> \
+     -v tailrpproxy-state:/var/lib/tailrpproxy \
+     ghcr.io/eseiker/tailrpproxy:latest
+   ```
+   Approve the advertised **`10.7.0.1/32`** subnet route in the Tailscale admin console.
+4. **Add the Scandaglio source in SideStore** (**Sources → `+`**):
+   - **If `Kevixx/Scandaglio` is public:** add
+     ```text
+     https://github.com/Kevixx/Scandaglio/releases/latest/download/apps.json
+     ```
+   - **If `Kevixx/Scandaglio` is private:** run once on Omarchy after each tag:
+     ```bash
+     ./scripts/sync-sidestore-feed.sh
+     tailscale serve --bg ~/app-store
+     ```
+     Then add `https://<your-omarchy>.<your-tailnet>.ts.net/apps.json` in SideStore.
+5. **Install Scandaglio** from your newly added source in SideStore.
+
+### Automatic 7-day certificate renewal (iOS Shortcuts)
+
+1. In iPhone **Shortcuts**, create a shortcut with action **SideStore → Refresh All Apps**.
+2. Long-press the shortcut → **Details → Privacy** → enable **Allow Running When Locked**.
+3. Go to **Automation → `+` → Time of Day** (e.g., 3:00 AM daily or every 2 days) → **Run Immediately**, turn off **Notify When Run**, and select your shortcut.
+4. If background refreshes fail while SideStore is closed, open **SideStore → Settings → User Customizations** and turn off **On-Device Anisette**.
+
+### Updating to a new version
+
+Connect Tailscale on iPhone → open **SideStore** → pull down to refresh → tap **Update** on **Scandaglio**. Never uninstall first, or iOS deletes the app's local SQLite database.
+
+---
+
+## 4. Regenerating App Icons
+
+If you edit `apps/scandaglio_app/assets/images/scandaglio_logo.svg`, regenerate all macOS, iOS, and SideStore PNG icons with:
+
+```bash
+./scripts/generate-icons.sh
+```

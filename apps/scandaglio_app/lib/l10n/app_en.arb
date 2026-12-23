@@ -28,6 +28,14 @@
   "@navSettings": {
     "description": "Navigation label for the Workspace Settings section."
   },
+  "navSectionCore": "Food cost",
+  "@navSectionCore": {
+    "description": "Sidebar section label for the primary recipe food costing area."
+  },
+  "navSectionOptional": "Optional · Pantry & stock",
+  "@navSectionOptional": {
+    "description": "Sidebar section label indicating Ingredients and Purchases are optional tools."
+  },
   "commonSave": "Save",
   "@commonSave": {
     "description": "Generic save action button label."
@@ -89,9 +97,9 @@
   "@commonDeleteConfirmBody": {
     "description": "Confirmation explanation shown before deleting an item."
   },
-  "commonNoPrice": "No price yet (add in Purchases)",
+  "commonNoPrice": "No price yet",
   "@commonNoPrice": {
-    "description": "Badge shown when an ingredient has no purchase price yet."
+    "description": "Badge shown when an ingredient has no price yet."
   },
   "commonLearnHow": "How it works",
   "@commonLearnHow": {
@@ -257,7 +265,7 @@
   "@ingredientsTitle": {
     "description": "Title of the ingredients screen."
   },
-  "ingredientsHintBanner": "Your pantry catalog — define each item and its trim yield % here. Prices and stock are entered in Purchases (not here) because grocery prices change each trip.",
+  "ingredientsHintBanner": "Optional pantry catalog — ingredients are also created automatically when you add a recipe. Set a direct price here, or record receipts in Purchases to track kitchen stock.",
   "@ingredientsHintBanner": {
     "description": "Inline explanation at the top of the Ingredients screen."
   },
@@ -297,9 +305,26 @@
   "@ingredientsYieldLabel": {
     "description": "Label for ingredient yield percentage field."
   },
-  "ingredientsYieldHelper": "Usable portion after trimming or peeling (100% = no waste, 90% = 10% trim). Prices come from Purchases.",
+  "ingredientsYieldHelper": "100% = no waste, 90% = 10% trim loss.",
   "@ingredientsYieldHelper": {
-    "description": "Helper explaining AP to EP yield percentage and where prices live."
+    "description": "Short helper explaining AP to EP yield percentage."
+  },
+  "ingredientsDirectPriceLabel": "Price ({currency}, optional)",
+  "@ingredientsDirectPriceLabel": {
+    "description": "Optional direct price per unit on an ingredient.",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "ingredientsPriceUnitLabel": "Per",
+  "@ingredientsPriceUnitLabel": {
+    "description": "Unit selector label next to an ingredient price (e.g. per kg, per l, per pc)."
+  },
+  "ingredientsAdvancedToggle": "Advanced options (waste %, category, unit conversions)",
+  "@ingredientsAdvancedToggle": {
+    "description": "Expandable section label hiding optional advanced fields in the ingredient form."
   },
   "ingredientsConversionsHeading": "Unit conversions (optional)",
   "@ingredientsConversionsHeading": {
@@ -313,7 +338,7 @@
   "@ingredientsDensityHelper": {
     "description": "Helper explaining ingredient density conversion."
   },
-  "ingredientsGramsPerPieceLabel": "Average weight per piece (g/pc)",
+  "ingredientsGramsPerPieceLabel": "Weight per piece (g/pc)",
   "@ingredientsGramsPerPieceLabel": {
     "description": "Input label for ingredient average weight per piece in grams."
   },
@@ -554,7 +579,7 @@
   "@recipesTitle": {
     "description": "Title of the recipes screen."
   },
-  "recipesHintBanner": "Write each dish with cleaned (usable) amounts for 1 plate or a batch. Costs and available portions are calculated automatically from your Purchases.",
+  "recipesHintBanner": "Calculate food cost right here: create a dish, type ingredients with their prices, and get instant plate cost, food cost %, and suggested menu price. Purchases & stock are optional.",
   "@recipesHintBanner": {
     "description": "Inline explanation at the top of the Recipes screen."
   },
@@ -637,6 +662,44 @@
   "recipesQuantityLabel": "Usable quantity",
   "@recipesQuantityLabel": {
     "description": "Label for edible-portion quantity on a recipe line."
+  },
+  "recipesIngredientNameLabel": "Ingredient (pick or type new)",
+  "@recipesIngredientNameLabel": {
+    "description": "Autocomplete field label allowing selecting an existing ingredient or typing a new name."
+  },
+  "recipesUnitPriceLabel": "Price ({currency})",
+  "@recipesUnitPriceLabel": {
+    "description": "Inline ingredient unit price input in the recipe calculator.",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesPricePerLabel": "Per",
+  "@recipesPricePerLabel": {
+    "description": "Unit label for the inline ingredient price (e.g. per kg, l, pc)."
+  },
+  "recipesLiveSummaryTitle": "Live food cost preview",
+  "@recipesLiveSummaryTitle": {
+    "description": "Heading for the live calculated cost summary inside the recipe editor."
+  },
+  "recipesSuggestedMenuLabel": "Suggested menu ({target})",
+  "@recipesSuggestedMenuLabel": {
+    "description": "Label for live suggested menu price at the target food cost percentage.",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesMoreOptionsLabel": "More options (Q-factor %, notes)",
+  "@recipesMoreOptionsLabel": {
+    "description": "Collapsed advanced options toggle in the recipe calculator."
+  },
+  "recipesAutoCreateHint": "Type any ingredient name and price — new ingredients are added to your pantry automatically.",
+  "@recipesAutoCreateHint": {
+    "description": "Helper explaining inline ingredient creation inside the recipe calculator."
   },
   "recipesCardCostPerPlate": "Cost / plate",
   "@recipesCardCostPerPlate": {
@@ -1174,7 +1237,7 @@
   "@guideTitle": {
     "description": "Title of the How it works / Formulas reference screen."
   },
-  "guideWorkflowHeading": "How the 3 sections fit together",
+  "guideWorkflowHeading": "How Scandaglio fits together",
   "@guideWorkflowHeading": {
     "description": "Heading for the step-by-step workflow card on the Guide screen."
   },
@@ -1210,37 +1273,129 @@
   "@guideChartProfitSegment": {
     "description": "Legend entry for the profit share of a €12 menu price."
   },
-  "guideStep1Title": "1. Ingredients — your pantry catalog (no prices here)",
+  "guideStep1Title": "1. Recipes — instant food cost calculator (start here)",
   "@guideStep1Title": {
     "description": "Workflow step 1 title on Guide screen."
   },
-  "guideStep1Body": "Add each product you cook with, how it is measured (weight, volume, or count), and its usable yield % after trimming/peeling (e.g. 90% if 10% is rind or waste). Prices are NOT stored here because grocery prices change every time you shop.",
+  "guideStep1Body": "Create a dish and type ingredients, quantities, and prices directly in one place. Any new ingredient is saved to your pantry automatically — no need to set up Ingredients or Purchases first.",
   "@guideStep1Body": {
-    "description": "Workflow step 1 body explaining Ingredients vs Purchases."
+    "description": "Workflow step 1 body explaining direct recipe costing."
   },
-  "guideStep2Title": "2. Purchases — your shopping lists (this is where prices & stock live)",
+  "guideStep2Title": "2. Pricing & profit — target food cost % per dish",
   "@guideStep2Title": {
     "description": "Workflow step 2 title on Guide screen."
   },
-  "guideStep2Body": "Enter each grocery receipt or supplier delivery with pack sizes and what you paid (e.g. 1 kg Guanciale for €18.00, or 6 × 1 l Milk for €12.00). Scandaglio calculates each ingredient's unit cost from your purchases and adds the bought quantities to your kitchen stock.",
+  "guideStep2Body": "Set a target food cost % for each recipe (or use your restaurant default) to get the suggested menu price incl. VAT, or enter your actual menu price to inspect food cost % and profit per plate.",
   "@guideStep2Body": {
-    "description": "Workflow step 2 body explaining Purchases."
+    "description": "Workflow step 2 body explaining Pricing tab."
   },
-  "guideStep3Title": "3. Recipes — your dishes (1 plate or N portions)",
+  "guideStep3Title": "3. Ingredients (Optional) — reusable pantry & trim waste",
   "@guideStep3Title": {
     "description": "Workflow step 3 title on Guide screen."
   },
-  "guideStep3Body": "List the cleaned, usable ingredient amounts needed for 1 portion (default) or a batch of N portions. Scandaglio pulls the latest (or average) price from Purchases, adjusts for trim yield, adds Q-factor for salt/oil/spices, and shows the exact cost of 1 plate.",
+  "guideStep3Body": "Ingredients created from recipes appear here so you can reuse them across dishes, update direct prices, or expand Advanced options for trim waste % and unit conversions.",
   "@guideStep3Body": {
-    "description": "Workflow step 3 body explaining Recipes."
+    "description": "Workflow step 3 body explaining optional Ingredients catalog."
   },
-  "guideStep4Title": "4. Pricing & Stock — profit per plate and leftovers",
+  "guideStep4Title": "4. Purchases (Optional) — shopping lists, stock & leftovers",
   "@guideStep4Title": {
     "description": "Workflow step 4 title on Guide screen."
   },
-  "guideStep4Body": "Open any recipe to add a % on top of cost (or set a target food cost %) to get a VAT-included menu price, enter your actual menu price to see profit per plate, or check Stock & leftovers to see how many plates your purchases can make and what runs out first.",
+  "guideStep4Body": "Whenever you want to log grocery receipts or supplier deliveries, Purchases automatically update ingredient costs and unlock kitchen stock tracking: max plates possible, what runs out first, and leftovers.",
   "@guideStep4Body": {
-    "description": "Workflow step 4 body explaining Pricing and Stock tabs."
+    "description": "Workflow step 4 body explaining optional Purchases & Stock."
+  },
+  "mathTaxSymbol": "VAT",
+  "@mathTaxSymbol": {
+    "description": "Short tax symbol used inside mathematical formulas (VAT in English, IVA in Italian)."
+  },
+  "mathSymPaidTotal": "Total amount paid for the item on your receipt",
+  "@mathSymPaidTotal": {
+    "description": "Plain explanation for symbol P in the paid unit price formula."
+  },
+  "mathSymBoughtQty": "Total quantity bought (in g, ml, or pieces)",
+  "@mathSymBoughtQty": {
+    "description": "Plain explanation for symbol Q in the paid unit price formula."
+  },
+  "mathSymPaidUnitCost": "Price paid per base unit before trimming",
+  "@mathSymPaidUnitCost": {
+    "description": "Plain explanation for symbol c_paid."
+  },
+  "mathSymYield": "Usable share left after peeling or trimming (e.g. 90% = 0.90)",
+  "@mathSymYield": {
+    "description": "Plain explanation for symbol y (yield)."
+  },
+  "mathSymLineQty": "Cleaned, usable amount of each ingredient in the recipe",
+  "@mathSymLineQty": {
+    "description": "Plain explanation for symbol q_i."
+  },
+  "mathSymLineUnitCost": "Usable cost per unit of each ingredient",
+  "@mathSymLineUnitCost": {
+    "description": "Plain explanation for symbol c_i."
+  },
+  "mathSymSeasoningBuffer": "Small % buffer for unmeasured salt, oil & spices (Q-factor, e.g. 3% = 0.03)",
+  "@mathSymSeasoningBuffer": {
+    "description": "Plain explanation for symbol k (seasoning/Q-factor buffer)."
+  },
+  "mathSymPortions": "Number of portions the recipe makes",
+  "@mathSymPortions": {
+    "description": "Plain explanation for symbol N."
+  },
+  "mathSymPlateCost": "Total ingredient cost of one plate",
+  "@mathSymPlateCost": {
+    "description": "Plain explanation for symbol C."
+  },
+  "mathSymMarkup": "Percentage added on top of plate cost (e.g. +200% = 2.00)",
+  "@mathSymMarkup": {
+    "description": "Plain explanation for symbol m."
+  },
+  "mathSymTargetFc": "Desired food cost share of the ex-VAT price (e.g. 28% = 0.28)",
+  "@mathSymTargetFc": {
+    "description": "Plain explanation for symbol FC."
+  },
+  "mathSymVat": "Sales tax rate added to menu prices (e.g. 10% = 0.10)",
+  "@mathSymVat": {
+    "description": "Plain explanation for symbol VAT."
+  },
+  "mathSymMenuPrice": "Selling price shown on the menu (VAT included)",
+  "@mathSymMenuPrice": {
+    "description": "Plain explanation for symbol P_menu."
+  },
+  "mathSymNetPrice": "Revenue you actually keep per plate after removing VAT",
+  "@mathSymNetPrice": {
+    "description": "Plain explanation for symbol P_net."
+  },
+  "mathSymProfit": "Gross profit left per plate (before staff, rent & utilities)",
+  "@mathSymProfit": {
+    "description": "Plain explanation for symbol Π."
+  },
+  "mathSymStock": "Usable stock currently available for each ingredient",
+  "@mathSymStock": {
+    "description": "Plain explanation for symbol S_i."
+  },
+  "mathSymDosePerPlate": "Usable amount of each ingredient needed for 1 plate",
+  "@mathSymDosePerPlate": {
+    "description": "Plain explanation for symbol q_i in stock planning."
+  },
+  "mathSymMaxPlates": "Highest number of whole plates your stock can make (rounded down)",
+  "@mathSymMaxPlates": {
+    "description": "Plain explanation for symbol N_max."
+  },
+  "mathSymLeftover": "Remaining usable stock after preparing N plates",
+  "@mathSymLeftover": {
+    "description": "Plain explanation for symbol R_i."
+  },
+  "mathOptionMarkupLabel": "Option 1 — Adding a % on top of cost",
+  "@mathOptionMarkupLabel": {
+    "description": "Short caption introducing the markup pricing equation."
+  },
+  "mathOptionFoodCostLabel": "Option 2 — Targeting a food cost %",
+  "@mathOptionFoodCostLabel": {
+    "description": "Short caption introducing the target food cost pricing equation."
+  },
+  "mathOptionGrossLabel": "Menu price with tax included",
+  "@mathOptionGrossLabel": {
+    "description": "Short caption introducing the VAT-inclusive gross menu price equation."
   },
   "guideFormulasHeading": "Formulas used everywhere",
   "@guideFormulasHeading": {

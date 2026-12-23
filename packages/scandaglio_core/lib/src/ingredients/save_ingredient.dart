@@ -6,6 +6,7 @@ import 'package:scandaglio_core/src/shared/clock.dart';
 import 'package:scandaglio_core/src/shared/dimension.dart';
 import 'package:scandaglio_core/src/shared/failure.dart';
 import 'package:scandaglio_core/src/shared/id_generator.dart';
+import 'package:scandaglio_core/src/shared/money.dart';
 import 'package:scandaglio_core/src/shared/percentage.dart';
 import 'package:scandaglio_core/src/shared/result.dart';
 
@@ -34,6 +35,8 @@ final class SaveIngredient {
     required Dimension dimension,
     required Percentage yieldRate,
     String category = '',
+    Money? defaultUnitCost,
+    String? currency,
     Decimal? densityGPerMl,
     Decimal? gramsPerPiece,
     String? id,
@@ -42,6 +45,8 @@ final class SaveIngredient {
       name: name,
       dimension: dimension,
       yieldRate: yieldRate,
+      defaultUnitCost: defaultUnitCost,
+      currency: currency,
       densityGPerMl: densityGPerMl,
       gramsPerPiece: gramsPerPiece,
     );
@@ -61,6 +66,7 @@ final class SaveIngredient {
       category: category.trim(),
       dimension: dimension,
       yieldRate: yieldRate,
+      defaultUnitCost: defaultUnitCost,
       densityGPerMl: densityGPerMl,
       gramsPerPiece: gramsPerPiece,
       createdAt: createdAt,

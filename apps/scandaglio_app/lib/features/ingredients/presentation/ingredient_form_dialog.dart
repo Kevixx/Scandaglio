@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scandaglio_app/app/app_palette.dart';
 import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
@@ -20,8 +21,9 @@ Future<Ingredient?> showIngredientFormDialog(
   builder: (_) => IngredientFormDialog(initial: initial),
 );
 
-/// Form dialog for creating or editing an [Ingredient] (US-101, US-102,
-/// US-104).
+/// Clean, approachable form dialog for an [Ingredient]:
+/// Name, Measurement type, and optional direct Price up front; trim yield %,
+/// category, and unit conversions tucked inside an expandable Advanced panel.
 class IngredientFormDialog extends ConsumerStatefulWidget {
   const IngredientFormDialog({this.initial, super.key});
 
@@ -34,11 +36,14 @@ class IngredientFormDialog extends ConsumerStatefulWidget {
 
 class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
   late final TextEditingController _nameController;
+  late final TextEditingController _priceController;
   late final TextEditingController _categoryController;
   late final TextEditingController _yieldController;
   late final TextEditingController _densityController;
   late final TextEditingController _gramsPerPieceController;
   late Dimension _dimension;
+  late Unit _priceUnit;
+  late bool _advancedExpanded;
   List<String> _errors = const [];
   bool _saving = false;
 
@@ -46,7 +51,12 @@ class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
   void initState() {
     super.initState();
     final initial = widget.initial;
+    _dimension = initial?.dimension ?? Dimension.mass;
+    _priceUnit = _defaultPriceUnit(_dimension);
     _nameController = TextEditingController(text: initial?.name ?? '');
+    _priceController = TextEditingController(
+      text: _initialPriceText(initial?.defaultUnitCost, _priceUnit),
+    );
     _categoryController = TextEditingController(text: initial?.category ?? '');
     _yieldController = TextEditingController(
       text: initial == null
@@ -59,12 +69,18 @@ class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
     _gramsPerPieceController = TextEditingController(
       text: initial?.gramsPerPiece?.toString() ?? '',
     );
-    _dimension = initial?.dimension ?? Dimension.mass;
+    _advancedExpanded =
+        initial != null &&
+        (initial.category.isNotEmpty ||
+            initial.yieldRate != Percentage.hundred ||
+            initial.densityGPerMl != null ||
+            initial.gramsPerPiece != null);
   }
 
   @override
   void dispose() {
     _nameController.dispose();
+    _priceController.dispose();
     _categoryController.dispose();
     _yieldController.dispose();
     _densityController.dispose();
@@ -76,14 +92,17 @@ class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.
     final localizer = DomainLocalizer(l10n);
+    final p = AppPalette.of(context);
+    final currency =
+        ref.watch(workspaceProvider).asData?.value.currency ?? 'EUR';
     final isEdit = widget.initial != null;
 
     return AlertDialog(
       title: Text(
         isEdit ? l10n.ingredientsFormEditTitle : l10n.ingredientsFormNewTitle,
       ),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
+      content: SizedBox(
+        width: 460,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -100,14 +119,6 @@ class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
                 ),
               ),
               const SizedBox(height: 12),
-              TextField(
-                controller: _categoryController,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: l10n.ingredientsCategoryLabel,
-                ),
-              ),
-              const SizedBox(height: 12),
               AppSelectField<Dimension>(
                 label: l10n.ingredientsDimensionLabel,
                 value: _dimension,
@@ -115,51 +126,127 @@ class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
                   for (final dim in Dimension.values)
                     SelectOption(value: dim, label: localizer.dimension(dim)),
                 ],
-                onChanged: (value) => setState(() => _dimension = value),
+                onChanged: (value) => setState(() {
+                  _dimension = value;
+                  _priceUnit = _defaultPriceUnit(value);
+                }),
               ),
               const SizedBox(height: 12),
-              TextField(
-                controller: _yieldController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: l10n.ingredientsYieldLabel,
-                  helperText: l10n.ingredientsYieldHelper,
-                  helperMaxLines: 2,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _priceController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _submit(),
+                      decoration: InputDecoration(
+                        labelText: l10n.ingredientsDirectPriceLabel(currency),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    width: 112,
+                    child: AppSelectField<Unit>(
+                      label: l10n.ingredientsPriceUnitLabel,
+                      value: _priceUnit,
+                      options: [
+                        for (final unit in _dimension.units)
+                          SelectOption(
+                            value: unit,
+                            label: localizer.unit(unit),
+                          ),
+                      ],
+                      onChanged: (value) => setState(() => _priceUnit = value),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              Text(
-                l10n.ingredientsConversionsHeading,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _densityController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+              const SizedBox(height: 14),
+              Material(
+                color: p.surfaceSubtle,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: BorderSide(color: p.border),
                 ),
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: l10n.ingredientsDensityLabel,
-                  helperText: l10n.ingredientsDensityHelper,
-                  helperMaxLines: 2,
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _gramsPerPieceController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _submit(),
-                decoration: InputDecoration(
-                  labelText: l10n.ingredientsGramsPerPieceLabel,
-                  helperText: l10n.ingredientsGramsPerPieceHelper,
-                  helperMaxLines: 2,
+                clipBehavior: Clip.antiAlias,
+                child: Theme(
+                  data: Theme.of(
+                    context,
+                  ).copyWith(dividerColor: Colors.transparent),
+                  child: ExpansionTile(
+                    initiallyExpanded: _advancedExpanded,
+                    onExpansionChanged: (v) =>
+                        setState(() => _advancedExpanded = v),
+                    tilePadding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: 14,
+                    ),
+                    childrenPadding: const EdgeInsetsDirectional.fromSTEB(
+                      14,
+                      0,
+                      14,
+                      14,
+                    ),
+                    title: Text(
+                      l10n.ingredientsAdvancedToggle,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    children: [
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: _categoryController,
+                        textInputAction: TextInputAction.next,
+                        decoration: InputDecoration(
+                          labelText: l10n.ingredientsCategoryLabel,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _yieldController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        textInputAction: TextInputAction.next,
+                        decoration: InputDecoration(
+                          labelText: l10n.ingredientsYieldLabel,
+                          helperText: l10n.ingredientsYieldHelper,
+                          helperMaxLines: 3,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _densityController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        textInputAction: TextInputAction.next,
+                        decoration: InputDecoration(
+                          labelText: l10n.ingredientsDensityLabel,
+                          helperText: l10n.ingredientsDensityHelper,
+                          helperMaxLines: 3,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _gramsPerPieceController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => _submit(),
+                        decoration: InputDecoration(
+                          labelText: l10n.ingredientsGramsPerPieceLabel,
+                          helperText: l10n.ingredientsGramsPerPieceHelper,
+                          helperMaxLines: 3,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -188,6 +275,20 @@ class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
       return;
     }
 
+    final workspace = await ref.read(workspaceProvider.future);
+    Money? defaultUnitCost;
+    if (_priceController.text.trim().isNotEmpty) {
+      final parsedPrice = parser.tryParse(_priceController.text);
+      if (parsedPrice == null) {
+        setState(() => _errors = [l10n.validationInvalidNumber]);
+        return;
+      }
+      defaultUnitCost = Money(
+        parsedPrice,
+        workspace.currency,
+      ).dividedBy(_priceUnit.factorToBase);
+    }
+
     Decimal? densityGPerMl;
     if (_densityController.text.trim().isNotEmpty) {
       densityGPerMl = parser.tryParse(_densityController.text);
@@ -211,14 +312,15 @@ class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
       _errors = const [];
     });
 
-    final workspaceId = await ref.read(activeWorkspaceIdProvider.future);
     final result = await ref.read(saveIngredientProvider)(
       id: widget.initial?.id,
-      workspaceId: workspaceId,
+      workspaceId: workspace.id,
       name: _nameController.text,
       category: _categoryController.text,
       dimension: _dimension,
       yieldRate: Percentage.fromPercent(parsedYield),
+      defaultUnitCost: defaultUnitCost,
+      currency: workspace.currency,
       densityGPerMl: densityGPerMl,
       gramsPerPiece: gramsPerPiece,
     );
@@ -233,5 +335,19 @@ class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
           _errors = DomainLocalizer(l10n).failureMessages(failure);
         });
     }
+  }
+
+  static Unit _defaultPriceUnit(Dimension dimension) => switch (dimension) {
+    Dimension.mass => Unit.kilogram,
+    Dimension.volume => Unit.litre,
+    Dimension.count => Unit.piece,
+  };
+
+  static String _initialPriceText(Money? baseUnitCost, Unit displayUnit) {
+    if (baseUnitCost == null) return '';
+    final scaled = (baseUnitCost * displayUnit.factorToBase).amount.round(
+      scale: 2,
+    );
+    return scaled.toStringAsFixed(2);
   }
 }

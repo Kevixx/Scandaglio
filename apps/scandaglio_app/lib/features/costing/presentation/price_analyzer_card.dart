@@ -8,8 +8,9 @@ import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/formatters/money_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
-import 'package:scandaglio_app/shared/widgets/formula_caption.dart';
 import 'package:scandaglio_app/shared/widgets/kpi_tile.dart';
+import 'package:scandaglio_app/shared/widgets/math_formula.dart';
+import 'package:scandaglio_app/shared/widgets/scandaglio_formulas.dart';
 import 'package:scandaglio_app/shared/widgets/section_card.dart';
 import 'package:scandaglio_app/shared/widgets/validation_banner.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
@@ -123,13 +124,14 @@ class PriceAnalyzerCard extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 10),
-            FormulaCaption(
-              text: l10n.pricingFormulaAnalyze(
-                moneyFmt.format(analysis.gross),
-                pctFmt.formatCompact(ws.vatRate),
-                moneyFmt.format(analysis.net),
-                moneyFmt.format(analysis.costPerPortion),
-                moneyFmt.format(analysis.grossProfit),
+            MathFormulaBlock(
+              equations: ScandaglioFormulas.analyzeLive(
+                gross: moneyFmt.format(analysis.gross),
+                vatPercent: pctFmt.formatCompact(ws.vatRate),
+                net: moneyFmt.format(analysis.net),
+                cost: moneyFmt.format(analysis.costPerPortion),
+                profit: moneyFmt.format(analysis.grossProfit),
+                foodCostPercent: pctFmt.format(analysis.foodCost),
               ),
             ),
             const SizedBox(height: 10),

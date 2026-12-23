@@ -129,15 +129,16 @@ class RecipeListCard extends StatelessWidget {
                       ),
                       tone: PillTone.accent,
                     ),
-                  StatusPill(
-                    label:
-                        '${l10n.recipesCardMaxPortions}: '
-                        '${l10n.commonPortionsCount(maxPortions)}',
-                    tone: maxPortions == 0
-                        ? PillTone.warning
-                        : PillTone.neutral,
-                    icon: Icons.inventory_2_outlined,
-                  ),
+                  if (snapshot.hasTrackedStock)
+                    StatusPill(
+                      label:
+                          '${l10n.recipesCardMaxPortions}: '
+                          '${l10n.commonPortionsCount(maxPortions)}',
+                      tone: maxPortions == 0
+                          ? PillTone.warning
+                          : PillTone.neutral,
+                      icon: Icons.inventory_2_outlined,
+                    ),
                 ],
               ),
             ],

@@ -22,7 +22,7 @@ Persona: **Chef/Owner** — runs a restaurant kitchen, buys groceries, writes re
 | E6 Menu & reports | 5 | 0 |
 | E7 Settings & localization | 5 | 5 |
 | E8 Sync & multi-device | 5 | 0 |
-| E9 Platforms & distribution | 5 | 1 |
+| E9 Platforms & distribution | 5 | 2 |
 
 ---
 
@@ -144,4 +144,4 @@ Persona: **Chef/Owner** — runs a restaurant kitchen, buys groceries, writes re
 | US-902 | As an owner, I want a signed, notarized **macOS** app. | NEXT | ⬜ |
 | US-903 | As an owner, I want an **iOS** app (iPhone + iPad layouts) via TestFlight. | LATER | ⬜ |
 | US-904 | As a user, I want Android and Windows builds. | LATER | ⬜ |
-| US-905 | As a developer, I want automated release builds per platform in CI. | LATER | ⬜ |
+| US-905 | As a developer, I want automated release builds per platform in CI. | LATER | ✅ |

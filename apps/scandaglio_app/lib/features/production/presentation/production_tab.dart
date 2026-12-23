@@ -6,8 +6,9 @@ import 'package:scandaglio_app/features/production/presentation/leftover_ingredi
 import 'package:scandaglio_app/features/recipes/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
-import 'package:scandaglio_app/shared/widgets/formula_caption.dart';
 import 'package:scandaglio_app/shared/widgets/kpi_tile.dart';
+import 'package:scandaglio_app/shared/widgets/math_formula.dart';
+import 'package:scandaglio_app/shared/widgets/scandaglio_formulas.dart';
 import 'package:scandaglio_app/shared/widgets/section_card.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
@@ -110,7 +111,15 @@ class _ProductionTabState extends ConsumerState<ProductionTab> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  FormulaCaption(text: l10n.productionFormulaSummary),
+                  Builder(
+                    builder: (_) {
+                      final spec = ScandaglioFormulas.stockSymbolic(l10n);
+                      return MathFormulaBlock(
+                        equations: spec.equations,
+                        legendItems: spec.legend,
+                      );
+                    },
+                  ),
                 ],
               ),
             ),

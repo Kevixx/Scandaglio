@@ -1,11 +1,13 @@
+<p align="center">
+  <img src="apps/scandaglio_app/assets/images/scandaglio_logo.svg" width="64" height="64" alt="Scandaglio logo" />
+</p>
+
 # Scandaglio
 
 > *Scandaglio* (Italian): a sounding line — the tool sailors use to measure depth.
 > This app measures the real cost behind every plate.
 
-Restaurant-grade **food costing**: enter what you bought, write your recipes, and instantly see
-the **cost of one plate**, the **price** needed for your target **margin**, and **how many portions**
-your stock allows — with the limiting ingredient and the leftovers.
+Restaurant-grade **food costing** built around a fast, direct **dish food cost calculator**: enter a recipe with its ingredients and unit prices right in one place to instantly see the **cost of one plate**, **food cost %**, **suggested menu price (incl. VAT)**, and **profit per plate**. Optional **Ingredients** and **Purchases** tools add reusable pantry pricing, trim yield %, and stock/leftover planning whenever you need them.
 
 > [!NOTE]
 > This README is a **living document**. It is updated with every change (see `AGENTS.md` §2).
@@ -28,7 +30,7 @@ your stock allows — with the limiting ingredient and the leftovers.
 | macOS / iOS signed builds | ⬜ Next |
 | Sync between devices (PowerSync + Supabase) | ⬜ Later |
 
-Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (32/60 stories done — all MVP stories + Italian + theme switcher + E1 unit conversions & filtering + per-recipe target food cost % complete).
+Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (33/60 stories done — all MVP stories + Italian + theme switcher + E1 unit conversions & filtering + per-recipe target food cost % + automated macOS/iOS CI releases complete).
 
 ## Features
 
@@ -99,6 +101,7 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 | [`docs/USER_STORIES.md`](docs/USER_STORIES.md) | Backlog and progress |
 | [`docs/DOMAIN.md`](docs/DOMAIN.md) | Glossary, formulas, worked example |
 | [`docs/adr/`](docs/adr/) | Architecture decisions |
+| [`docs/RELEASING.md`](docs/RELEASING.md) | Zero-cost macOS + iOS release pipeline (GitHub Actions, `update-scandaglio`, SideStore + Tailscale) |
 
 ## Roadmap
 
@@ -111,6 +114,16 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 ## Changelog
 
 ### 2026-12-23
+- **Automated zero-cost macOS & iOS release pipeline (`US-905`):**
+  - Added [`.github/workflows/release.yml`](.github/workflows/release.yml) triggered by `v*` tags (and manual dispatch) to build deep ad-hoc-signed `Scandaglio-macOS.dmg`, unsigned `Scandaglio-iOS-unsigned.ipa`, and auto-generated SideStore/AltStore `apps.json` feed.
+  - Updated iOS display name (`Info.plist`) to `Scandaglio`, configured macOS `Release.entitlements` for direct unsigned updates + network client access, and generated full macOS/iOS AppIcon sets from `scandaglio_logo.svg` (`scripts/generate-icons.sh`).
+  - Added MacBook updater (`scripts/update-scandaglio.sh`), private-repo SideStore Tailscale sync helper (`scripts/sync-sidestore-feed.sh`), and [`docs/RELEASING.md`](docs/RELEASING.md).
+- **Simplified core UX around direct Food Cost Calculation:**
+  - Redesigned the Recipe editor into a direct, live **Food Cost Calculator** (inspired by Qubi): type any ingredient name (with autocomplete for existing pantry items) + quantity + inline unit price (`€/kg`, `€/l`, `€/pc`) and see live plate cost, suggested menu price, food cost %, and profit as you type — **newly typed ingredients and their direct prices are automatically added to your pantry** (`SaveRecipeWithIngredients`, Drift schema `v2 → v3`).
+  - Made **Ingredients** and **Purchases** clearly optional under an **Optional · Pantry & stock** sidebar section; simplified the New Ingredient dialog to just Name, Measurement type, and optional direct Price (tucking trim waste %, category, and unit conversions cleanly inside an expandable **Advanced options** panel).
+  - Created a bespoke geometric SVG logo ([`scandaglio_logo.svg`](apps/scandaglio_app/assets/images/scandaglio_logo.svg)) depicting concentric plate arcs + calibrated sounding line & plumb bob.
+  - Replaced Inter with bundled **IBM Plex Sans** (serious industrial/desktop typography) + **STIX Two Text** for genuine **mathematical notation** (stacked fractions with horizontal vinculum bars, $\sum$, $\lfloor \cdot \rfloor$, italic math variables & subscripts) across Costing, Pricing, Production, and How it works.
+  - Removed the developer-only `Show .mmd` button from **How it works** and updated the workflow diagram to reflect the recipe-first flow.
 - Implemented **per-recipe target food cost %** (`US-409`): chefs can override or reset the target food cost % on each recipe (both in the recipe form and inline on the **Pricing & profit** tab with quick presets), automatically updating the price suggester default, over-target warnings, hero KPI bar, and recipe list cards.
 - Implemented **cross-dimension unit conversions** (`US-104`): optional density (`g/ml`) and average weight per piece (`g/pc`) on ingredients enable exact `Decimal` `mass ↔ volume ↔ count` conversions across purchases, recipes, weighted-average/last-price costing, stock, and leftovers, with Drift schema migration `v1 → v2` + migration tests.
 - Implemented **ingredient search & filtering** (`US-105`): pure-Dart `IngredientFilter` + live search bar and category/supplier dropdown filters on the Ingredients screen with supplier attribution on ingredient cards.

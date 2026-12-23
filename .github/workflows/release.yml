@@ -1,0 +1,167 @@
+name: Release macOS & iOS
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version without leading v (e.g. 0.2.0)"
+        required: true
+        default: "0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+
+      - name: Derive version metadata
+        id: ver
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            VER="${GITHUB_REF_NAME#v}"
+            TAG="$GITHUB_REF_NAME"
+          else
+            VER="${{ inputs.version }}"
+            TAG="v${VER}"
+          fi
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve workspace dependencies
+        run: flutter pub get
+
+      - name: Build macOS release (.dmg)
+        working-directory: apps/scandaglio_app
+        run: |
+          flutter build macos --release \
+            --build-name="${{ steps.ver.outputs.version }}" \
+            --build-number="${{ github.run_number }}"
+
+          APP_PATH=$(find build/macos/Build/Products/Release -maxdepth 1 -name "*.app" | head -n 1)
+          APP_NAME=$(basename "$APP_PATH")
+
+          # Re-sign ad-hoc deeply so embedded native libraries (libsqlite3)
+          # pass Apple Silicon code-signature verification on launch.
+          codesign --force --deep --sign - "$APP_PATH"
+
+          mkdir -p ../../dist/dmg_staging
+          ditto "$APP_PATH" "../../dist/dmg_staging/$APP_NAME"
+          ln -s /Applications ../../dist/dmg_staging/Applications
+          hdiutil create -volname "Scandaglio" \
+            -srcfolder ../../dist/dmg_staging \
+            -ov -format UDZO \
+            "../../dist/Scandaglio-macOS.dmg"
+
+      - name: Build unsigned iOS release (.ipa)
+        working-directory: apps/scandaglio_app
+        run: |
+          flutter build ios --release --no-codesign \
+            --build-name="${{ steps.ver.outputs.version }}" \
+            --build-number="${{ github.run_number }}"
+
+          mkdir -p ../../dist/Payload
+          ditto build/ios/iphoneos/Runner.app ../../dist/Payload/Runner.app
+          (cd ../../dist && zip -r -y "Scandaglio-iOS-unsigned.ipa" Payload)
+
+      - name: Generate SideStore / AltStore apps.json source
+        env:
+          REPO: ${{ github.repository }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          VERSION: ${{ steps.ver.outputs.version }}
+          BUILD_NUMBER: ${{ github.run_number }}
+          RELEASE_DATE: ${{ steps.ver.outputs.date }}
+        run: |
+          cp apps/scandaglio_app/assets/images/scandaglio_icon_512.png dist/scandaglio_icon_512.png
+          python3 - <<'PY'
+          import json, os
+
+          repo = os.environ["REPO"]
+          tag = os.environ["TAG"]
+          version = os.environ["VERSION"]
+          build_num = os.environ["BUILD_NUMBER"]
+          date = os.environ["RELEASE_DATE"]
+          ipa_size = os.path.getsize("dist/Scandaglio-iOS-unsigned.ipa")
+          base = f"https://github.com/{repo}/releases/download/{tag}"
+
+          feed = {
+              "name": "Scandaglio",
+              "identifier": "com.scandaglio.source",
+              "subtitle": "Restaurant food costing & plate pricing",
+              "description": "Official release feed for Scandaglio.",
+              "iconURL": f"{base}/scandaglio_icon_512.png",
+              "website": f"https://github.com/{repo}",
+              "tintColor": "#C4532D",
+              "apps": [
+                  {
+                      "name": "Scandaglio",
+                      "bundleIdentifier": "com.scandaglio.scandaglioApp",
+                      "developerName": "Scandaglio",
+                      "subtitle": "Food cost calculator & kitchen pricing",
+                      "localizedDescription": (
+                          "Calculate exact plate food cost, suggested menu prices "
+                          "with VAT, per-dish target food cost %, and optional "
+                          "stock/leftover planning."
+                      ),
+                      "iconURL": f"{base}/scandaglio_icon_512.png",
+                      "tintColor": "#C4532D",
+                      "category": "business",
+                      "versions": [
+                          {
+                              "version": version,
+                              "buildVersion": build_num,
+                              "date": date,
+                              "localizedDescription": f"Scandaglio {tag}",
+                              "downloadURL": f"{base}/Scandaglio-iOS-unsigned.ipa",
+                              "size": ipa_size,
+                              "minOSVersion": "15.0",
+                          }
+                      ],
+                      "appPermissions": {
+                          "entitlements": [],
+                          "privacy": {},
+                      },
+                  }
+              ],
+              "news": [],
+          }
+
+          with open("dist/apps.json", "w", encoding="utf-8") as f:
+              json.dump(feed, f, indent=2)
+              f.write("\n")
+          PY
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          files: |
+            dist/Scandaglio-macOS.dmg
+            dist/Scandaglio-iOS-unsigned.ipa
+            dist/scandaglio_icon_512.png
+            dist/apps.json
+          generate_release_notes: true
+
+      - name: Upload workflow artifacts (manual runs)
+        if: "!startsWith(github.ref, 'refs/tags/v')"
+        uses: actions/upload-artifact@v4
+        with:
+          name: Scandaglio-${{ steps.ver.outputs.tag }}
+          path: |
+            dist/Scandaglio-macOS.dmg
+            dist/Scandaglio-iOS-unsigned.ipa
+            dist/scandaglio_icon_512.png
+            dist/apps.json

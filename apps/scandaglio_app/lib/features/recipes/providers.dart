@@ -29,6 +29,11 @@ final class RecipeSnapshot {
 
   /// Whether [recipe] overrides the workspace default target food cost %.
   bool get hasCustomTargetFoodCost => recipe.targetFoodCost != null;
+
+  /// Whether at least one ingredient in [recipe] has tracked stock from
+  /// Purchases.
+  bool get hasTrackedStock =>
+      productionPlan.ingredients.any((item) => !item.availableEp.isZero);
 }
 
 /// Derives [RecipeSnapshot] for the recipe with the given id using pure domain

@@ -84,6 +84,26 @@ void main() {
       const resolver = UnitCostResolver();
       final costs = resolver.resolve(history, const LastPriceStrategy());
       expect(costs['ing-1'], Money.parse('0.0024', 'EUR'));
+
+      // Falls back to defaultUnitCost when an ingredient has no purchases,
+      // while purchases still override defaultUnitCost when present.
+      final withFallback = resolver.resolve(
+        history,
+        const LastPriceStrategy(),
+        ingredientsById: {
+          'ing-1': anIngredient()
+              .withId('ing-1')
+              .withDefaultUnitCost(Money.parse('0.009', 'EUR'))
+              .build(),
+          'ing-direct': anIngredient()
+              .withId('ing-direct')
+              .withName('Parmigiano')
+              .withDefaultUnitCost(Money.parse('0.024', 'EUR'))
+              .build(),
+        },
+      );
+      expect(withFallback['ing-1'], Money.parse('0.0024', 'EUR'));
+      expect(withFallback['ing-direct'], Money.parse('0.024', 'EUR'));
     });
   });
 

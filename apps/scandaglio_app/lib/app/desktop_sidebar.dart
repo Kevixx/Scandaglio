@@ -4,6 +4,7 @@ import 'package:scandaglio_app/app/app_palette.dart';
 import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/widgets/language_flag.dart';
+import 'package:scandaglio_app/shared/widgets/scandaglio_logo.dart';
 
 /// Navigation item metadata shared between desktop sidebar and phone bar.
 final class NavDestination {
@@ -12,6 +13,7 @@ final class NavDestination {
     required this.icon,
     required this.selectedIcon,
     this.count,
+    this.sectionHeader,
     this.dividerBefore = false,
   });
 
@@ -19,6 +21,7 @@ final class NavDestination {
   final IconData icon;
   final IconData selectedIcon;
   final int? count;
+  final String? sectionHeader;
   final bool dividerBefore;
 }
 
@@ -72,6 +75,24 @@ class DesktopSidebar extends ConsumerWidget {
                         ),
                         child: Divider(color: p.border),
                       ),
+                    if (extended && destinations[i].sectionHeader != null)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          10,
+                          10,
+                          8,
+                          4,
+                        ),
+                        child: Text(
+                          destinations[i].sectionHeader!.toUpperCase(),
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.7,
+                            color: p.inkMuted,
+                          ),
+                        ),
+                      ),
                     _SidebarItem(
                       destination: destinations[i],
                       selected: i == selectedIndex,
@@ -116,19 +137,7 @@ class DesktopSidebar extends ConsumerWidget {
     ),
     child: Row(
       children: [
-        Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: p.accent,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: const Icon(
-            Icons.restaurant_menu_rounded,
-            color: Colors.white,
-            size: 20,
-          ),
-        ),
+        const ScandaglioLogo(),
         if (extended) ...[
           const SizedBox(width: 12),
           Expanded(

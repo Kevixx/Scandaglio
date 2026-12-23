@@ -15,6 +15,7 @@ final class IngredientBuilder {
     String category = 'Pasta',
     Dimension dimension = Dimension.mass,
     Percentage? yieldRate,
+    Money? defaultUnitCost,
     Decimal? densityGPerMl,
     Decimal? gramsPerPiece,
     DateTime? deletedAt,
@@ -24,6 +25,7 @@ final class IngredientBuilder {
        _category = category,
        _dimension = dimension,
        _yieldRate = yieldRate ?? Percentage.hundred,
+       _defaultUnitCost = defaultUnitCost,
        _densityGPerMl = densityGPerMl,
        _gramsPerPiece = gramsPerPiece,
        _deletedAt = deletedAt;
@@ -34,6 +36,7 @@ final class IngredientBuilder {
   final String _category;
   final Dimension _dimension;
   final Percentage _yieldRate;
+  final Money? _defaultUnitCost;
   final Decimal? _densityGPerMl;
   final Decimal? _gramsPerPiece;
   final DateTime? _deletedAt;
@@ -45,6 +48,7 @@ final class IngredientBuilder {
     category: _category,
     dimension: _dimension,
     yieldRate: _yieldRate,
+    defaultUnitCost: _defaultUnitCost,
     densityGPerMl: _densityGPerMl,
     gramsPerPiece: _gramsPerPiece,
     deletedAt: _deletedAt,
@@ -57,6 +61,7 @@ final class IngredientBuilder {
     category: _category,
     dimension: _dimension,
     yieldRate: _yieldRate,
+    defaultUnitCost: _defaultUnitCost,
     densityGPerMl: _densityGPerMl,
     gramsPerPiece: _gramsPerPiece,
     deletedAt: _deletedAt,
@@ -69,6 +74,7 @@ final class IngredientBuilder {
     category: value,
     dimension: _dimension,
     yieldRate: _yieldRate,
+    defaultUnitCost: _defaultUnitCost,
     densityGPerMl: _densityGPerMl,
     gramsPerPiece: _gramsPerPiece,
     deletedAt: _deletedAt,
@@ -81,6 +87,7 @@ final class IngredientBuilder {
     category: _category,
     dimension: value,
     yieldRate: _yieldRate,
+    defaultUnitCost: _defaultUnitCost,
     densityGPerMl: _densityGPerMl,
     gramsPerPiece: _gramsPerPiece,
     deletedAt: _deletedAt,
@@ -93,6 +100,20 @@ final class IngredientBuilder {
     category: _category,
     dimension: _dimension,
     yieldRate: Percentage.parsePercent(value),
+    defaultUnitCost: _defaultUnitCost,
+    densityGPerMl: _densityGPerMl,
+    gramsPerPiece: _gramsPerPiece,
+    deletedAt: _deletedAt,
+  );
+
+  IngredientBuilder withDefaultUnitCost(Money? value) => IngredientBuilder._(
+    id: _id,
+    workspaceId: _workspaceId,
+    name: _name,
+    category: _category,
+    dimension: _dimension,
+    yieldRate: _yieldRate,
+    defaultUnitCost: value,
     densityGPerMl: _densityGPerMl,
     gramsPerPiece: _gramsPerPiece,
     deletedAt: _deletedAt,
@@ -105,6 +126,7 @@ final class IngredientBuilder {
     category: _category,
     dimension: _dimension,
     yieldRate: _yieldRate,
+    defaultUnitCost: _defaultUnitCost,
     densityGPerMl: Decimal.parse(value),
     gramsPerPiece: _gramsPerPiece,
     deletedAt: _deletedAt,
@@ -117,6 +139,7 @@ final class IngredientBuilder {
     category: _category,
     dimension: _dimension,
     yieldRate: _yieldRate,
+    defaultUnitCost: _defaultUnitCost,
     densityGPerMl: _densityGPerMl,
     gramsPerPiece: Decimal.parse(value),
     deletedAt: _deletedAt,
@@ -129,6 +152,7 @@ final class IngredientBuilder {
     category: _category,
     dimension: _dimension,
     yieldRate: _yieldRate,
+    defaultUnitCost: _defaultUnitCost,
     densityGPerMl: _densityGPerMl,
     gramsPerPiece: _gramsPerPiece,
     deletedAt: at ?? kTestNow,
@@ -141,6 +165,7 @@ final class IngredientBuilder {
     category: _category,
     dimension: _dimension,
     yieldRate: _yieldRate,
+    defaultUnitCost: _defaultUnitCost,
     densityGPerMl: _densityGPerMl,
     gramsPerPiece: _gramsPerPiece,
     createdAt: kTestNow,

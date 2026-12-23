@@ -698,6 +698,28 @@ class $IngredientsTableTable extends IngredientsTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _defaultUnitCostAmountMeta =
+      const VerificationMeta('defaultUnitCostAmount');
+  @override
+  late final GeneratedColumn<String> defaultUnitCostAmount =
+      GeneratedColumn<String>(
+        'default_unit_cost_amount',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _defaultUnitCostCurrencyMeta =
+      const VerificationMeta('defaultUnitCostCurrency');
+  @override
+  late final GeneratedColumn<String> defaultUnitCostCurrency =
+      GeneratedColumn<String>(
+        'default_unit_cost_currency',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _densityGPerMlMeta = const VerificationMeta(
     'densityGPerMl',
   );
@@ -761,6 +783,8 @@ class $IngredientsTableTable extends IngredientsTable
     category,
     dimension,
     yieldFraction,
+    defaultUnitCostAmount,
+    defaultUnitCostCurrency,
     densityGPerMl,
     gramsPerPiece,
     createdAt,
@@ -827,6 +851,24 @@ class $IngredientsTableTable extends IngredientsTable
       );
     } else if (isInserting) {
       context.missing(_yieldFractionMeta);
+    }
+    if (data.containsKey('default_unit_cost_amount')) {
+      context.handle(
+        _defaultUnitCostAmountMeta,
+        defaultUnitCostAmount.isAcceptableOrUnknown(
+          data['default_unit_cost_amount']!,
+          _defaultUnitCostAmountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_unit_cost_currency')) {
+      context.handle(
+        _defaultUnitCostCurrencyMeta,
+        defaultUnitCostCurrency.isAcceptableOrUnknown(
+          data['default_unit_cost_currency']!,
+          _defaultUnitCostCurrencyMeta,
+        ),
+      );
     }
     if (data.containsKey('density_g_per_ml')) {
       context.handle(
@@ -901,6 +943,14 @@ class $IngredientsTableTable extends IngredientsTable
         DriftSqlType.string,
         data['${effectivePrefix}yield_fraction'],
       )!,
+      defaultUnitCostAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}default_unit_cost_amount'],
+      ),
+      defaultUnitCostCurrency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}default_unit_cost_currency'],
+      ),
       densityGPerMl: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}density_g_per_ml'],
@@ -938,6 +988,8 @@ class IngredientsTableData extends DataClass
   final String category;
   final String dimension;
   final String yieldFraction;
+  final String? defaultUnitCostAmount;
+  final String? defaultUnitCostCurrency;
   final String? densityGPerMl;
   final String? gramsPerPiece;
   final String createdAt;
@@ -950,6 +1002,8 @@ class IngredientsTableData extends DataClass
     required this.category,
     required this.dimension,
     required this.yieldFraction,
+    this.defaultUnitCostAmount,
+    this.defaultUnitCostCurrency,
     this.densityGPerMl,
     this.gramsPerPiece,
     required this.createdAt,
@@ -965,6 +1019,14 @@ class IngredientsTableData extends DataClass
     map['category'] = Variable<String>(category);
     map['dimension'] = Variable<String>(dimension);
     map['yield_fraction'] = Variable<String>(yieldFraction);
+    if (!nullToAbsent || defaultUnitCostAmount != null) {
+      map['default_unit_cost_amount'] = Variable<String>(defaultUnitCostAmount);
+    }
+    if (!nullToAbsent || defaultUnitCostCurrency != null) {
+      map['default_unit_cost_currency'] = Variable<String>(
+        defaultUnitCostCurrency,
+      );
+    }
     if (!nullToAbsent || densityGPerMl != null) {
       map['density_g_per_ml'] = Variable<String>(densityGPerMl);
     }
@@ -987,6 +1049,12 @@ class IngredientsTableData extends DataClass
       category: Value(category),
       dimension: Value(dimension),
       yieldFraction: Value(yieldFraction),
+      defaultUnitCostAmount: defaultUnitCostAmount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultUnitCostAmount),
+      defaultUnitCostCurrency: defaultUnitCostCurrency == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultUnitCostCurrency),
       densityGPerMl: densityGPerMl == null && nullToAbsent
           ? const Value.absent()
           : Value(densityGPerMl),
@@ -1013,6 +1081,12 @@ class IngredientsTableData extends DataClass
       category: serializer.fromJson<String>(json['category']),
       dimension: serializer.fromJson<String>(json['dimension']),
       yieldFraction: serializer.fromJson<String>(json['yieldFraction']),
+      defaultUnitCostAmount: serializer.fromJson<String?>(
+        json['defaultUnitCostAmount'],
+      ),
+      defaultUnitCostCurrency: serializer.fromJson<String?>(
+        json['defaultUnitCostCurrency'],
+      ),
       densityGPerMl: serializer.fromJson<String?>(json['densityGPerMl']),
       gramsPerPiece: serializer.fromJson<String?>(json['gramsPerPiece']),
       createdAt: serializer.fromJson<String>(json['createdAt']),
@@ -1030,6 +1104,12 @@ class IngredientsTableData extends DataClass
       'category': serializer.toJson<String>(category),
       'dimension': serializer.toJson<String>(dimension),
       'yieldFraction': serializer.toJson<String>(yieldFraction),
+      'defaultUnitCostAmount': serializer.toJson<String?>(
+        defaultUnitCostAmount,
+      ),
+      'defaultUnitCostCurrency': serializer.toJson<String?>(
+        defaultUnitCostCurrency,
+      ),
       'densityGPerMl': serializer.toJson<String?>(densityGPerMl),
       'gramsPerPiece': serializer.toJson<String?>(gramsPerPiece),
       'createdAt': serializer.toJson<String>(createdAt),
@@ -1045,6 +1125,8 @@ class IngredientsTableData extends DataClass
     String? category,
     String? dimension,
     String? yieldFraction,
+    Value<String?> defaultUnitCostAmount = const Value.absent(),
+    Value<String?> defaultUnitCostCurrency = const Value.absent(),
     Value<String?> densityGPerMl = const Value.absent(),
     Value<String?> gramsPerPiece = const Value.absent(),
     String? createdAt,
@@ -1057,6 +1139,12 @@ class IngredientsTableData extends DataClass
     category: category ?? this.category,
     dimension: dimension ?? this.dimension,
     yieldFraction: yieldFraction ?? this.yieldFraction,
+    defaultUnitCostAmount: defaultUnitCostAmount.present
+        ? defaultUnitCostAmount.value
+        : this.defaultUnitCostAmount,
+    defaultUnitCostCurrency: defaultUnitCostCurrency.present
+        ? defaultUnitCostCurrency.value
+        : this.defaultUnitCostCurrency,
     densityGPerMl: densityGPerMl.present
         ? densityGPerMl.value
         : this.densityGPerMl,
@@ -1079,6 +1167,12 @@ class IngredientsTableData extends DataClass
       yieldFraction: data.yieldFraction.present
           ? data.yieldFraction.value
           : this.yieldFraction,
+      defaultUnitCostAmount: data.defaultUnitCostAmount.present
+          ? data.defaultUnitCostAmount.value
+          : this.defaultUnitCostAmount,
+      defaultUnitCostCurrency: data.defaultUnitCostCurrency.present
+          ? data.defaultUnitCostCurrency.value
+          : this.defaultUnitCostCurrency,
       densityGPerMl: data.densityGPerMl.present
           ? data.densityGPerMl.value
           : this.densityGPerMl,
@@ -1100,6 +1194,8 @@ class IngredientsTableData extends DataClass
           ..write('category: $category, ')
           ..write('dimension: $dimension, ')
           ..write('yieldFraction: $yieldFraction, ')
+          ..write('defaultUnitCostAmount: $defaultUnitCostAmount, ')
+          ..write('defaultUnitCostCurrency: $defaultUnitCostCurrency, ')
           ..write('densityGPerMl: $densityGPerMl, ')
           ..write('gramsPerPiece: $gramsPerPiece, ')
           ..write('createdAt: $createdAt, ')
@@ -1117,6 +1213,8 @@ class IngredientsTableData extends DataClass
     category,
     dimension,
     yieldFraction,
+    defaultUnitCostAmount,
+    defaultUnitCostCurrency,
     densityGPerMl,
     gramsPerPiece,
     createdAt,
@@ -1133,6 +1231,8 @@ class IngredientsTableData extends DataClass
           other.category == this.category &&
           other.dimension == this.dimension &&
           other.yieldFraction == this.yieldFraction &&
+          other.defaultUnitCostAmount == this.defaultUnitCostAmount &&
+          other.defaultUnitCostCurrency == this.defaultUnitCostCurrency &&
           other.densityGPerMl == this.densityGPerMl &&
           other.gramsPerPiece == this.gramsPerPiece &&
           other.createdAt == this.createdAt &&
@@ -1147,6 +1247,8 @@ class IngredientsTableCompanion extends UpdateCompanion<IngredientsTableData> {
   final Value<String> category;
   final Value<String> dimension;
   final Value<String> yieldFraction;
+  final Value<String?> defaultUnitCostAmount;
+  final Value<String?> defaultUnitCostCurrency;
   final Value<String?> densityGPerMl;
   final Value<String?> gramsPerPiece;
   final Value<String> createdAt;
@@ -1160,6 +1262,8 @@ class IngredientsTableCompanion extends UpdateCompanion<IngredientsTableData> {
     this.category = const Value.absent(),
     this.dimension = const Value.absent(),
     this.yieldFraction = const Value.absent(),
+    this.defaultUnitCostAmount = const Value.absent(),
+    this.defaultUnitCostCurrency = const Value.absent(),
     this.densityGPerMl = const Value.absent(),
     this.gramsPerPiece = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -1174,6 +1278,8 @@ class IngredientsTableCompanion extends UpdateCompanion<IngredientsTableData> {
     this.category = const Value.absent(),
     required String dimension,
     required String yieldFraction,
+    this.defaultUnitCostAmount = const Value.absent(),
+    this.defaultUnitCostCurrency = const Value.absent(),
     this.densityGPerMl = const Value.absent(),
     this.gramsPerPiece = const Value.absent(),
     required String createdAt,
@@ -1194,6 +1300,8 @@ class IngredientsTableCompanion extends UpdateCompanion<IngredientsTableData> {
     Expression<String>? category,
     Expression<String>? dimension,
     Expression<String>? yieldFraction,
+    Expression<String>? defaultUnitCostAmount,
+    Expression<String>? defaultUnitCostCurrency,
     Expression<String>? densityGPerMl,
     Expression<String>? gramsPerPiece,
     Expression<String>? createdAt,
@@ -1208,6 +1316,10 @@ class IngredientsTableCompanion extends UpdateCompanion<IngredientsTableData> {
       if (category != null) 'category': category,
       if (dimension != null) 'dimension': dimension,
       if (yieldFraction != null) 'yield_fraction': yieldFraction,
+      if (defaultUnitCostAmount != null)
+        'default_unit_cost_amount': defaultUnitCostAmount,
+      if (defaultUnitCostCurrency != null)
+        'default_unit_cost_currency': defaultUnitCostCurrency,
       if (densityGPerMl != null) 'density_g_per_ml': densityGPerMl,
       if (gramsPerPiece != null) 'grams_per_piece': gramsPerPiece,
       if (createdAt != null) 'created_at': createdAt,
@@ -1224,6 +1336,8 @@ class IngredientsTableCompanion extends UpdateCompanion<IngredientsTableData> {
     Value<String>? category,
     Value<String>? dimension,
     Value<String>? yieldFraction,
+    Value<String?>? defaultUnitCostAmount,
+    Value<String?>? defaultUnitCostCurrency,
     Value<String?>? densityGPerMl,
     Value<String?>? gramsPerPiece,
     Value<String>? createdAt,
@@ -1238,6 +1352,10 @@ class IngredientsTableCompanion extends UpdateCompanion<IngredientsTableData> {
       category: category ?? this.category,
       dimension: dimension ?? this.dimension,
       yieldFraction: yieldFraction ?? this.yieldFraction,
+      defaultUnitCostAmount:
+          defaultUnitCostAmount ?? this.defaultUnitCostAmount,
+      defaultUnitCostCurrency:
+          defaultUnitCostCurrency ?? this.defaultUnitCostCurrency,
       densityGPerMl: densityGPerMl ?? this.densityGPerMl,
       gramsPerPiece: gramsPerPiece ?? this.gramsPerPiece,
       createdAt: createdAt ?? this.createdAt,
@@ -1267,6 +1385,16 @@ class IngredientsTableCompanion extends UpdateCompanion<IngredientsTableData> {
     }
     if (yieldFraction.present) {
       map['yield_fraction'] = Variable<String>(yieldFraction.value);
+    }
+    if (defaultUnitCostAmount.present) {
+      map['default_unit_cost_amount'] = Variable<String>(
+        defaultUnitCostAmount.value,
+      );
+    }
+    if (defaultUnitCostCurrency.present) {
+      map['default_unit_cost_currency'] = Variable<String>(
+        defaultUnitCostCurrency.value,
+      );
     }
     if (densityGPerMl.present) {
       map['density_g_per_ml'] = Variable<String>(densityGPerMl.value);
@@ -1298,6 +1426,8 @@ class IngredientsTableCompanion extends UpdateCompanion<IngredientsTableData> {
           ..write('category: $category, ')
           ..write('dimension: $dimension, ')
           ..write('yieldFraction: $yieldFraction, ')
+          ..write('defaultUnitCostAmount: $defaultUnitCostAmount, ')
+          ..write('defaultUnitCostCurrency: $defaultUnitCostCurrency, ')
           ..write('densityGPerMl: $densityGPerMl, ')
           ..write('gramsPerPiece: $gramsPerPiece, ')
           ..write('createdAt: $createdAt, ')
@@ -4915,6 +5045,8 @@ typedef $$IngredientsTableTableCreateCompanionBuilder =
       Value<String> category,
       required String dimension,
       required String yieldFraction,
+      Value<String?> defaultUnitCostAmount,
+      Value<String?> defaultUnitCostCurrency,
       Value<String?> densityGPerMl,
       Value<String?> gramsPerPiece,
       required String createdAt,
@@ -4930,6 +5062,8 @@ typedef $$IngredientsTableTableUpdateCompanionBuilder =
       Value<String> category,
       Value<String> dimension,
       Value<String> yieldFraction,
+      Value<String?> defaultUnitCostAmount,
+      Value<String?> defaultUnitCostCurrency,
       Value<String?> densityGPerMl,
       Value<String?> gramsPerPiece,
       Value<String> createdAt,
@@ -5046,6 +5180,16 @@ class $$IngredientsTableTableFilterComposer
 
   ColumnFilters<String> get yieldFraction => $composableBuilder(
     column: $table.yieldFraction,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get defaultUnitCostAmount => $composableBuilder(
+    column: $table.defaultUnitCostAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get defaultUnitCostCurrency => $composableBuilder(
+    column: $table.defaultUnitCostCurrency,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5182,6 +5326,16 @@ class $$IngredientsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get defaultUnitCostAmount => $composableBuilder(
+    column: $table.defaultUnitCostAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get defaultUnitCostCurrency => $composableBuilder(
+    column: $table.defaultUnitCostCurrency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get densityGPerMl => $composableBuilder(
     column: $table.densityGPerMl,
     builder: (column) => ColumnOrderings(column),
@@ -5254,6 +5408,16 @@ class $$IngredientsTableTableAnnotationComposer
 
   GeneratedColumn<String> get yieldFraction => $composableBuilder(
     column: $table.yieldFraction,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get defaultUnitCostAmount => $composableBuilder(
+    column: $table.defaultUnitCostAmount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get defaultUnitCostCurrency => $composableBuilder(
+    column: $table.defaultUnitCostCurrency,
     builder: (column) => column,
   );
 
@@ -5391,6 +5555,8 @@ class $$IngredientsTableTableTableManager
                 Value<String> category = const Value.absent(),
                 Value<String> dimension = const Value.absent(),
                 Value<String> yieldFraction = const Value.absent(),
+                Value<String?> defaultUnitCostAmount = const Value.absent(),
+                Value<String?> defaultUnitCostCurrency = const Value.absent(),
                 Value<String?> densityGPerMl = const Value.absent(),
                 Value<String?> gramsPerPiece = const Value.absent(),
                 Value<String> createdAt = const Value.absent(),
@@ -5404,6 +5570,8 @@ class $$IngredientsTableTableTableManager
                 category: category,
                 dimension: dimension,
                 yieldFraction: yieldFraction,
+                defaultUnitCostAmount: defaultUnitCostAmount,
+                defaultUnitCostCurrency: defaultUnitCostCurrency,
                 densityGPerMl: densityGPerMl,
                 gramsPerPiece: gramsPerPiece,
                 createdAt: createdAt,
@@ -5419,6 +5587,8 @@ class $$IngredientsTableTableTableManager
                 Value<String> category = const Value.absent(),
                 required String dimension,
                 required String yieldFraction,
+                Value<String?> defaultUnitCostAmount = const Value.absent(),
+                Value<String?> defaultUnitCostCurrency = const Value.absent(),
                 Value<String?> densityGPerMl = const Value.absent(),
                 Value<String?> gramsPerPiece = const Value.absent(),
                 required String createdAt,
@@ -5432,6 +5602,8 @@ class $$IngredientsTableTableTableManager
                 category: category,
                 dimension: dimension,
                 yieldFraction: yieldFraction,
+                defaultUnitCostAmount: defaultUnitCostAmount,
+                defaultUnitCostCurrency: defaultUnitCostCurrency,
                 densityGPerMl: densityGPerMl,
                 gramsPerPiece: gramsPerPiece,
                 createdAt: createdAt,

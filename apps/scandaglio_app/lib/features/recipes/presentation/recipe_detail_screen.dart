@@ -165,12 +165,13 @@ class _RecipeHeroBar extends StatelessWidget {
                 accentColor: overTarget ? p.danger : p.positive,
               ),
             ],
-            KpiTile(
-              label: l10n.recipesCardMaxPortions,
-              value: l10n.commonPortionsCount(
-                snapshot.productionPlan.maxPortions,
+            if (snapshot.hasTrackedStock)
+              KpiTile(
+                label: l10n.recipesCardMaxPortions,
+                value: l10n.commonPortionsCount(
+                  snapshot.productionPlan.maxPortions,
+                ),
               ),
-            ),
           ],
         ),
       ),

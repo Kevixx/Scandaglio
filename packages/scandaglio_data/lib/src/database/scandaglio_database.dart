@@ -34,7 +34,7 @@ class ScandaglioDatabase extends _$ScandaglioDatabase {
   ScandaglioDatabase(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -47,6 +47,16 @@ class ScandaglioDatabase extends _$ScandaglioDatabase {
         await m.addColumn(ingredientsTable, ingredientsTable.densityGPerMl);
         await m.addColumn(ingredientsTable, ingredientsTable.gramsPerPiece);
         await m.addColumn(recipesTable, recipesTable.targetFoodCostFraction);
+      }
+      if (from < 3) {
+        await m.addColumn(
+          ingredientsTable,
+          ingredientsTable.defaultUnitCostAmount,
+        );
+        await m.addColumn(
+          ingredientsTable,
+          ingredientsTable.defaultUnitCostCurrency,
+        );
       }
     },
     beforeOpen: (details) async {

@@ -19,6 +19,16 @@ final class IngredientMapper {
       category: row.category,
       dimension: dimension,
       yieldRate: Percentage.fromFraction(Decimal.parse(row.yieldFraction)),
+      defaultUnitCost:
+          row.defaultUnitCostAmount == null ||
+              row.defaultUnitCostCurrency == null
+          ? null
+          : Money(
+              Decimal.parse(
+                row.defaultUnitCostAmount!, // Checked non-null above.
+              ),
+              row.defaultUnitCostCurrency!, // Checked non-null above.
+            ),
       densityGPerMl: row.densityGPerMl == null
           ? null
           : Decimal.parse(row.densityGPerMl!), // Checked non-null above.
@@ -41,6 +51,10 @@ final class IngredientMapper {
         category: Value(ingredient.category),
         dimension: Value(ingredient.dimension.name),
         yieldFraction: Value(ingredient.yieldRate.fraction.toString()),
+        defaultUnitCostAmount: Value(
+          ingredient.defaultUnitCost?.amount.toString(),
+        ),
+        defaultUnitCostCurrency: Value(ingredient.defaultUnitCost?.currency),
         densityGPerMl: Value(ingredient.densityGPerMl?.toString()),
         gramsPerPiece: Value(ingredient.gramsPerPiece?.toString()),
         createdAt: Value(ingredient.createdAt.toUtc().toIso8601String()),

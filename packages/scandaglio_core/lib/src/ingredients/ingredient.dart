@@ -20,6 +20,7 @@ final class Ingredient {
     required this.createdAt,
     required this.updatedAt,
     this.category = '',
+    this.defaultUnitCost,
     this.densityGPerMl,
     this.gramsPerPiece,
     this.deletedAt,
@@ -42,6 +43,10 @@ final class Ingredient {
 
   /// Edible portion ÷ as purchased (0 % exclusive to 100 %).
   final Percentage yieldRate;
+
+  /// Optional direct AP price per base unit (`g`, `ml`, or `pc`), used when
+  /// the ingredient has no recorded purchases yet.
+  final Money? defaultUnitCost;
 
   /// Optional density in grams per millilitre (g/ml), e.g. `0.91` for olive
   /// oil. Enables mass ↔ volume conversions (US-104).
@@ -104,6 +109,7 @@ final class Ingredient {
     category: category,
     dimension: dimension,
     yieldRate: yieldRate,
+    defaultUnitCost: defaultUnitCost,
     densityGPerMl: densityGPerMl,
     gramsPerPiece: gramsPerPiece,
     createdAt: createdAt,
@@ -145,6 +151,7 @@ final class Ingredient {
       other.category == category &&
       other.dimension == dimension &&
       other.yieldRate == yieldRate &&
+      other.defaultUnitCost == defaultUnitCost &&
       other.densityGPerMl == densityGPerMl &&
       other.gramsPerPiece == gramsPerPiece &&
       other.createdAt == createdAt &&
@@ -159,6 +166,7 @@ final class Ingredient {
     category,
     dimension,
     yieldRate,
+    defaultUnitCost,
     densityGPerMl,
     gramsPerPiece,
     createdAt,

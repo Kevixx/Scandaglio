@@ -26,6 +26,7 @@ Ingredient _ingredient({
   String workspaceId = 'ws-1',
   Dimension dimension = Dimension.mass,
   String yieldPercent = '100',
+  Money? defaultUnitCost,
   Decimal? densityGPerMl,
   Decimal? gramsPerPiece,
   DateTime? deletedAt,
@@ -36,6 +37,7 @@ Ingredient _ingredient({
   category: 'Pantry',
   dimension: dimension,
   yieldRate: Percentage.parsePercent(yieldPercent),
+  defaultUnitCost: defaultUnitCost,
   densityGPerMl: densityGPerMl,
   gramsPerPiece: gramsPerPiece,
   createdAt: _now,
@@ -89,6 +91,7 @@ void ingredientRepositoryContract(
       final basil = _ingredient(
         id: 'i-2',
         name: 'Basil',
+        defaultUnitCost: Money.parse('0.015', 'EUR'),
         densityGPerMl: Decimal.parse('0.91'),
         gramsPerPiece: Decimal.parse('12'),
       );

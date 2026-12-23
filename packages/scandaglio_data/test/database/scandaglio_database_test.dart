@@ -8,12 +8,12 @@ import 'package:test/test.dart';
 void main() {
   group('ScandaglioDatabase & UuidV7Generator', () {
     test(
-      'enables foreign keys and creates sync-ready schema version 2',
+      'enables foreign keys and creates sync-ready schema version 3',
       () async {
         final db = ScandaglioDatabase(NativeDatabase.memory());
         addTearDown(db.close);
 
-        expect(db.schemaVersion, 2);
+        expect(db.schemaVersion, 3);
 
         final fk = await db.customSelect('PRAGMA foreign_keys').getSingle();
         expect(fk.read<int>('foreign_keys'), 1);
@@ -58,7 +58,7 @@ void main() {
     );
 
     test(
-      'migrates schema v1 to v2 preserving existing ingredients and recipes',
+      'migrates schema v1 through v3 preserving existing ingredients & recipes',
       () async {
         final raw = sql.sqlite3.openInMemory();
         final iso = DateTime.utc(2026, 12, 22, 12).toIso8601String();
@@ -207,6 +207,7 @@ void main() {
         // Existing v1 rows read cleanly with null new fields.
         final existingIng = (await ingRepo.findById('ing-1'))!;
         expect(existingIng.name, 'Olive oil');
+        expect(existingIng.defaultUnitCost, isNull);
         expect(existingIng.densityGPerMl, isNull);
         expect(existingIng.gramsPerPiece, isNull);
 
@@ -214,7 +215,7 @@ void main() {
         expect(existingRec.name, 'Bruschetta');
         expect(existingRec.targetFoodCost, isNull);
 
-        // New v2 columns accept exact decimal values.
+        // New v2 & v3 columns accept exact decimal values.
         final updatedIng = Ingredient(
           id: existingIng.id,
           workspaceId: existingIng.workspaceId,
@@ -222,6 +223,7 @@ void main() {
           category: existingIng.category,
           dimension: existingIng.dimension,
           yieldRate: existingIng.yieldRate,
+          defaultUnitCost: Money.parse('0.0091', 'EUR'),
           densityGPerMl: Decimal.parse('0.91'),
           gramsPerPiece: Decimal.parse('15'),
           createdAt: existingIng.createdAt,
@@ -246,7 +248,7 @@ void main() {
         final version = await db
             .customSelect('PRAGMA user_version')
             .getSingle();
-        expect(version.read<int>('user_version'), 2);
+        expect(version.read<int>('user_version'), 3);
       },
     );
 

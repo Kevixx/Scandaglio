@@ -104,6 +104,22 @@ void main() {
           (badPiece.failureOrNull! as ValidationFailure).codes,
           [ValidationCode.conversionFactorNotPositive],
         );
+
+        final badPrice = await saveIngredient(
+          workspaceId: kTestWorkspaceId,
+          name: 'Flour',
+          dimension: Dimension.mass,
+          yieldRate: Percentage.hundred,
+          defaultUnitCost: Money.parse('-1', 'USD'),
+          currency: 'EUR',
+        );
+        expect(
+          (badPrice.failureOrNull! as ValidationFailure).codes,
+          containsAll([
+            ValidationCode.priceNegative,
+            ValidationCode.currencyMismatch,
+          ]),
+        );
       },
     );
 
@@ -591,6 +607,132 @@ void main() {
         );
       }
     });
+
+    test(
+      'SaveRecipeWithIngredients auto-creates new ingredients and updates '
+      'direct unit prices without partial writes on validation errors',
+      () async {
+        final ingRepo = InMemoryIngredientRepository();
+        addTearDown(ingRepo.dispose);
+        final saveIng = SaveIngredient(
+          repository: ingRepo,
+          clock: clock,
+          ids: SequentialIdGenerator(prefix: 'auto'),
+        );
+        final quickSave = SaveRecipeWithIngredients(
+          saveIngredient: saveIng,
+          saveRecipe: saveRecipe,
+        );
+
+        final existingPasta = (await saveIng(
+          workspaceId: kTestWorkspaceId,
+          name: 'Spaghetti',
+          dimension: Dimension.mass,
+          yieldRate: Percentage.hundred,
+        )).valueOrNull!;
+
+        // Validation error leaves no orphan ingredients created.
+        final bad = await quickSave(
+          workspaceId: kTestWorkspaceId,
+          currency: kTestCurrency,
+          name: '',
+          portions: Decimal.zero,
+          qFactor: Percentage.parsePercent('-1'),
+          targetFoodCost: Percentage.hundred,
+          menuPrice: Money.parse('-1', 'USD'),
+          existingIngredientsById: {existingPasta.id: existingPasta},
+          lines: [
+            QuickRecipeLineInput(
+              ingredientName: '',
+              quantity: Quantity.parse('0', Unit.gram),
+              unitPrice: Money.parse('-2', 'USD'),
+            ),
+            QuickRecipeLineInput(
+              ingredientId: existingPasta.id,
+              ingredientName: 'Spaghetti',
+              quantity: Quantity.parse('100', Unit.litre),
+              unitPrice: Money.parse('2.40', kTestCurrency),
+              priceUnit: Unit.litre,
+            ),
+            QuickRecipeLineInput(
+              ingredientName: 'Brand New',
+              quantity: Quantity.parse('100', Unit.gram),
+              unitPrice: Money.parse('10', kTestCurrency),
+              priceUnit: Unit.litre,
+            ),
+            QuickRecipeLineInput(
+              ingredientName: 'brand new',
+              quantity: Quantity.parse('50', Unit.millilitre),
+            ),
+          ],
+        );
+        expect(
+          (bad.failureOrNull! as ValidationFailure).codes,
+          containsAll([
+            ValidationCode.nameRequired,
+            ValidationCode.portionsTooSmall,
+            ValidationCode.percentageOutOfRange,
+            ValidationCode.priceNegative,
+            ValidationCode.currencyMismatch,
+            ValidationCode.unknownIngredient,
+            ValidationCode.quantityNotPositive,
+            ValidationCode.unitDimensionMismatch,
+          ]),
+        );
+        expect((await ingRepo.watchAll(kTestWorkspaceId).first).length, 1);
+
+        final noLines = await quickSave(
+          workspaceId: kTestWorkspaceId,
+          currency: kTestCurrency,
+          name: 'Empty',
+          portions: Decimal.one,
+          existingIngredientsById: {existingPasta.id: existingPasta},
+          lines: const [],
+        );
+        expect(
+          (noLines.failureOrNull! as ValidationFailure).codes,
+          [ValidationCode.linesRequired],
+        );
+
+        // Valid quick save: reuses Spaghetti (updating its direct price) and
+        // auto-creates Guanciale with €18/kg -> €0.018/g.
+        final saved = (await quickSave(
+          workspaceId: kTestWorkspaceId,
+          currency: kTestCurrency,
+          name: 'Carbonara Express',
+          portions: Decimal.one,
+          targetFoodCost: Percentage.parsePercent('28'),
+          existingIngredientsById: {existingPasta.id: existingPasta},
+          lines: [
+            QuickRecipeLineInput(
+              ingredientId: existingPasta.id,
+              ingredientName: 'Spaghetti',
+              quantity: Quantity.parse('100', Unit.gram),
+              unitPrice: Money.parse('2.40', kTestCurrency),
+              priceUnit: Unit.kilogram,
+            ),
+            QuickRecipeLineInput(
+              ingredientName: 'Guanciale',
+              quantity: Quantity.parse('40', Unit.gram),
+              unitPrice: Money.parse('18.00', kTestCurrency),
+              priceUnit: Unit.kilogram,
+            ),
+          ],
+        )).valueOrNull!;
+
+        expect(saved.lines.length, 2);
+        final allIngs = await ingRepo.watchAll(kTestWorkspaceId).first;
+        expect(allIngs.map((i) => i.name), ['Guanciale', 'Spaghetti']);
+        expect(
+          allIngs.firstWhere((i) => i.name == 'Guanciale').defaultUnitCost,
+          Money.parse('0.018', kTestCurrency),
+        );
+        expect(
+          allIngs.firstWhere((i) => i.name == 'Spaghetti').defaultUnitCost,
+          Money.parse('0.0024', kTestCurrency),
+        );
+      },
+    );
   });
 
   group('Workspace use cases', () {

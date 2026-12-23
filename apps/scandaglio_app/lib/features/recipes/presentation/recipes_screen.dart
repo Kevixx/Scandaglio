@@ -9,6 +9,7 @@ import 'package:scandaglio_app/features/recipes/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/widgets/empty_state_view.dart';
 import 'package:scandaglio_app/shared/widgets/info_banner.dart';
+import 'package:scandaglio_app/shared/widgets/scandaglio_logo.dart';
 
 /// Main Recipes & plate costing list screen (US-301, US-401).
 class RecipesScreen extends ConsumerWidget {
@@ -45,6 +46,7 @@ class RecipesScreen extends ConsumerWidget {
           if (recipes.isEmpty) {
             return EmptyStateView(
               icon: Icons.menu_book_outlined,
+              leading: const ScandaglioLogo(size: 56),
               title: l10n.recipesEmptyTitle,
               body: l10n.recipesEmptyBody,
               primaryAction: FilledButton.icon(
