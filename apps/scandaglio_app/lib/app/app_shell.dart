@@ -1,81 +1,70 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scandaglio_app/app/app_palette.dart';
+import 'package:scandaglio_app/app/desktop_sidebar.dart';
+import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 
-/// Adaptive navigation shell using breakpoints (phone bottom bar, tablet rail,
-/// desktop extended rail — AGENTS.md §11).
-class AppShell extends StatelessWidget {
+/// Adaptive navigation shell: custom desktop/tablet sidebar with 1-click theme
+/// and EN/IT controls, clean bottom bar on phone.
+class AppShell extends ConsumerWidget {
   const AppShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
 
   static const double _tabletBreakpoint = 720;
-  static const double _desktopBreakpoint = 1080;
+  static const double _desktopBreakpoint = 960;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.
+    final p = AppPalette.of(context);
     final width = MediaQuery.sizeOf(context).width;
-    final destinations = _destinations(l10n);
+    final workspaceName = ref.watch(workspaceProvider).asData?.value.name;
+    final counts = [
+      ref.watch(recipesProvider).asData?.value.length,
+      ref.watch(purchasesProvider).asData?.value.length,
+      ref.watch(ingredientsProvider).asData?.value.length,
+      null,
+      null,
+    ];
+    final destinations = _destinations(l10n, counts);
 
     if (width < _tabletBreakpoint) {
       return Scaffold(
         body: navigationShell,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: navigationShell.currentIndex,
-          onDestinationSelected: _onSelect,
-          destinations: [
-            for (final dest in destinations)
-              NavigationDestination(
-                icon: Icon(dest.icon),
-                selectedIcon: Icon(dest.selectedIcon),
-                label: dest.label,
-              ),
-          ],
+        bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: p.border)),
+          ),
+          child: NavigationBar(
+            selectedIndex: navigationShell.currentIndex,
+            onDestinationSelected: _onSelect,
+            destinations: [
+              for (final dest in destinations)
+                NavigationDestination(
+                  icon: Icon(dest.icon),
+                  selectedIcon: Icon(dest.selectedIcon, color: p.accent),
+                  label: dest.label,
+                ),
+            ],
+          ),
         ),
       );
     }
 
-    final extended = width >= _desktopBreakpoint;
     return Scaffold(
       body: Row(
         children: [
-          NavigationRail(
-            extended: extended,
+          DesktopSidebar(
+            extended: width >= _desktopBreakpoint,
+            workspaceName: workspaceName,
+            destinations: destinations,
             selectedIndex: navigationShell.currentIndex,
-            onDestinationSelected: _onSelect,
-            leading: Padding(
-              padding: const EdgeInsetsDirectional.symmetric(vertical: 16),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.restaurant_menu,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  if (extended) ...[
-                    const SizedBox(width: 10),
-                    Text(
-                      l10n.appTitle,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            destinations: [
-              for (final dest in destinations)
-                NavigationRailDestination(
-                  icon: Icon(dest.icon),
-                  selectedIcon: Icon(dest.selectedIcon),
-                  label: Text(dest.label),
-                ),
-            ],
+            onSelect: _onSelect,
           ),
-          const VerticalDivider(width: 1, thickness: 1),
-          Expanded(child: navigationShell),
+          Expanded(child: ScaffoldMessenger(child: navigationShell)),
         ],
       ),
     );
@@ -88,43 +77,38 @@ class AppShell extends StatelessWidget {
     );
   }
 
-  List<_NavDestination> _destinations(AppLocalizations l10n) => [
-    _NavDestination(
+  List<NavDestination> _destinations(
+    AppLocalizations l10n,
+    List<int?> counts,
+  ) => [
+    NavDestination(
       label: l10n.navRecipes,
       icon: Icons.menu_book_outlined,
       selectedIcon: Icons.menu_book,
+      count: counts[0],
     ),
-    _NavDestination(
+    NavDestination(
       label: l10n.navPurchases,
-      icon: Icons.shopping_cart_outlined,
-      selectedIcon: Icons.shopping_cart,
+      icon: Icons.shopping_bag_outlined,
+      selectedIcon: Icons.shopping_bag,
+      count: counts[1],
     ),
-    _NavDestination(
+    NavDestination(
       label: l10n.navIngredients,
       icon: Icons.kitchen_outlined,
       selectedIcon: Icons.kitchen,
+      count: counts[2],
     ),
-    _NavDestination(
+    NavDestination(
       label: l10n.navGuide,
-      icon: Icons.help_outline,
-      selectedIcon: Icons.help,
+      icon: Icons.auto_stories_outlined,
+      selectedIcon: Icons.auto_stories,
+      dividerBefore: true,
     ),
-    _NavDestination(
+    NavDestination(
       label: l10n.navSettings,
       icon: Icons.tune_outlined,
       selectedIcon: Icons.tune,
     ),
   ];
-}
-
-final class _NavDestination {
-  const _NavDestination({
-    required this.label,
-    required this.icon,
-    required this.selectedIcon,
-  });
-
-  final String label;
-  final IconData icon;
-  final IconData selectedIcon;
 }

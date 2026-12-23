@@ -1,9 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scandaglio_app/app/app_palette.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 
-/// Concise contextual explanation shown at the top of a screen, with an
-/// optional one-tap link to the full How it works & Formulas guide.
+/// Calm contextual explanation strip with a one-tap link to the Guide screen.
 class InfoBanner extends StatelessWidget {
   const InfoBanner({
     required this.message,
@@ -17,32 +17,32 @@ class InfoBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final p = AppPalette.of(context);
 
     return Container(
-      padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: 14,
-        vertical: 10,
-      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 8, 10),
       decoration: BoxDecoration(
-        color: colors.secondaryContainer.withValues(alpha: 0.45),
+        color: p.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.6)),
+        border: Border.all(color: p.border),
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.info_outline,
-            size: 20,
-            color: colors.onSecondaryContainer,
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: p.accentSoft,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(Icons.lightbulb_outline, size: 16, color: p.accent),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               message,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.onSecondaryContainer,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: p.inkMuted,
               ),
             ),
           ),

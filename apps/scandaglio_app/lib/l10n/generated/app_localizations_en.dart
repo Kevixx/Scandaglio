@@ -475,6 +475,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get formulaBlockLabel => 'Formula';
+
+  @override
+  String get guideExampleLabel => 'Example';
+
+  @override
   String costingFormulaSummary(
     String subtotal,
     String qFactorPercent,
@@ -482,7 +488,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String portions,
     String perPortion,
   ) {
-    return 'Formula: ($subtotal ingredients + $qFactorPercent Q-factor $qFactorAmount) ÷ $portions = $perPortion / plate';
+    return 'Batch total  = $subtotal + $qFactorPercent Q-factor ($qFactorAmount)\nCost / plate = Batch total ÷ $portions = **$perPortion**';
   }
 
   @override
@@ -517,7 +523,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String vat,
     String gross,
   ) {
-    return 'Formula: $cost × (1 + $percent) = $net net · × (1 + $vat VAT) = $gross menu';
+    return 'Net price  = $cost × (1 + $percent) = **$net**\nMenu price = $net × (1 + $vat VAT) = **$gross**';
   }
 
   @override
@@ -528,7 +534,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String vat,
     String gross,
   ) {
-    return 'Formula: $cost ÷ $percent = $net net · × (1 + $vat VAT) = $gross menu';
+    return 'Net price  = $cost ÷ $percent = **$net**\nMenu price = $net × (1 + $vat VAT) = **$gross**';
   }
 
   @override
@@ -573,7 +579,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String cost,
     String profit,
   ) {
-    return 'Formula: $gross ÷ (1 + $vat VAT) = $net net · $net − $cost cost = $profit profit · Food cost = $cost ÷ $net';
+    return 'Net price    = $gross ÷ (1 + $vat VAT) = **$net**\nProfit/plate = $net − $cost = **$profit**\nFood cost %  = $cost ÷ $net';
   }
 
   @override
@@ -591,7 +597,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productionFormulaSummary =>
-      'Formula: Usable stock = Bought × Yield % · Max portions = lowest (Usable stock ÷ Needed per portion)';
+      'Usable stock = Bought × Yield %\nMax portions = lowest (Usable stock ÷ Needed / portion)\nLeftover     = Usable stock − (Portions × Needed / portion)';
 
   @override
   String get productionLimitingLabel => 'Runs out first';
@@ -655,10 +661,85 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSaved => 'Workspace settings saved.';
 
   @override
+  String get settingsAppearanceHeading => 'Appearance & language';
+
+  @override
+  String get settingsKitchenHeading => 'Restaurant defaults';
+
+  @override
+  String get settingsThemeLabel => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeToggleTooltip => 'Switch light or dark theme';
+
+  @override
+  String get settingsLanguageLabel => 'Language';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageItalian => 'Italiano';
+
+  @override
+  String get languageSwitchTooltip => 'Switch language (English / Italiano)';
+
+  @override
+  String get onboardingStepPantry => '1. Pantry';
+
+  @override
+  String get onboardingStepPantrySub => 'Items & trim yield %';
+
+  @override
+  String get onboardingStepPurchases => '2. Purchases';
+
+  @override
+  String get onboardingStepPurchasesSub => 'Receipts, prices & stock';
+
+  @override
+  String get onboardingStepRecipes => '3. Recipes';
+
+  @override
+  String get onboardingStepRecipesSub => 'Plate cost, profit & leftovers';
+
+  @override
   String get guideTitle => 'How Scandaglio works';
 
   @override
   String get guideWorkflowHeading => 'How the 3 sections fit together';
+
+  @override
+  String get guideDiagramTitle => 'How data connects';
+
+  @override
+  String get guideShowMermaidSource => 'Show .mmd';
+
+  @override
+  String get guideHideMermaidSource => 'Hide .mmd';
+
+  @override
+  String get guideChartTitle => 'Where a menu price goes (Carbonara example)';
+
+  @override
+  String get guideChartSubtitle => 'Menu price: €12.00 incl. 10% VAT';
+
+  @override
+  String get guideChartCostSegment => 'Plate cost €2.04 (17%)';
+
+  @override
+  String get guideChartVatSegment => 'VAT 10% €1.09 (9%)';
+
+  @override
+  String get guideChartProfitSegment => 'Profit €8.87 (74%)';
 
   @override
   String get guideStep1Title =>
@@ -704,7 +785,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideFormulaPaidUnitExample =>
-      'Example: 6 × 1 l Milk for €12.00 → €12.00 ÷ 6 l = €2.00 / l.';
+      '6 × 1 l Milk for **€12.00** → €12.00 ÷ 6 l = **€2.00 / l**';
 
   @override
   String get guideFormulaUsableUnitTitle =>
@@ -716,51 +797,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideFormulaUsableUnitExample =>
-      'Example: Guanciale bought at €18.00/kg with 90% yield (10% rind removed) → €18.00 ÷ 0.90 = €20.00 / kg usable.';
+      'Guanciale at **€18.00/kg** with **90% yield** (10% rind removed) → €18.00 ÷ 0.90 = **€20.00 / kg usable**';
 
   @override
   String get guideFormulaPlateCostTitle => 'Cost per plate';
 
   @override
   String get guideFormulaPlateCostExpr =>
-      'Plate cost = (Sum of (Usable qty × Usable unit cost) × (1 + Q-factor %)) ÷ Portions';
+      'Subtotal     = Sum of (Usable qty × Usable unit cost)\nBatch total  = Subtotal × (1 + Q-factor %)\nCost / plate = Batch total ÷ Portions';
 
   @override
   String get guideFormulaPlateCostExample =>
-      'Example (Carbonara): €1.98 ingredients × 1.03 (3% Q-factor) ÷ 1 portion = €2.04 / plate.';
+      'Carbonara: **€1.98** × 1.03 (3% Q-factor) ÷ 1 portion = **€2.04 / plate**';
 
   @override
   String get guideFormulaSuggestPriceTitle => 'Suggested menu price';
 
   @override
   String get guideFormulaSuggestPriceExpr =>
-      'Add % on cost: Net = Plate cost × (1 + Added %) · Target food cost %: Net = Plate cost ÷ Food cost % · Menu price = Net × (1 + VAT %)';
+      'Add % on cost      → Net   = Plate cost × (1 + Added %)\nTarget food cost % → Net   = Plate cost ÷ Food cost %\nMenu price         → Gross = Net × (1 + VAT %)';
 
   @override
   String get guideFormulaSuggestPriceExample =>
-      'Example: €2.04 plate at 28% target food cost → €2.04 ÷ 0.28 = €7.28 net → × 1.10 (10% VAT) = €8.01 menu price.';
+      '**€2.04** plate at **28%** food cost → **€7.28 net** × 1.10 (10% VAT) = **€8.01 menu**';
 
   @override
   String get guideFormulaProfitTitle => 'Profit & food cost % from menu price';
 
   @override
   String get guideFormulaProfitExpr =>
-      'Net = Menu price ÷ (1 + VAT %) · Profit / plate = Net − Plate cost · Food cost % = Plate cost ÷ Net · Added % = Profit ÷ Plate cost';
+      'Net price    = Menu price ÷ (1 + VAT %)\nProfit/plate = Net price − Plate cost\nFood cost %  = Plate cost ÷ Net price\nAdded %      = Profit ÷ Plate cost';
 
   @override
   String get guideFormulaProfitExample =>
-      'Example: €12.00 menu price (10% VAT) → €10.91 net − €2.04 cost = €8.87 profit / plate (18.7% food cost).';
+      '**€12.00** menu (10% VAT) → **€10.91 net** − €2.04 cost = **€8.87 profit** (**18.7%** food cost)';
 
   @override
   String get guideFormulaStockTitle => 'Portions from stock & leftovers';
 
   @override
   String get guideFormulaStockExpr =>
-      'Usable stock = Bought × Yield % · Max portions = lowest (Usable stock ÷ Needed per portion) · Leftover = Usable stock − (Portions × Needed per portion)';
+      'Usable stock = Bought × Yield %\nMax portions = lowest (Usable stock ÷ Needed / portion)\nLeftover     = Usable stock − (Portions × Needed / portion)';
 
   @override
   String get guideFormulaStockExample =>
-      'Example: 1 kg Spaghetti (100 g/plate → 10) limits Carbonara to 10 plates; 900 g usable Guanciale − 400 g used = 500 g leftover.';
+      '1 kg Spaghetti (100 g/plate → **10**) caps Carbonara at **10 plates**; 900 g usable Guanciale − 400 g = **500 g leftover**';
 
   @override
   String get sampleSpaghetti => 'Spaghetti';

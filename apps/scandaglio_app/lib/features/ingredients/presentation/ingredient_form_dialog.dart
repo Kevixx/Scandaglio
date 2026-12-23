@@ -5,6 +5,7 @@ import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/app_select_field.dart';
 import 'package:scandaglio_app/shared/widgets/validation_banner.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
@@ -95,21 +96,14 @@ class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
                 ),
               ),
               const SizedBox(height: 12),
-              DropdownButtonFormField<Dimension>(
-                initialValue: _dimension,
-                decoration: InputDecoration(
-                  labelText: l10n.ingredientsDimensionLabel,
-                ),
-                items: [
+              AppSelectField<Dimension>(
+                label: l10n.ingredientsDimensionLabel,
+                value: _dimension,
+                options: [
                   for (final dim in Dimension.values)
-                    DropdownMenuItem(
-                      value: dim,
-                      child: Text(localizer.dimension(dim)),
-                    ),
+                    SelectOption(value: dim, label: localizer.dimension(dim)),
                 ],
-                onChanged: (value) {
-                  if (value != null) setState(() => _dimension = value);
-                },
+                onChanged: (value) => setState(() => _dimension = value),
               ),
               const SizedBox(height: 12),
               TextField(

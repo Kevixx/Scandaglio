@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scandaglio_app/app/app_palette.dart';
 import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/features/recipes/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
@@ -32,6 +33,7 @@ class PriceAnalyzerCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.
     final locale = Localizations.localeOf(context).toLanguageTag();
+    final p = AppPalette.of(context);
     final moneyFmt = MoneyFormatter(locale);
     final pctFmt = PercentageFormatter(locale);
     final ws = snapshot.workspace;
@@ -93,14 +95,12 @@ class PriceAnalyzerCard extends ConsumerWidget {
                 KpiTile(
                   label: l10n.pricingGrossProfitLabel,
                   value: moneyFmt.format(analysis.grossProfit),
-                  accentColor: Theme.of(context).colorScheme.primary,
+                  accentColor: p.positive,
                 ),
                 KpiTile(
                   label: l10n.pricingFoodCostLabel,
                   value: pctFmt.format(analysis.foodCost),
-                  accentColor: overTarget
-                      ? Theme.of(context).colorScheme.error
-                      : Colors.green.shade700,
+                  accentColor: overTarget ? p.danger : p.positive,
                 ),
                 KpiTile(
                   label: l10n.pricingMarkupLabel,
@@ -142,9 +142,7 @@ class PriceAnalyzerCard extends ConsumerWidget {
                       pctFmt.formatCompact(ws.targetFoodCost),
                     ),
               style: TextStyle(
-                color: overTarget
-                    ? Theme.of(context).colorScheme.error
-                    : Colors.green.shade700,
+                color: overTarget ? p.danger : p.positive,
                 fontWeight: FontWeight.w600,
               ),
             ),

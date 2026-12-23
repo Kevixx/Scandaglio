@@ -1,0 +1,11 @@
+flowchart TD
+  purchases["Acquisti<br/>Spesa, confezioni e prezzi pagati"]
+  ingredients["Ingredienti<br/>Dispensa e resa utile % dopo lo scarto"]
+  recipes["Ricette<br/>Dosi utili per 1 o N porzioni + fattore Q"]
+  pricing["Prezzo e guadagno<br/>Prezzo menu, IVA, food cost % e guadagno"]
+  stock["Scorte e avanzi<br/>Piatti max, cosa finisce prima e avanzi"]
+
+  purchases -->|"Prezzi pagati e quantità acquistate"| ingredients
+  ingredients -->|"Costo utile (÷ resa) e scorta utile (× resa)"| recipes
+  recipes -->|"Costo / piatto"| pricing
+  recipes -->|"Dose / piatto"| stock

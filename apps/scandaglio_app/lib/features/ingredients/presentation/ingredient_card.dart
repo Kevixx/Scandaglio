@@ -1,13 +1,15 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:scandaglio_app/app/app_palette.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/money_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/quantity_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/status_pill.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
-/// Card displaying one pantry [Ingredient] with yield, paid → usable unit
-/// cost, and usable stock.
+/// Clean pantry card displaying one [Ingredient] with yield, paid → usable
+/// unit cost, and usable stock.
 class IngredientCard extends StatelessWidget {
   const IngredientCard({
     required this.ingredient,
@@ -28,6 +30,7 @@ class IngredientCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.
     final locale = Localizations.localeOf(context).toLanguageTag();
+    final p = AppPalette.of(context);
     final localizer = DomainLocalizer(l10n);
     final moneyFmt = MoneyFormatter(locale);
     final pctFmt = PercentageFormatter(locale);
@@ -37,89 +40,85 @@ class IngredientCard extends StatelessWidget {
     final costLabel = _costLabel(moneyFmt, pctFmt, localizer, l10n);
     final stock = availableEp ?? Quantity.zero(ingredient.dimension);
 
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(14),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        ingredient.name,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+    return Container(
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: p.border),
+      ),
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: 16,
+        vertical: 14,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      ingredient.name,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    if (ingredient.category.isNotEmpty)
+                      StatusPill(label: ingredient.category),
+                    StatusPill(
+                      label: l10n.ingredientsYieldBadge(
+                        pctFmt.formatCompact(ingredient.yieldRate),
                       ),
-                      if (ingredient.category.isNotEmpty)
-                        Chip(
-                          label: Text(ingredient.category),
-                          visualDensity: VisualDensity.compact,
-                        ),
-                      Chip(
-                        label: Text(
-                          l10n.ingredientsYieldBadge(
-                            pctFmt.formatCompact(ingredient.yieldRate),
-                          ),
-                        ),
-                        visualDensity: VisualDensity.compact,
+                      tone: ingredient.yieldRate == Percentage.hundred
+                          ? PillTone.neutral
+                          : PillTone.accent,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 18,
+                  runSpacing: 4,
+                  children: [
+                    Text(
+                      costLabel,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: apUnitCost == null ? p.inkMuted : p.accent,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 16,
-                    runSpacing: 4,
-                    children: [
-                      Text(
-                        costLabel,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: apUnitCost == null
-                              ? theme.colorScheme.onSurfaceVariant
-                              : theme.colorScheme.primary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                    ),
+                    Text(
+                      l10n.ingredientsStockLabel(qtyFmt.formatFriendly(stock)),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: p.inkMuted,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
-                      Text(
-                        l10n.ingredientsStockLabel(
-                          qtyFmt.formatFriendly(stock),
-                        ),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            IconButton(
-              onPressed: onEdit,
-              tooltip: l10n.commonEdit,
-              icon: Semantics(
-                label: l10n.commonEdit,
-                child: const Icon(Icons.edit_outlined),
-              ),
+          ),
+          IconButton(
+            onPressed: onEdit,
+            tooltip: l10n.commonEdit,
+            icon: Semantics(
+              label: l10n.commonEdit,
+              child: const Icon(Icons.edit_outlined, size: 20),
             ),
-            IconButton(
-              onPressed: onDelete,
-              tooltip: l10n.commonDelete,
-              icon: Semantics(
-                label: l10n.commonDelete,
-                child: const Icon(Icons.delete_outline),
-              ),
+          ),
+          IconButton(
+            onPressed: onDelete,
+            tooltip: l10n.commonDelete,
+            icon: Semantics(
+              label: l10n.commonDelete,
+              child: const Icon(Icons.delete_outline, size: 20),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

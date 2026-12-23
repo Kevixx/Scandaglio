@@ -186,47 +186,44 @@ void main() {
       },
     );
 
-    test('blocks deleting an ingredient still used in recipes or purchases',
-        () async {
-      final used = (await saveIngredient(
-        workspaceId: kTestWorkspaceId,
-        name: 'Spaghetti',
-        dimension: Dimension.mass,
-        yieldRate: Percentage.hundred,
-      )).valueOrNull!;
+    test(
+      'blocks deleting an ingredient still used in recipes or purchases',
+      () async {
+        final used = (await saveIngredient(
+          workspaceId: kTestWorkspaceId,
+          name: 'Spaghetti',
+          dimension: Dimension.mass,
+          yieldRate: Percentage.hundred,
+        )).valueOrNull!;
 
-      await recipeRepository.save(
-        aRecipe()
-            .withName('Carbonara')
-            .withLines([
-              RecipeLine(
-                id: 'rl-1',
-                ingredientId: used.id,
-                quantity: Quantity.parse('100', Unit.gram),
-              ),
-            ])
-            .build(),
-      );
-      await purchaseRepository.save(
-        aPurchase()
-            .withLines([
-              PurchaseLine(
-                id: 'pl-1',
-                ingredientId: used.id,
-                packCount: Decimal.one,
-                packSize: Quantity.parse('1', Unit.kilogram),
-                totalPrice: Money.parse('2.40', kTestCurrency),
-              ),
-            ])
-            .build(),
-      );
+        await recipeRepository.save(
+          aRecipe().withName('Carbonara').withLines([
+            RecipeLine(
+              id: 'rl-1',
+              ingredientId: used.id,
+              quantity: Quantity.parse('100', Unit.gram),
+            ),
+          ]).build(),
+        );
+        await purchaseRepository.save(
+          aPurchase().withLines([
+            PurchaseLine(
+              id: 'pl-1',
+              ingredientId: used.id,
+              packCount: Decimal.one,
+              packSize: Quantity.parse('1', Unit.kilogram),
+              totalPrice: Money.parse('2.40', kTestCurrency),
+            ),
+          ]).build(),
+        );
 
-      final result = await deleteIngredient(used.id);
-      final failure = result.failureOrNull! as IngredientInUseFailure;
-      expect(failure.recipeNames, ['Carbonara']);
-      expect(failure.purchaseCount, 1);
-      expect((await repository.findById(used.id))!.isDeleted, isFalse);
-    });
+        final result = await deleteIngredient(used.id);
+        final failure = result.failureOrNull! as IngredientInUseFailure;
+        expect(failure.recipeNames, ['Carbonara']);
+        expect(failure.purchaseCount, 1);
+        expect((await repository.findById(used.id))!.isDeleted, isFalse);
+      },
+    );
   });
 
   group('SavePurchase & DeletePurchase', () {

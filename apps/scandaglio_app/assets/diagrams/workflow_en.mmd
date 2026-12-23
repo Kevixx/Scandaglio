@@ -1,0 +1,11 @@
+flowchart TD
+  purchases["Purchases<br/>Shopping lists, pack sizes & prices"]
+  ingredients["Ingredients<br/>Pantry items & trim yield %"]
+  recipes["Recipes<br/>Usable quantities for 1 or N plates + Q-factor"]
+  pricing["Pricing & profit<br/>Menu price, VAT, food cost % & profit"]
+  stock["Stock & leftovers<br/>Max plates, runs out first & leftovers"]
+
+  purchases -->|"Paid prices & bought qty"| ingredients
+  ingredients -->|"Usable cost (÷ yield) & usable stock (× yield)"| recipes
+  recipes -->|"Cost / plate"| pricing
+  recipes -->|"Needed / plate"| stock

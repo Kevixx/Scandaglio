@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/features/recipes/presentation/recipe_line_draft.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/app_select_field.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
 /// Editable ingredient row inside a recipe form dialog.
@@ -44,18 +45,12 @@ class RecipeLineEditorRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 230,
-            child: DropdownButtonFormField<String>(
-              initialValue: selected?.id,
-              isExpanded: true,
-              decoration: InputDecoration(
-                labelText: l10n.purchasesIngredientLabel,
-              ),
-              items: [
+            child: AppSelectField<String>(
+              label: l10n.purchasesIngredientLabel,
+              value: selected?.id,
+              options: [
                 for (final ing in ingredients)
-                  DropdownMenuItem(
-                    value: ing.id,
-                    child: Text(ing.name, overflow: TextOverflow.ellipsis),
-                  ),
+                  SelectOption(value: ing.id, label: ing.name),
               ],
               onChanged: (value) {
                 final chosen = ingredients
@@ -82,22 +77,16 @@ class RecipeLineEditorRow extends StatelessWidget {
           ),
           SizedBox(
             width: 112,
-            child: DropdownButtonFormField<Unit>(
-              initialValue: currentUnit,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: l10n.purchasesUnitLabel),
-              items: [
+            child: AppSelectField<Unit>(
+              label: l10n.purchasesUnitLabel,
+              value: currentUnit,
+              options: [
                 for (final unit in availableUnits)
-                  DropdownMenuItem(
-                    value: unit,
-                    child: Text(localizer.unit(unit)),
-                  ),
+                  SelectOption(value: unit, label: localizer.unit(unit)),
               ],
               onChanged: (value) {
-                if (value != null) {
-                  draft.unit = value;
-                  onChanged();
-                }
+                draft.unit = value;
+                onChanged();
               },
             ),
           ),

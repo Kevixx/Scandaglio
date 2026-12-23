@@ -1,0 +1,884 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Italian (`it`).
+class AppLocalizationsIt extends AppLocalizations {
+  AppLocalizationsIt([String locale = 'it']) : super(locale);
+
+  @override
+  String get appTitle => 'Scandaglio';
+
+  @override
+  String get workspaceDefaultName => 'La mia cucina';
+
+  @override
+  String get navRecipes => 'Ricette';
+
+  @override
+  String get navPurchases => 'Acquisti';
+
+  @override
+  String get navIngredients => 'Ingredienti';
+
+  @override
+  String get navGuide => 'Come funziona';
+
+  @override
+  String get navSettings => 'Impostazioni';
+
+  @override
+  String get commonSave => 'Salva';
+
+  @override
+  String get commonCancel => 'Annulla';
+
+  @override
+  String get commonOk => 'OK';
+
+  @override
+  String get commonEdit => 'Modifica';
+
+  @override
+  String get commonDelete => 'Elimina';
+
+  @override
+  String get commonAdd => 'Aggiungi';
+
+  @override
+  String get commonRemove => 'Rimuovi';
+
+  @override
+  String get commonApply => 'Applica';
+
+  @override
+  String get commonLoading => 'Caricamento…';
+
+  @override
+  String get commonErrorGeneric => 'Qualcosa è andato storto. Riprova.';
+
+  @override
+  String get commonLoadSample => 'Carica esempio Carbonara';
+
+  @override
+  String get commonSampleLoaded => 'Dati di esempio caricati.';
+
+  @override
+  String commonDeleteConfirmTitle(String itemName) {
+    return 'Eliminare $itemName?';
+  }
+
+  @override
+  String get commonDeleteConfirmBody =>
+      'L\'elemento verrà rimosso dai tuoi elenchi.';
+
+  @override
+  String get commonNoPrice => 'Senza prezzo (aggiungi in Acquisti)';
+
+  @override
+  String get commonLearnHow => 'Come funziona';
+
+  @override
+  String commonPortionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count porzioni',
+      one: '1 porzione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonPortionsDecimal(String amount) {
+    return '$amount porzioni';
+  }
+
+  @override
+  String get dimensionMass => 'Peso (g / kg)';
+
+  @override
+  String get dimensionVolume => 'Volume (ml / l)';
+
+  @override
+  String get dimensionCount => 'Pezzi (pz / dozzina)';
+
+  @override
+  String get unitGram => 'g';
+
+  @override
+  String get unitKilogram => 'kg';
+
+  @override
+  String get unitMillilitre => 'ml';
+
+  @override
+  String get unitCentilitre => 'cl';
+
+  @override
+  String get unitDecilitre => 'dl';
+
+  @override
+  String get unitLitre => 'l';
+
+  @override
+  String get unitPiece => 'pz';
+
+  @override
+  String get unitDozen => 'doz';
+
+  @override
+  String get costingMethodLastPrice => 'Ultimo prezzo pagato';
+
+  @override
+  String get costingMethodWeightedAverage => 'Media ponderata';
+
+  @override
+  String get validationNameRequired => 'Inserisci un nome.';
+
+  @override
+  String get validationYieldOutOfRange =>
+      'La resa deve essere maggiore di 0% e al massimo 100%.';
+
+  @override
+  String get validationPortionsTooSmall =>
+      'Le porzioni devono essere almeno 1.';
+
+  @override
+  String get validationLinesRequired => 'Aggiungi almeno una riga.';
+
+  @override
+  String get validationQuantityNotPositive =>
+      'Le quantità devono essere maggiori di zero.';
+
+  @override
+  String get validationPriceNegative => 'I prezzi non possono essere negativi.';
+
+  @override
+  String get validationUnknownIngredient =>
+      'Seleziona un ingrediente per ogni riga.';
+
+  @override
+  String get validationUnitDimensionMismatch =>
+      'L\'unità scelta non corrisponde al tipo di misura dell\'ingrediente.';
+
+  @override
+  String get validationPercentageOutOfRange =>
+      'La percentuale è fuori dall\'intervallo consentito.';
+
+  @override
+  String get validationCurrencyMismatch =>
+      'La valuta non corrisponde a quella dell\'area di lavoro.';
+
+  @override
+  String get validationCurrencyInvalid =>
+      'Inserisci un codice valuta ISO di 3 lettere (es. EUR).';
+
+  @override
+  String get validationInvalidNumber => 'Inserisci un numero valido.';
+
+  @override
+  String get validationNotFound => 'Elemento non trovato.';
+
+  @override
+  String validationIngredientInUseRecipes(String recipes) {
+    return 'Impossibile eliminare: ancora usato nelle ricette ($recipes). Rimuovilo prima da lì.';
+  }
+
+  @override
+  String validationIngredientInUsePurchases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Impossibile eliminare: ancora presente in $count acquisti. Rimuovilo prima da lì.',
+      one:
+          'Impossibile eliminare: ancora presente in 1 acquisto. Rimuovilo prima da lì.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String validationIngredientInUseBoth(String recipes, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Impossibile eliminare: ancora usato nelle ricette ($recipes) e in $count acquisti. Rimuovilo prima da lì.',
+      one:
+          'Impossibile eliminare: ancora usato nelle ricette ($recipes) e in 1 acquisto. Rimuovilo prima da lì.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ingredientsTitle => 'Ingredienti';
+
+  @override
+  String get ingredientsHintBanner =>
+      'Il tuo catalogo dispensa: definisci qui ogni prodotto e la sua resa utile % dopo la pulizia. Prezzi e scorte si inseriscono in Acquisti, perché i prezzi cambiano a ogni spesa.';
+
+  @override
+  String get ingredientsAddButton => 'Nuovo ingrediente';
+
+  @override
+  String get ingredientsEmptyTitle => 'Nessun ingrediente';
+
+  @override
+  String get ingredientsEmptyBody =>
+      'Gli ingredienti sono i prodotti con cui cucini (senza prezzo qui). Aggiungili con la loro resa utile % dopo lo scarto, poi registra spese e prezzi nella sezione Acquisti.';
+
+  @override
+  String get ingredientsFormNewTitle => 'Nuovo ingrediente';
+
+  @override
+  String get ingredientsFormEditTitle => 'Modifica ingrediente';
+
+  @override
+  String get ingredientsNameLabel => 'Nome ingrediente';
+
+  @override
+  String get ingredientsCategoryLabel => 'Categoria (opzionale)';
+
+  @override
+  String get ingredientsDimensionLabel => 'Unità di misura';
+
+  @override
+  String get ingredientsYieldLabel => 'Resa utile (%)';
+
+  @override
+  String get ingredientsYieldHelper =>
+      'Parte utilizzabile dopo pulizia o rifilatura (100% = nessuno scarto, 90% = 10% scarto). I prezzi arrivano dagli Acquisti.';
+
+  @override
+  String ingredientsYieldBadge(String percent) {
+    return 'Resa $percent';
+  }
+
+  @override
+  String ingredientsStockLabel(String quantity) {
+    return 'Scorta utile: $quantity';
+  }
+
+  @override
+  String ingredientsEpCostLabel(String price, String unit) {
+    return 'Costo utile: $price/$unit';
+  }
+
+  @override
+  String ingredientsPaidToUsableCostLabel(
+    String paid,
+    String usable,
+    String unit,
+    String yield,
+  ) {
+    return 'Pagato $paid/$unit → Utile $usable/$unit (÷ $yield)';
+  }
+
+  @override
+  String get purchasesTitle => 'Spesa e acquisti';
+
+  @override
+  String get purchasesHintBanner =>
+      'Qui vivono prezzi e scorte. Inserisci cosa hai comprato e quanto hai pagato: Scandaglio calcola il costo unitario di ogni ingrediente e aggiorna quanti piatti puoi preparare.';
+
+  @override
+  String get purchasesAddButton => 'Nuovo acquisto';
+
+  @override
+  String get purchasesEmptyTitle => 'Nessun acquisto registrato';
+
+  @override
+  String get purchasesEmptyBody =>
+      'Inserisci scontrini o fatture dei fornitori con confezioni e prezzi. Le ricette useranno automaticamente questi costi e queste quantità.';
+
+  @override
+  String get purchasesFormNewTitle => 'Nuova lista acquisti';
+
+  @override
+  String get purchasesFormEditTitle => 'Modifica lista acquisti';
+
+  @override
+  String get purchasesSupplierLabel => 'Fornitore / negozio (opzionale)';
+
+  @override
+  String get purchasesDateLabel => 'Data acquisto';
+
+  @override
+  String get purchasesNoteLabel => 'Note (opzionale)';
+
+  @override
+  String get purchasesLinesHeading => 'Articoli acquistati';
+
+  @override
+  String get purchasesAddLine => 'Aggiungi articolo';
+
+  @override
+  String get purchasesNewIngredientInline => 'Crea ingrediente';
+
+  @override
+  String get purchasesIngredientLabel => 'Ingrediente';
+
+  @override
+  String get purchasesPackCountLabel => 'Confezioni';
+
+  @override
+  String get purchasesPackSizeLabel => 'Formato';
+
+  @override
+  String get purchasesUnitLabel => 'Unità';
+
+  @override
+  String purchasesTotalPriceLabel(String currency) {
+    return 'Totale riga ($currency)';
+  }
+
+  @override
+  String purchasesUnitCostPreview(String price, String unit) {
+    return '$price/$unit pagato';
+  }
+
+  @override
+  String get purchasesDefaultSupplier => 'Spesa';
+
+  @override
+  String purchasesLineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articoli',
+      one: '1 articolo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get purchasesTotalLabel => 'Totale';
+
+  @override
+  String get recipesTitle => 'Ricette e food cost';
+
+  @override
+  String get recipesHintBanner =>
+      'Scrivi ogni piatto con le quantità pulite (utili) per 1 porzione o una teglia/lotto. Costo a piatto e porzioni disponibili si aggiornano dagli Acquisti.';
+
+  @override
+  String get recipesAddButton => 'Nuova ricetta';
+
+  @override
+  String get recipesEmptyTitle => 'Nessuna ricetta';
+
+  @override
+  String get recipesEmptyBody =>
+      'Crea una ricetta per 1 porzione o più porzioni per vedere il food cost esatto a piatto, il prezzo consigliato, il guadagno a piatto e quante porzioni puoi fare con la spesa.';
+
+  @override
+  String get recipesFormNewTitle => 'Nuova ricetta';
+
+  @override
+  String get recipesFormEditTitle => 'Modifica ricetta';
+
+  @override
+  String get recipesNameLabel => 'Nome ricetta';
+
+  @override
+  String get recipesPortionsLabel => 'Porzioni prodotte';
+
+  @override
+  String recipesQFactorLabel(String defaultPercent) {
+    return 'Fattore Q % (vuoto = predefinito $defaultPercent)';
+  }
+
+  @override
+  String recipesMenuPriceLabel(String currency) {
+    return 'Prezzo di menu IVA incl. ($currency, opzionale)';
+  }
+
+  @override
+  String get recipesNotesLabel => 'Note (opzionale)';
+
+  @override
+  String get recipesLinesHeading => 'Ingredienti (quantità utili / pulite)';
+
+  @override
+  String get recipesAddLine => 'Aggiungi ingrediente';
+
+  @override
+  String get recipesQuantityLabel => 'Quantità utile';
+
+  @override
+  String get recipesCardCostPerPlate => 'Costo / piatto';
+
+  @override
+  String get recipesCardMenuPrice => 'Prezzo menu';
+
+  @override
+  String get recipesCardFoodCost => 'Food cost';
+
+  @override
+  String get recipesCardProfit => 'Guadagno / piatto';
+
+  @override
+  String get recipesCardMaxPortions => 'Scorte per';
+
+  @override
+  String get recipesUnpricedWarning =>
+      'Alcuni ingredienti non hanno ancora un acquisto: aggiungili in Acquisti per completare il costo del piatto.';
+
+  @override
+  String get recipesDetailNotFound => 'Ricetta non trovata.';
+
+  @override
+  String get recipesTabCosting => 'Costo e dosi';
+
+  @override
+  String get recipesTabPricing => 'Prezzo e guadagno';
+
+  @override
+  String get recipesTabProduction => 'Scorte e avanzi';
+
+  @override
+  String get costingScaleHeading => 'Ricalcola dosi';
+
+  @override
+  String get costingScalePortionsLabel => 'Porzioni desiderate';
+
+  @override
+  String costingBaseYieldLabel(String portions) {
+    return 'Ricetta base: $portions';
+  }
+
+  @override
+  String get costingSubtotalLabel => 'Subtotale ingredienti';
+
+  @override
+  String costingQFactorRowLabel(String percent) {
+    return 'Fattore Q ($percent — sale, olio, spezie)';
+  }
+
+  @override
+  String costingBatchTotalLabel(String portions) {
+    return 'Totale per $portions';
+  }
+
+  @override
+  String get costingTopDriverBadge => 'Costo principale';
+
+  @override
+  String costingShareLabel(String percent) {
+    return '$percent del costo';
+  }
+
+  @override
+  String costingLineFormula(String qty, String price, String unit) {
+    return '$qty × $price/$unit utile';
+  }
+
+  @override
+  String get formulaBlockLabel => 'Formula';
+
+  @override
+  String get guideExampleLabel => 'Esempio';
+
+  @override
+  String costingFormulaSummary(
+    String subtotal,
+    String qFactorPercent,
+    String qFactorAmount,
+    String portions,
+    String perPortion,
+  ) {
+    return 'Totale lotto   = $subtotal + $qFactorPercent fattore Q ($qFactorAmount)\nCosto / piatto = Totale lotto ÷ $portions = **$perPortion**';
+  }
+
+  @override
+  String get pricingSuggesterTitle => 'Suggerisci prezzo di menu';
+
+  @override
+  String get pricingModeAddPercent => 'Aggiungi % sul costo';
+
+  @override
+  String get pricingModeFoodCost => 'Obiettivo food cost %';
+
+  @override
+  String get pricingAddPercentInputLabel => '% aggiunta sul costo (es. 200)';
+
+  @override
+  String get pricingFoodCostInputLabel =>
+      'Food cost obiettivo sul prezzo netto (es. 28)';
+
+  @override
+  String get pricingSuggestedNet => 'Prezzo netto (IVA escl.)';
+
+  @override
+  String pricingSuggestedGross(String vat) {
+    return 'Prezzo menu (IVA $vat incl.)';
+  }
+
+  @override
+  String pricingFormulaAddPercent(
+    String cost,
+    String percent,
+    String net,
+    String vat,
+    String gross,
+  ) {
+    return 'Prezzo netto = $cost × (1 + $percent) = **$net**\nPrezzo menu  = $net × (1 + $vat IVA) = **$gross**';
+  }
+
+  @override
+  String pricingFormulaFoodCost(
+    String cost,
+    String percent,
+    String net,
+    String vat,
+    String gross,
+  ) {
+    return 'Prezzo netto = $cost ÷ $percent = **$net**\nPrezzo menu  = $net × (1 + $vat IVA) = **$gross**';
+  }
+
+  @override
+  String get pricingUseAsMenuPrice => 'Usa come prezzo di menu';
+
+  @override
+  String get pricingAnalyzerTitle => 'Analizza il tuo prezzo di menu';
+
+  @override
+  String pricingMenuPriceInputLabel(Object currency) {
+    return 'Prezzo di menu IVA incl. ($currency)';
+  }
+
+  @override
+  String get pricingSaveMenuPrice => 'Salva prezzo';
+
+  @override
+  String get pricingMenuPriceSaved => 'Prezzo di menu aggiornato.';
+
+  @override
+  String get pricingNetPriceLabel => 'Ricavo netto (IVA escl.)';
+
+  @override
+  String pricingVatAmountLabel(String percent) {
+    return 'IVA ($percent)';
+  }
+
+  @override
+  String get pricingFoodCostLabel => 'Food cost %';
+
+  @override
+  String get pricingMarkupLabel => 'Ricarico % sul costo';
+
+  @override
+  String get pricingGrossProfitLabel => 'Guadagno / piatto';
+
+  @override
+  String pricingFormulaAnalyze(
+    String gross,
+    String vat,
+    String net,
+    String cost,
+    String profit,
+  ) {
+    return 'Ricavo netto    = $gross ÷ (1 + $vat IVA) = **$net**\nGuadagno/piatto = $net − $cost = **$profit**\nFood cost %     = $cost ÷ $net';
+  }
+
+  @override
+  String pricingOverTargetWarning(String target) {
+    return 'Sopra il tuo obiettivo food cost del $target.';
+  }
+
+  @override
+  String pricingWithinTarget(String target) {
+    return 'Entro il tuo obiettivo food cost del $target.';
+  }
+
+  @override
+  String get productionSummaryTitle => 'Porzioni massime dalle scorte';
+
+  @override
+  String get productionFormulaSummary =>
+      'Scorta utile = Acquistato × Resa %\nPorzioni max = minimo (Scorta utile ÷ Dose / porzione)\nAvanzo       = Scorta utile − (Porzioni × Dose / porzione)';
+
+  @override
+  String get productionLimitingLabel => 'Finisce per primo';
+
+  @override
+  String get productionPlanHeading => 'Pianifica produzione e avanzi';
+
+  @override
+  String get productionPlanPortionsLabel => 'Porzioni da preparare';
+
+  @override
+  String productionSetToMax(int count) {
+    return 'Max ($count)';
+  }
+
+  @override
+  String get productionAvailableColumn => 'Scorta utile';
+
+  @override
+  String get productionNeededColumn => 'Necessario';
+
+  @override
+  String get productionLeftoverColumn => 'Avanzo';
+
+  @override
+  String productionShortageBadge(String amount) {
+    return 'Mancano $amount';
+  }
+
+  @override
+  String productionAllowsLabel(String amount) {
+    return 'Copre $amount';
+  }
+
+  @override
+  String get settingsTitle => 'Impostazioni';
+
+  @override
+  String get settingsHintBanner =>
+      'Valori predefiniti usati nelle formule: l\'IVA viene aggiunta ai prezzi suggeriti e tolta dal prezzo di menu prima di calcolare il guadagno; il fattore Q copre sale, olio e spezie non pesati.';
+
+  @override
+  String get settingsWorkspaceNameLabel => 'Nome ristorante / cucina';
+
+  @override
+  String get settingsCurrencyLabel => 'Valuta (codice ISO, es. EUR)';
+
+  @override
+  String get settingsVatLabel => 'IVA predefinita (%)';
+
+  @override
+  String get settingsTargetFoodCostLabel => 'Obiettivo food cost (%)';
+
+  @override
+  String get settingsDefaultQFactorLabel => 'Fattore Q predefinito (%)';
+
+  @override
+  String get settingsCostingMethodLabel => 'Metodo di calcolo costo';
+
+  @override
+  String get settingsSaved => 'Impostazioni salvate.';
+
+  @override
+  String get settingsAppearanceHeading => 'Aspetto e lingua';
+
+  @override
+  String get settingsKitchenHeading => 'Impostazioni cucina';
+
+  @override
+  String get settingsThemeLabel => 'Tema';
+
+  @override
+  String get themeSystem => 'Sistema';
+
+  @override
+  String get themeLight => 'Chiaro';
+
+  @override
+  String get themeDark => 'Scuro';
+
+  @override
+  String get themeToggleTooltip => 'Cambia tema chiaro o scuro';
+
+  @override
+  String get settingsLanguageLabel => 'Lingua';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageItalian => 'Italiano';
+
+  @override
+  String get languageSwitchTooltip => 'Cambia lingua (English / Italiano)';
+
+  @override
+  String get onboardingStepPantry => '1. Ingredienti';
+
+  @override
+  String get onboardingStepPantrySub => 'Prodotti e resa utile %';
+
+  @override
+  String get onboardingStepPurchases => '2. Acquisti';
+
+  @override
+  String get onboardingStepPurchasesSub => 'Scontrini, prezzi e scorte';
+
+  @override
+  String get onboardingStepRecipes => '3. Ricette';
+
+  @override
+  String get onboardingStepRecipesSub => 'Costo a piatto, guadagno e avanzi';
+
+  @override
+  String get guideTitle => 'Come funziona Scandaglio';
+
+  @override
+  String get guideWorkflowHeading => 'Come collaborano le 3 sezioni';
+
+  @override
+  String get guideDiagramTitle => 'Come si collegano i dati';
+
+  @override
+  String get guideShowMermaidSource => 'Mostra .mmd';
+
+  @override
+  String get guideHideMermaidSource => 'Nascondi .mmd';
+
+  @override
+  String get guideChartTitle =>
+      'Come si divide un prezzo di menu (esempio Carbonara)';
+
+  @override
+  String get guideChartSubtitle => 'Prezzo di menu: 12,00 € IVA 10% incl.';
+
+  @override
+  String get guideChartCostSegment => 'Costo piatto 2,04 € (17%)';
+
+  @override
+  String get guideChartVatSegment => 'IVA 10% 1,09 € (9%)';
+
+  @override
+  String get guideChartProfitSegment => 'Guadagno 8,87 € (74%)';
+
+  @override
+  String get guideStep1Title =>
+      '1. Ingredienti — il tuo catalogo dispensa (senza prezzi)';
+
+  @override
+  String get guideStep1Body =>
+      'Inserisci ogni prodotto con cui cucini, come lo misuri (peso, volume o pezzi) e la resa utile % dopo pulizia o scarto (es. 90% se il 10% è cotenna o buccia). I prezzi NON vanno qui perché cambiano a ogni spesa.';
+
+  @override
+  String get guideStep2Title =>
+      '2. Acquisti — le tue spese (qui vivono prezzi e scorte)';
+
+  @override
+  String get guideStep2Body =>
+      'Registra ogni spesa o fornitura con confezioni e importo pagato (es. 1 kg Guanciale a 18,00 €, oppure 6 × 1 l Latte a 12,00 €). Scandaglio calcola il costo unitario di ogni ingrediente e aggiorna le scorte di cucina.';
+
+  @override
+  String get guideStep3Title =>
+      '3. Ricette — i tuoi piatti (1 porzione o N porzioni)';
+
+  @override
+  String get guideStep3Body =>
+      'Elenca le dosi utili (pulite) per 1 porzione (predefinito) o per un lotto di N porzioni. Scandaglio prende i prezzi dagli Acquisti, applica la resa, aggiunge il fattore Q per sale/olio/spezie e calcola il costo esatto di 1 piatto.';
+
+  @override
+  String get guideStep4Title =>
+      '4. Prezzi e Scorte — guadagno a piatto e avanzi';
+
+  @override
+  String get guideStep4Body =>
+      'Apri una ricetta per aggiungere una % sul costo (o scegliere un obiettivo food cost %) e ottenere il prezzo di menu IVA inclusa, verifica il guadagno del tuo prezzo attuale o controlla quante porzioni puoi fare e cosa finisce per primo.';
+
+  @override
+  String get guideFormulasHeading => 'Formule usate nell\'app';
+
+  @override
+  String get guideFormulaPaidUnitTitle =>
+      'Prezzo unitario pagato (dagli Acquisti)';
+
+  @override
+  String get guideFormulaPaidUnitExpr =>
+      'Prezzo unitario pagato = Totale riga ÷ Quantità totale acquistata';
+
+  @override
+  String get guideFormulaPaidUnitExample =>
+      '6 × 1 l di Latte a **12,00 €** → 12,00 € ÷ 6 l = **2,00 € / l**';
+
+  @override
+  String get guideFormulaUsableUnitTitle =>
+      'Costo unitario utile (corretto per lo scarto)';
+
+  @override
+  String get guideFormulaUsableUnitExpr =>
+      'Costo unitario utile = Prezzo unitario pagato ÷ Resa %';
+
+  @override
+  String get guideFormulaUsableUnitExample =>
+      'Guanciale a **18,00 €/kg** con **resa 90%** (10% scarto) → 18,00 € ÷ 0,90 = **20,00 € / kg utile**';
+
+  @override
+  String get guideFormulaPlateCostTitle => 'Costo per piatto';
+
+  @override
+  String get guideFormulaPlateCostExpr =>
+      'Subtotale      = Somma di (Dose utile × Costo utile)\nTotale lotto   = Subtotale × (1 + Fattore Q %)\nCosto / piatto = Totale lotto ÷ Porzioni';
+
+  @override
+  String get guideFormulaPlateCostExample =>
+      'Carbonara: **1,98 €** × 1,03 (3% fattore Q) ÷ 1 porzione = **2,04 € / piatto**';
+
+  @override
+  String get guideFormulaSuggestPriceTitle => 'Prezzo di menu suggerito';
+
+  @override
+  String get guideFormulaSuggestPriceExpr =>
+      'Aggiungi % sul costo → Netto = Costo × (1 + %)\nObiettivo food cost  → Netto = Costo ÷ Food cost %\nPrezzo di menu       → Lordo = Netto × (1 + IVA %)';
+
+  @override
+  String get guideFormulaSuggestPriceExample =>
+      'Piatto da **2,04 €** con food cost **28%** → **7,28 € netto** × 1,10 (IVA 10%) = **8,01 € in menu**';
+
+  @override
+  String get guideFormulaProfitTitle =>
+      'Guadagno e food cost % dal prezzo di menu';
+
+  @override
+  String get guideFormulaProfitExpr =>
+      'Ricavo netto    = Prezzo menu ÷ (1 + IVA %)\nGuadagno/piatto = Ricavo netto − Costo piatto\nFood cost %     = Costo piatto ÷ Ricavo netto\nRicarico %      = Guadagno ÷ Costo piatto';
+
+  @override
+  String get guideFormulaProfitExample =>
+      '**12,00 €** in menu (IVA 10%) → **10,91 € netto** − 2,04 € = **8,87 € guadagno** (**18,7%** food cost)';
+
+  @override
+  String get guideFormulaStockTitle => 'Porzioni dalle scorte e avanzi';
+
+  @override
+  String get guideFormulaStockExpr =>
+      'Scorta utile = Acquistato × Resa %\nPorzioni max = minimo (Scorta utile ÷ Dose / porzione)\nAvanzo       = Scorta utile − (Porzioni × Dose / porzione)';
+
+  @override
+  String get guideFormulaStockExample =>
+      '1 kg Spaghetti (100 g/piatto → **10**) limita a **10 piatti**; 900 g Guanciale utile − 400 g = **500 g di avanzo**';
+
+  @override
+  String get sampleSpaghetti => 'Spaghetti';
+
+  @override
+  String get sampleGuanciale => 'Guanciale';
+
+  @override
+  String get samplePecorino => 'Pecorino Romano';
+
+  @override
+  String get sampleEggs => 'Uova';
+
+  @override
+  String get sampleCategoryPasta => 'Pasta';
+
+  @override
+  String get sampleCategoryMeat => 'Salumi';
+
+  @override
+  String get sampleCategoryDairy => 'Formaggi e latticini';
+
+  @override
+  String get sampleCategoryEggs => 'Uova';
+
+  @override
+  String get sampleSupplier => 'Mercato locale';
+
+  @override
+  String get sampleRecipeName => 'Spaghetti alla carbonara';
+
+  @override
+  String get sampleRecipeNotes =>
+      'Esempio di riferimento da DOMAIN.md (resa guanciale 90%, fattore Q 3%, IVA 10%).';
+}

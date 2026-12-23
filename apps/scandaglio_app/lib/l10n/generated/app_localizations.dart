@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
+import 'app_localizations_it.dart';
 
 // ignore_for_file: type=lint
 
@@ -89,7 +90,10 @@ abstract class AppLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('it'),
+  ];
 
   /// Application name shown in window title and app bar.
   ///
@@ -852,10 +856,22 @@ abstract class AppLocalizations {
   /// **'{qty} × {price}/{unit} usable'**
   String costingLineFormula(String qty, String price, String unit);
 
-  /// Live formula showing how plate cost is computed.
+  /// Short header label displayed at the top of live formula blocks.
   ///
   /// In en, this message translates to:
-  /// **'Formula: ({subtotal} ingredients + {qFactorPercent} Q-factor {qFactorAmount}) ÷ {portions} = {perPortion} / plate'**
+  /// **'Formula'**
+  String get formulaBlockLabel;
+
+  /// Short label introducing worked formula examples on the Guide screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Example'**
+  String get guideExampleLabel;
+
+  /// Multi-line live formula showing how plate cost is computed.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch total  = {subtotal} + {qFactorPercent} Q-factor ({qFactorAmount})\nCost / plate = Batch total ÷ {portions} = **{perPortion}**'**
   String costingFormulaSummary(
     String subtotal,
     String qFactorPercent,
@@ -906,10 +922,10 @@ abstract class AppLocalizations {
   /// **'Menu price (incl. {vat} VAT)'**
   String pricingSuggestedGross(String vat);
 
-  /// Live formula for Add % on cost price suggestion.
+  /// Multi-line live formula for Add % on cost price suggestion.
   ///
   /// In en, this message translates to:
-  /// **'Formula: {cost} × (1 + {percent}) = {net} net · × (1 + {vat} VAT) = {gross} menu'**
+  /// **'Net price  = {cost} × (1 + {percent}) = **{net}**\nMenu price = {net} × (1 + {vat} VAT) = **{gross}**'**
   String pricingFormulaAddPercent(
     String cost,
     String percent,
@@ -918,10 +934,10 @@ abstract class AppLocalizations {
     String gross,
   );
 
-  /// Live formula for Target food cost % price suggestion.
+  /// Multi-line live formula for Target food cost % price suggestion.
   ///
   /// In en, this message translates to:
-  /// **'Formula: {cost} ÷ {percent} = {net} net · × (1 + {vat} VAT) = {gross} menu'**
+  /// **'Net price  = {cost} ÷ {percent} = **{net}**\nMenu price = {net} × (1 + {vat} VAT) = **{gross}**'**
   String pricingFormulaFoodCost(
     String cost,
     String percent,
@@ -990,10 +1006,10 @@ abstract class AppLocalizations {
   /// **'Profit / plate'**
   String get pricingGrossProfitLabel;
 
-  /// Live formula explaining how profit and food cost % are computed from menu price.
+  /// Multi-line live formula explaining how profit and food cost % are computed from menu price.
   ///
   /// In en, this message translates to:
-  /// **'Formula: {gross} ÷ (1 + {vat} VAT) = {net} net · {net} − {cost} cost = {profit} profit · Food cost = {cost} ÷ {net}'**
+  /// **'Net price    = {gross} ÷ (1 + {vat} VAT) = **{net}**\nProfit/plate = {net} − {cost} = **{profit}**\nFood cost %  = {cost} ÷ {net}'**
   String pricingFormulaAnalyze(
     String gross,
     String vat,
@@ -1020,10 +1036,10 @@ abstract class AppLocalizations {
   /// **'Maximum portions from stock'**
   String get productionSummaryTitle;
 
-  /// Formula summary shown on the Stock & leftovers tab.
+  /// Multi-line formula summary shown on the Stock & leftovers tab.
   ///
   /// In en, this message translates to:
-  /// **'Formula: Usable stock = Bought × Yield % · Max portions = lowest (Usable stock ÷ Needed per portion)'**
+  /// **'Usable stock = Bought × Yield %\nMax portions = lowest (Usable stock ÷ Needed / portion)\nLeftover     = Usable stock − (Portions × Needed / portion)'**
   String get productionFormulaSummary;
 
   /// Badge marking the ingredient that runs out first.
@@ -1134,6 +1150,108 @@ abstract class AppLocalizations {
   /// **'Workspace settings saved.'**
   String get settingsSaved;
 
+  /// Section title for theme and language settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & language'**
+  String get settingsAppearanceHeading;
+
+  /// Section title for workspace costing defaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurant defaults'**
+  String get settingsKitchenHeading;
+
+  /// Label for Light / Dark / System theme selector.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsThemeLabel;
+
+  /// Follow OS light/dark theme.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// Light theme mode option.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// Dark theme mode option.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// Tooltip for the quick theme switcher button.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch light or dark theme'**
+  String get themeToggleTooltip;
+
+  /// Label for language selector.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguageLabel;
+
+  /// English language option.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// Italian language option.
+  ///
+  /// In en, this message translates to:
+  /// **'Italiano'**
+  String get languageItalian;
+
+  /// Tooltip for the quick language toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch language (English / Italiano)'**
+  String get languageSwitchTooltip;
+
+  /// Compact step 1 label on empty state workflow strip.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Pantry'**
+  String get onboardingStepPantry;
+
+  /// Subtitle for step 1 on empty state workflow strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Items & trim yield %'**
+  String get onboardingStepPantrySub;
+
+  /// Compact step 2 label on empty state workflow strip.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Purchases'**
+  String get onboardingStepPurchases;
+
+  /// Subtitle for step 2 on empty state workflow strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts, prices & stock'**
+  String get onboardingStepPurchasesSub;
+
+  /// Compact step 3 label on empty state workflow strip.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Recipes'**
+  String get onboardingStepRecipes;
+
+  /// Subtitle for step 3 on empty state workflow strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Plate cost, profit & leftovers'**
+  String get onboardingStepRecipesSub;
+
   /// Title of the How it works / Formulas reference screen.
   ///
   /// In en, this message translates to:
@@ -1145,6 +1263,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How the 3 sections fit together'**
   String get guideWorkflowHeading;
+
+  /// Title of the Mermaid workflow diagram card on the Guide screen.
+  ///
+  /// In en, this message translates to:
+  /// **'How data connects'**
+  String get guideDiagramTitle;
+
+  /// Toggle button to display the raw Mermaid (.mmd) diagram source.
+  ///
+  /// In en, this message translates to:
+  /// **'Show .mmd'**
+  String get guideShowMermaidSource;
+
+  /// Toggle button to hide the raw Mermaid (.mmd) diagram source.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide .mmd'**
+  String get guideHideMermaidSource;
+
+  /// Title of the visual menu price breakdown bar chart on the Guide screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Where a menu price goes (Carbonara example)'**
+  String get guideChartTitle;
+
+  /// Subtitle of the visual menu price breakdown chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu price: €12.00 incl. 10% VAT'**
+  String get guideChartSubtitle;
+
+  /// Legend entry for the plate cost share of a €12 menu price.
+  ///
+  /// In en, this message translates to:
+  /// **'Plate cost €2.04 (17%)'**
+  String get guideChartCostSegment;
+
+  /// Legend entry for the VAT share of a €12 menu price.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT 10% €1.09 (9%)'**
+  String get guideChartVatSegment;
+
+  /// Legend entry for the profit share of a €12 menu price.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit €8.87 (74%)'**
+  String get guideChartProfitSegment;
 
   /// Workflow step 1 title on Guide screen.
   ///
@@ -1215,7 +1381,7 @@ abstract class AppLocalizations {
   /// Worked example for paid unit price.
   ///
   /// In en, this message translates to:
-  /// **'Example: 6 × 1 l Milk for €12.00 → €12.00 ÷ 6 l = €2.00 / l.'**
+  /// **'6 × 1 l Milk for **€12.00** → €12.00 ÷ 6 l = **€2.00 / l**'**
   String get guideFormulaPaidUnitExample;
 
   /// Formula name for yield-adjusted usable unit cost.
@@ -1233,7 +1399,7 @@ abstract class AppLocalizations {
   /// Worked example for yield adjustment.
   ///
   /// In en, this message translates to:
-  /// **'Example: Guanciale bought at €18.00/kg with 90% yield (10% rind removed) → €18.00 ÷ 0.90 = €20.00 / kg usable.'**
+  /// **'Guanciale at **€18.00/kg** with **90% yield** (10% rind removed) → €18.00 ÷ 0.90 = **€20.00 / kg usable**'**
   String get guideFormulaUsableUnitExample;
 
   /// Formula name for plate cost.
@@ -1242,16 +1408,16 @@ abstract class AppLocalizations {
   /// **'Cost per plate'**
   String get guideFormulaPlateCostTitle;
 
-  /// Formula expression for plate cost.
+  /// Multi-line formula expression for plate cost.
   ///
   /// In en, this message translates to:
-  /// **'Plate cost = (Sum of (Usable qty × Usable unit cost) × (1 + Q-factor %)) ÷ Portions'**
+  /// **'Subtotal     = Sum of (Usable qty × Usable unit cost)\nBatch total  = Subtotal × (1 + Q-factor %)\nCost / plate = Batch total ÷ Portions'**
   String get guideFormulaPlateCostExpr;
 
   /// Worked example for plate cost.
   ///
   /// In en, this message translates to:
-  /// **'Example (Carbonara): €1.98 ingredients × 1.03 (3% Q-factor) ÷ 1 portion = €2.04 / plate.'**
+  /// **'Carbonara: **€1.98** × 1.03 (3% Q-factor) ÷ 1 portion = **€2.04 / plate**'**
   String get guideFormulaPlateCostExample;
 
   /// Formula name for suggested menu price.
@@ -1260,16 +1426,16 @@ abstract class AppLocalizations {
   /// **'Suggested menu price'**
   String get guideFormulaSuggestPriceTitle;
 
-  /// Formula expression for suggested price.
+  /// Multi-line formula expression for suggested price.
   ///
   /// In en, this message translates to:
-  /// **'Add % on cost: Net = Plate cost × (1 + Added %) · Target food cost %: Net = Plate cost ÷ Food cost % · Menu price = Net × (1 + VAT %)'**
+  /// **'Add % on cost      → Net   = Plate cost × (1 + Added %)\nTarget food cost % → Net   = Plate cost ÷ Food cost %\nMenu price         → Gross = Net × (1 + VAT %)'**
   String get guideFormulaSuggestPriceExpr;
 
   /// Worked example for suggested price.
   ///
   /// In en, this message translates to:
-  /// **'Example: €2.04 plate at 28% target food cost → €2.04 ÷ 0.28 = €7.28 net → × 1.10 (10% VAT) = €8.01 menu price.'**
+  /// **'**€2.04** plate at **28%** food cost → **€7.28 net** × 1.10 (10% VAT) = **€8.01 menu**'**
   String get guideFormulaSuggestPriceExample;
 
   /// Formula name for analyzing a menu price.
@@ -1278,16 +1444,16 @@ abstract class AppLocalizations {
   /// **'Profit & food cost % from menu price'**
   String get guideFormulaProfitTitle;
 
-  /// Formula expression for profit and food cost %.
+  /// Multi-line formula expression for profit and food cost %.
   ///
   /// In en, this message translates to:
-  /// **'Net = Menu price ÷ (1 + VAT %) · Profit / plate = Net − Plate cost · Food cost % = Plate cost ÷ Net · Added % = Profit ÷ Plate cost'**
+  /// **'Net price    = Menu price ÷ (1 + VAT %)\nProfit/plate = Net price − Plate cost\nFood cost %  = Plate cost ÷ Net price\nAdded %      = Profit ÷ Plate cost'**
   String get guideFormulaProfitExpr;
 
   /// Worked example for menu price analysis.
   ///
   /// In en, this message translates to:
-  /// **'Example: €12.00 menu price (10% VAT) → €10.91 net − €2.04 cost = €8.87 profit / plate (18.7% food cost).'**
+  /// **'**€12.00** menu (10% VAT) → **€10.91 net** − €2.04 cost = **€8.87 profit** (**18.7%** food cost)'**
   String get guideFormulaProfitExample;
 
   /// Formula name for production planning and leftovers.
@@ -1296,16 +1462,16 @@ abstract class AppLocalizations {
   /// **'Portions from stock & leftovers'**
   String get guideFormulaStockTitle;
 
-  /// Formula expression for stock and leftovers.
+  /// Multi-line formula expression for stock and leftovers.
   ///
   /// In en, this message translates to:
-  /// **'Usable stock = Bought × Yield % · Max portions = lowest (Usable stock ÷ Needed per portion) · Leftover = Usable stock − (Portions × Needed per portion)'**
+  /// **'Usable stock = Bought × Yield %\nMax portions = lowest (Usable stock ÷ Needed / portion)\nLeftover     = Usable stock − (Portions × Needed / portion)'**
   String get guideFormulaStockExpr;
 
   /// Worked example for stock and leftovers.
   ///
   /// In en, this message translates to:
-  /// **'Example: 1 kg Spaghetti (100 g/plate → 10) limits Carbonara to 10 plates; 900 g usable Guanciale − 400 g used = 500 g leftover.'**
+  /// **'1 kg Spaghetti (100 g/plate → **10**) caps Carbonara at **10 plates**; 900 g usable Guanciale − 400 g = **500 g leftover**'**
   String get guideFormulaStockExample;
 
   /// Sample ingredient name from DOMAIN.md worked example.
@@ -1386,7 +1552,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en'].contains(locale.languageCode);
+      <String>['en', 'it'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -1397,6 +1563,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'en':
       return AppLocalizationsEn();
+    case 'it':
+      return AppLocalizationsIt();
   }
 
   throw FlutterError(

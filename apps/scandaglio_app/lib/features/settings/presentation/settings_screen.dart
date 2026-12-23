@@ -1,16 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/app_select_field.dart';
 import 'package:scandaglio_app/shared/widgets/info_banner.dart';
+import 'package:scandaglio_app/shared/widgets/language_flag.dart';
 import 'package:scandaglio_app/shared/widgets/section_card.dart';
 import 'package:scandaglio_app/shared/widgets/validation_banner.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
-/// Workspace costing & localization defaults screen (US-703, US-205).
+/// Appearance (Light/Dark/System), Language (English/Italiano), and workspace
+/// costing defaults screen (US-702, US-703, US-705, US-205).
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -51,7 +55,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         error: (_, _) => Center(child: Text(l10n.commonErrorGeneric)),
         data: (workspace) {
           _seedOnce(workspace);
-          return _buildForm(l10n, workspace);
+          return _buildBody(context, l10n, workspace);
         },
       ),
     );
@@ -69,18 +73,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _costingMethod = workspace.costingMethod;
   }
 
-  Widget _buildForm(AppLocalizations l10n, Workspace workspace) {
+  Widget _buildBody(
+    BuildContext context,
+    AppLocalizations l10n,
+    Workspace workspace,
+  ) {
     final localizer = DomainLocalizer(l10n);
+    final prefs = ref.watch(appPreferencesProvider);
+    final activeLang =
+        prefs.locale?.languageCode ??
+        Localizations.localeOf(context).languageCode;
+
     return Align(
       alignment: AlignmentDirectional.topCenter,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
+        constraints: const BoxConstraints(maxWidth: 680),
         child: ListView(
-          padding: const EdgeInsetsDirectional.all(16),
+          padding: const EdgeInsetsDirectional.all(20),
           children: [
+            _buildAppearanceCard(l10n, prefs, activeLang),
+            const SizedBox(height: 16),
             InfoBanner(message: l10n.settingsHintBanner),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             SectionCard(
+              title: l10n.settingsKitchenHeading,
+              trailing: FilledButton(
+                onPressed: _saving ? null : () => _save(workspace.id),
+                child: Text(l10n.commonSave),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -103,67 +123,143 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  TextField(
-                    controller: _vatController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(
-                      labelText: l10n.settingsVatLabel,
-                    ),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      SizedBox(
+                        width: 196,
+                        child: TextField(
+                          controller: _vatController,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          textInputAction: TextInputAction.next,
+                          decoration: InputDecoration(
+                            labelText: l10n.settingsVatLabel,
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 196,
+                        child: TextField(
+                          controller: _targetFcController,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          textInputAction: TextInputAction.next,
+                          decoration: InputDecoration(
+                            labelText: l10n.settingsTargetFoodCostLabel,
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 196,
+                        child: TextField(
+                          controller: _qFactorController,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          decoration: InputDecoration(
+                            labelText: l10n.settingsDefaultQFactorLabel,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
-                  TextField(
-                    controller: _targetFcController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(
-                      labelText: l10n.settingsTargetFoodCostLabel,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _qFactorController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    decoration: InputDecoration(
-                      labelText: l10n.settingsDefaultQFactorLabel,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<CostingMethod>(
-                    initialValue: _costingMethod,
-                    decoration: InputDecoration(
-                      labelText: l10n.settingsCostingMethodLabel,
-                    ),
-                    items: [
+                  AppSelectField<CostingMethod>(
+                    label: l10n.settingsCostingMethodLabel,
+                    value: _costingMethod,
+                    options: [
                       for (final method in CostingMethod.values)
-                        DropdownMenuItem(
+                        SelectOption(
                           value: method,
-                          child: Text(localizer.costingMethod(method)),
+                          label: localizer.costingMethod(method),
                         ),
                     ],
-                    onChanged: (value) {
-                      if (value != null) setState(() => _costingMethod = value);
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: FilledButton(
-                      onPressed: _saving ? null : () => _save(workspace.id),
-                      child: Text(l10n.commonSave),
-                    ),
+                    onChanged: (value) =>
+                        setState(() => _costingMethod = value),
                   ),
                 ],
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildAppearanceCard(
+    AppLocalizations l10n,
+    AppPreferences prefs,
+    String activeLang,
+  ) {
+    final notifier = ref.read(appPreferencesProvider.notifier);
+    return SectionCard(
+      title: l10n.settingsAppearanceHeading,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.settingsThemeLabel,
+            style: Theme.of(context).textTheme.labelMedium,
+          ),
+          const SizedBox(height: 8),
+          SegmentedButton<ThemeMode>(
+            segments: [
+              ButtonSegment(
+                value: ThemeMode.system,
+                icon: const Icon(Icons.brightness_auto_outlined, size: 18),
+                label: Text(l10n.themeSystem),
+              ),
+              ButtonSegment(
+                value: ThemeMode.light,
+                icon: const Icon(Icons.light_mode_outlined, size: 18),
+                label: Text(l10n.themeLight),
+              ),
+              ButtonSegment(
+                value: ThemeMode.dark,
+                icon: const Icon(Icons.dark_mode_outlined, size: 18),
+                label: Text(l10n.themeDark),
+              ),
+            ],
+            selected: {prefs.themeMode},
+            onSelectionChanged: (selected) =>
+                notifier.setThemeMode(selected.first),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            l10n.settingsLanguageLabel,
+            style: Theme.of(context).textTheme.labelMedium,
+          ),
+          const SizedBox(height: 8),
+          SegmentedButton<String>(
+            segments: [
+              ButtonSegment(
+                value: 'en',
+                icon: const LanguageFlag(
+                  languageCode: 'en',
+                  width: 20,
+                  height: 14,
+                ),
+                label: Text(l10n.languageEnglish),
+              ),
+              ButtonSegment(
+                value: 'it',
+                icon: const LanguageFlag(
+                  languageCode: 'it',
+                  width: 20,
+                  height: 14,
+                ),
+                label: Text(l10n.languageItalian),
+              ),
+            ],
+            selected: {if (activeLang == 'it') 'it' else 'en'},
+            onSelectionChanged: (selected) =>
+                notifier.setLocale(Locale(selected.first)),
+          ),
+        ],
       ),
     );
   }

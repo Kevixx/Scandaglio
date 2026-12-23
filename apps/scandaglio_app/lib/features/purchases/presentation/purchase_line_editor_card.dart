@@ -5,6 +5,7 @@ import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/formatters/money_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/quantity_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/app_select_field.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
 /// Editable card for one line inside a shopping list purchase form.
@@ -105,17 +106,13 @@ class PurchaseLineEditorCard extends StatelessWidget {
 
   Widget _buildIngredientDropdown(Ingredient? selected, AppLocalizations l10n) {
     return SizedBox(
-      width: 190,
-      child: DropdownButtonFormField<String>(
-        initialValue: selected?.id,
-        isExpanded: true,
-        decoration: InputDecoration(labelText: l10n.purchasesIngredientLabel),
-        items: [
+      width: 200,
+      child: AppSelectField<String>(
+        label: l10n.purchasesIngredientLabel,
+        value: selected?.id,
+        options: [
           for (final ing in ingredients)
-            DropdownMenuItem(
-              value: ing.id,
-              child: Text(ing.name, overflow: TextOverflow.ellipsis),
-            ),
+            SelectOption(value: ing.id, label: ing.name),
         ],
         onChanged: (value) {
           final chosen = ingredients.where((i) => i.id == value).firstOrNull;
@@ -136,19 +133,16 @@ class PurchaseLineEditorCard extends StatelessWidget {
     AppLocalizations l10n,
   ) => SizedBox(
     width: 112,
-    child: DropdownButtonFormField<Unit>(
-      initialValue: currentUnit,
-      isExpanded: true,
-      decoration: InputDecoration(labelText: l10n.purchasesUnitLabel),
-      items: [
+    child: AppSelectField<Unit>(
+      label: l10n.purchasesUnitLabel,
+      value: currentUnit,
+      options: [
         for (final unit in availableUnits)
-          DropdownMenuItem(value: unit, child: Text(localizer.unit(unit))),
+          SelectOption(value: unit, label: localizer.unit(unit)),
       ],
       onChanged: (value) {
-        if (value != null) {
-          draft.unit = value;
-          onChanged();
-        }
+        draft.unit = value;
+        onChanged();
       },
     ),
   );

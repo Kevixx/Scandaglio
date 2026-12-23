@@ -20,7 +20,7 @@ Persona: **Chef/Owner** — runs a restaurant kitchen, buys groceries, writes re
 | E4 Costing & pricing | 8 | 6 |
 | E5 Stock & production planning | 6 | 2 |
 | E6 Menu & reports | 5 | 0 |
-| E7 Settings & localization | 5 | 4 |
+| E7 Settings & localization | 5 | 5 |
 | E8 Sync & multi-device | 5 | 0 |
 | E9 Platforms & distribution | 5 | 1 |
 
@@ -120,7 +120,7 @@ Persona: **Chef/Owner** — runs a restaurant kitchen, buys groceries, writes re
 | ID | Story | Priority | Status |
 |---|---|---|---|
 | US-701 | As a user, I want the app in **English**. | MVP | ✅ |
-| US-702 | As a user, I want the app in **Italian**, switchable at runtime. | NEXT | ⬜ |
+| US-702 | As a user, I want the app in **Italian**, switchable at runtime. | NEXT | ✅ |
 | US-703 | As a user, I want currency, VAT default, target food cost % and Q-factor default set per workspace. | MVP | ✅ |
 | US-704 | As a user, I want numbers, money and dates formatted for my locale (1.234,56 € vs €1,234.56). | MVP | ✅ |
 | US-705 | As a user, I want light/dark theme following the system. | NEXT | ✅ |

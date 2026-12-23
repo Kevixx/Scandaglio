@@ -3,6 +3,24 @@
 This is the single source of truth for business vocabulary and formulas.
 Code in `packages/scandaglio_core` must match this document; tests reference the worked example below.
 
+## Data flow
+
+```mermaid
+flowchart TD
+  purchases["Purchases<br/>Shopping lists, pack sizes & prices"]
+  ingredients["Ingredients<br/>Pantry items & trim yield %"]
+  recipes["Recipes<br/>Usable quantities for 1 or N plates + Q-factor"]
+  pricing["Pricing & profit<br/>Menu price, VAT, food cost % & profit"]
+  stock["Stock & leftovers<br/>Max plates, runs out first & leftovers"]
+
+  purchases -->|"Paid prices & bought qty"| ingredients
+  ingredients -->|"Usable cost (÷ yield) & usable stock (× yield)"| recipes
+  recipes -->|"Cost / plate"| pricing
+  recipes -->|"Needed / plate"| stock
+```
+
+(Bundled as `.mmd` assets in `apps/scandaglio_app/assets/diagrams/workflow_{en,it}.mmd` and rendered inside the app's **How it works** screen.)
+
 ## Glossary
 
 | Term | Meaning |

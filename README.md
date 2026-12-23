@@ -23,12 +23,12 @@ your stock allows — with the limiting ingredient and the leftovers.
 | Toolchain (`mise`) + monorepo scaffold + CI | ✅ Done |
 | Core domain (`scandaglio_core` — 100% line coverage) | ✅ Done |
 | Local database (`scandaglio_data` — Drift SQLite, Liskov contracts) | ✅ Done |
-| Flutter UI (`scandaglio_app` — adaptive Linux/desktop & phone, 89% coverage) | ✅ Done |
-| Italian localization (`app_it.arb`) | ⬜ Next |
+| Flutter UI (`scandaglio_app` — redesigned Light/Dark culinary theme, EN + IT) | ✅ Done |
+| Italian localization (`app_it.arb`, runtime EN/IT switcher) | ✅ Done |
 | macOS / iOS signed builds | ⬜ Next |
 | Sync between devices (PowerSync + Supabase) | ⬜ Later |
 
-Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (28/59 stories done — all MVP stories complete).
+Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (29/59 stories done — all MVP stories + Italian + theme switcher complete).
 
 ## Features
 
@@ -111,6 +111,8 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 ## Changelog
 
 ### 2026-12-23
+- Refined typography and UI for a serious desktop/mobile feel: switched to bundled **Inter** + **JetBrains Mono**, harmonized Dark Mode with a warm espresso-charcoal palette matching Light Mode, replaced stock dropdowns with custom bordered `AppSelectField` menus, switched the language toggle to crisp vector UK/IT flags, fixed rounded-square button focus shapes, upgraded formula readouts to multi-line Markdown-style aligned equation blocks, and rendered localized Mermaid (`.mmd`) workflow diagrams (`Purchases → Ingredients → Recipes → Pricing & Stock`) plus a price breakdown chart inside **How it works**.
+- Added complete idiomatic **Italian localization** (`app_it.arb`, US-702) with 1-click runtime flag switching, persisted local preferences, and widget tests covering both English and Italian locales.
 - Removed confusing "margin %" terminology across UI, core pricing, and docs in favor of **Profit / plate**, **Add % on cost**, and **Food cost %**.
 - Replaced **Archive** with **Delete** across UI, domain use cases, and repositories, with safety validation blocking deletion of ingredients still referenced in active recipes or purchases.
 - Added **How it works** guide screen (`/guide`), inline screen explanation banners clarifying Ingredients vs. Purchases vs. Recipes (and where prices live), and live **Formula** breakdowns next to costing, pricing, trim-yield, and stock numbers.

@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:scandaglio_app/app/app_palette.dart';
 
-/// Compact metric tile with tabular numerals for cost, margin, and stock KPIs.
+/// Clean metric readout with tabular numerals and optional semantic accent.
 class KpiTile extends StatelessWidget {
   const KpiTile({
     required this.label,
     required this.value,
     this.accentColor,
     this.subtitle,
+    this.prominent = false,
     super.key,
   });
 
@@ -14,22 +16,25 @@ class KpiTile extends StatelessWidget {
   final String value;
   final Color? accentColor;
   final String? subtitle;
+  final bool prominent;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final p = AppPalette.of(context);
+
     return Container(
-      padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: 14,
-        vertical: 12,
+      padding: EdgeInsetsDirectional.symmetric(
+        horizontal: prominent ? 18 : 14,
+        vertical: prominent ? 14 : 11,
       ),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
+        color: p.surfaceSubtle,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: (accentColor ?? theme.colorScheme.outlineVariant).withValues(
-            alpha: 0.5,
-          ),
+          color: accentColor == null
+              ? p.border
+              : accentColor!.withValues(alpha: 0.35), // Checked non-null above.
         ),
       ),
       child: Column(
@@ -38,26 +43,26 @@ class KpiTile extends StatelessWidget {
         children: [
           Text(
             label,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            style: theme.textTheme.labelSmall?.copyWith(color: p.inkMuted),
           ),
           const SizedBox(height: 4),
           Text(
             value,
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: accentColor ?? theme.colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+            style:
+                (prominent
+                        ? theme.textTheme.headlineMedium
+                        : theme.textTheme.titleLarge)
+                    ?.copyWith(
+                      color: accentColor ?? p.ink,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
           ),
           if (subtitle != null) ...[
             const SizedBox(height: 2),
             Text(
-              subtitle!,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+              subtitle!, // Checked non-null above.
+              style: theme.textTheme.bodySmall,
             ),
           ],
         ],

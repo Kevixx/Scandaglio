@@ -1,20 +1,26 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/app/scandaglio_app.dart';
 import 'package:scandaglio_core/testing.dart';
 
-/// Test harness wrapping [ScandaglioApp] with in-memory repositories and a
-/// deterministic clock and id generator.
+/// Test harness wrapping [ScandaglioApp] with in-memory repositories,
+/// preferences store, deterministic clock, and id generator.
 final class TestAppHarness {
-  TestAppHarness()
-    : clock = FakeClock(DateTime.utc(2026, 12, 22, 12)),
-      ids = SequentialIdGenerator(prefix: 'test'),
-      workspaces = InMemoryWorkspaceRepository(),
-      ingredients = InMemoryIngredientRepository(),
-      purchases = InMemoryPurchaseRepository(),
-      recipes = InMemoryRecipeRepository();
+  TestAppHarness({
+    AppPreferences initialPreferences = const AppPreferences(
+      locale: Locale('en'),
+    ),
+  }) : clock = FakeClock(DateTime.utc(2026, 12, 22, 12)),
+       ids = SequentialIdGenerator(prefix: 'test'),
+       workspaces = InMemoryWorkspaceRepository(),
+       ingredients = InMemoryIngredientRepository(),
+       purchases = InMemoryPurchaseRepository(),
+       recipes = InMemoryRecipeRepository(),
+       preferencesStore = InMemoryPreferencesStore(initialPreferences),
+       _initialPreferences = initialPreferences;
 
   final FakeClock clock;
   final SequentialIdGenerator ids;
@@ -22,6 +28,8 @@ final class TestAppHarness {
   final InMemoryIngredientRepository ingredients;
   final InMemoryPurchaseRepository purchases;
   final InMemoryRecipeRepository recipes;
+  final InMemoryPreferencesStore preferencesStore;
+  final AppPreferences _initialPreferences;
 
   Future<void> pump(
     WidgetTester tester, {
@@ -43,6 +51,8 @@ final class TestAppHarness {
           ingredientRepositoryProvider.overrideWithValue(ingredients),
           purchaseRepositoryProvider.overrideWithValue(purchases),
           recipeRepositoryProvider.overrideWithValue(recipes),
+          preferencesStoreProvider.overrideWithValue(preferencesStore),
+          initialPreferencesProvider.overrideWithValue(_initialPreferences),
         ],
         child: ScandaglioApp(initialLocation: initialLocation),
       ),

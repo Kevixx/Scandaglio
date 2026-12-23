@@ -628,9 +628,17 @@
       }
     }
   },
-  "costingFormulaSummary": "Formula: ({subtotal} ingredients + {qFactorPercent} Q-factor {qFactorAmount}) ÷ {portions} = {perPortion} / plate",
+  "formulaBlockLabel": "Formula",
+  "@formulaBlockLabel": {
+    "description": "Short header label displayed at the top of live formula blocks."
+  },
+  "guideExampleLabel": "Example",
+  "@guideExampleLabel": {
+    "description": "Short label introducing worked formula examples on the Guide screen."
+  },
+  "costingFormulaSummary": "Batch total  = {subtotal} + {qFactorPercent} Q-factor ({qFactorAmount})\nCost / plate = Batch total ÷ {portions} = **{perPortion}**",
   "@costingFormulaSummary": {
-    "description": "Live formula showing how plate cost is computed.",
+    "description": "Multi-line live formula showing how plate cost is computed.",
     "placeholders": {
       "subtotal": {
         "type": "String"
@@ -682,9 +690,9 @@
       }
     }
   },
-  "pricingFormulaAddPercent": "Formula: {cost} × (1 + {percent}) = {net} net · × (1 + {vat} VAT) = {gross} menu",
+  "pricingFormulaAddPercent": "Net price  = {cost} × (1 + {percent}) = **{net}**\nMenu price = {net} × (1 + {vat} VAT) = **{gross}**",
   "@pricingFormulaAddPercent": {
-    "description": "Live formula for Add % on cost price suggestion.",
+    "description": "Multi-line live formula for Add % on cost price suggestion.",
     "placeholders": {
       "cost": {
         "type": "String"
@@ -703,9 +711,9 @@
       }
     }
   },
-  "pricingFormulaFoodCost": "Formula: {cost} ÷ {percent} = {net} net · × (1 + {vat} VAT) = {gross} menu",
+  "pricingFormulaFoodCost": "Net price  = {cost} ÷ {percent} = **{net}**\nMenu price = {net} × (1 + {vat} VAT) = **{gross}**",
   "@pricingFormulaFoodCost": {
-    "description": "Live formula for Target food cost % price suggestion.",
+    "description": "Multi-line live formula for Target food cost % price suggestion.",
     "placeholders": {
       "cost": {
         "type": "String"
@@ -769,9 +777,9 @@
   "@pricingGrossProfitLabel": {
     "description": "Label for net selling price minus plate cost."
   },
-  "pricingFormulaAnalyze": "Formula: {gross} ÷ (1 + {vat} VAT) = {net} net · {net} − {cost} cost = {profit} profit · Food cost = {cost} ÷ {net}",
+  "pricingFormulaAnalyze": "Net price    = {gross} ÷ (1 + {vat} VAT) = **{net}**\nProfit/plate = {net} − {cost} = **{profit}**\nFood cost %  = {cost} ÷ {net}",
   "@pricingFormulaAnalyze": {
-    "description": "Live formula explaining how profit and food cost % are computed from menu price.",
+    "description": "Multi-line live formula explaining how profit and food cost % are computed from menu price.",
     "placeholders": {
       "gross": {
         "type": "String"
@@ -812,9 +820,9 @@
   "@productionSummaryTitle": {
     "description": "Heading for production capability card."
   },
-  "productionFormulaSummary": "Formula: Usable stock = Bought × Yield % · Max portions = lowest (Usable stock ÷ Needed per portion)",
+  "productionFormulaSummary": "Usable stock = Bought × Yield %\nMax portions = lowest (Usable stock ÷ Needed / portion)\nLeftover     = Usable stock − (Portions × Needed / portion)",
   "@productionFormulaSummary": {
-    "description": "Formula summary shown on the Stock & leftovers tab."
+    "description": "Multi-line formula summary shown on the Stock & leftovers tab."
   },
   "productionLimitingLabel": "Runs out first",
   "@productionLimitingLabel": {
@@ -903,6 +911,74 @@
   "@settingsSaved": {
     "description": "Snackbar shown after saving workspace settings."
   },
+  "settingsAppearanceHeading": "Appearance & language",
+  "@settingsAppearanceHeading": {
+    "description": "Section title for theme and language settings."
+  },
+  "settingsKitchenHeading": "Restaurant defaults",
+  "@settingsKitchenHeading": {
+    "description": "Section title for workspace costing defaults."
+  },
+  "settingsThemeLabel": "Theme",
+  "@settingsThemeLabel": {
+    "description": "Label for Light / Dark / System theme selector."
+  },
+  "themeSystem": "System",
+  "@themeSystem": {
+    "description": "Follow OS light/dark theme."
+  },
+  "themeLight": "Light",
+  "@themeLight": {
+    "description": "Light theme mode option."
+  },
+  "themeDark": "Dark",
+  "@themeDark": {
+    "description": "Dark theme mode option."
+  },
+  "themeToggleTooltip": "Switch light or dark theme",
+  "@themeToggleTooltip": {
+    "description": "Tooltip for the quick theme switcher button."
+  },
+  "settingsLanguageLabel": "Language",
+  "@settingsLanguageLabel": {
+    "description": "Label for language selector."
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "English language option."
+  },
+  "languageItalian": "Italiano",
+  "@languageItalian": {
+    "description": "Italian language option."
+  },
+  "languageSwitchTooltip": "Switch language (English / Italiano)",
+  "@languageSwitchTooltip": {
+    "description": "Tooltip for the quick language toggle."
+  },
+  "onboardingStepPantry": "1. Pantry",
+  "@onboardingStepPantry": {
+    "description": "Compact step 1 label on empty state workflow strip."
+  },
+  "onboardingStepPantrySub": "Items & trim yield %",
+  "@onboardingStepPantrySub": {
+    "description": "Subtitle for step 1 on empty state workflow strip."
+  },
+  "onboardingStepPurchases": "2. Purchases",
+  "@onboardingStepPurchases": {
+    "description": "Compact step 2 label on empty state workflow strip."
+  },
+  "onboardingStepPurchasesSub": "Receipts, prices & stock",
+  "@onboardingStepPurchasesSub": {
+    "description": "Subtitle for step 2 on empty state workflow strip."
+  },
+  "onboardingStepRecipes": "3. Recipes",
+  "@onboardingStepRecipes": {
+    "description": "Compact step 3 label on empty state workflow strip."
+  },
+  "onboardingStepRecipesSub": "Plate cost, profit & leftovers",
+  "@onboardingStepRecipesSub": {
+    "description": "Subtitle for step 3 on empty state workflow strip."
+  },
   "guideTitle": "How Scandaglio works",
   "@guideTitle": {
     "description": "Title of the How it works / Formulas reference screen."
@@ -910,6 +986,38 @@
   "guideWorkflowHeading": "How the 3 sections fit together",
   "@guideWorkflowHeading": {
     "description": "Heading for the step-by-step workflow card on the Guide screen."
+  },
+  "guideDiagramTitle": "How data connects",
+  "@guideDiagramTitle": {
+    "description": "Title of the Mermaid workflow diagram card on the Guide screen."
+  },
+  "guideShowMermaidSource": "Show .mmd",
+  "@guideShowMermaidSource": {
+    "description": "Toggle button to display the raw Mermaid (.mmd) diagram source."
+  },
+  "guideHideMermaidSource": "Hide .mmd",
+  "@guideHideMermaidSource": {
+    "description": "Toggle button to hide the raw Mermaid (.mmd) diagram source."
+  },
+  "guideChartTitle": "Where a menu price goes (Carbonara example)",
+  "@guideChartTitle": {
+    "description": "Title of the visual menu price breakdown bar chart on the Guide screen."
+  },
+  "guideChartSubtitle": "Menu price: €12.00 incl. 10% VAT",
+  "@guideChartSubtitle": {
+    "description": "Subtitle of the visual menu price breakdown chart."
+  },
+  "guideChartCostSegment": "Plate cost €2.04 (17%)",
+  "@guideChartCostSegment": {
+    "description": "Legend entry for the plate cost share of a €12 menu price."
+  },
+  "guideChartVatSegment": "VAT 10% €1.09 (9%)",
+  "@guideChartVatSegment": {
+    "description": "Legend entry for the VAT share of a €12 menu price."
+  },
+  "guideChartProfitSegment": "Profit €8.87 (74%)",
+  "@guideChartProfitSegment": {
+    "description": "Legend entry for the profit share of a €12 menu price."
   },
   "guideStep1Title": "1. Ingredients — your pantry catalog (no prices here)",
   "@guideStep1Title": {
@@ -955,7 +1063,7 @@
   "@guideFormulaPaidUnitExpr": {
     "description": "Formula expression for paid unit price."
   },
-  "guideFormulaPaidUnitExample": "Example: 6 × 1 l Milk for €12.00 → €12.00 ÷ 6 l = €2.00 / l.",
+  "guideFormulaPaidUnitExample": "6 × 1 l Milk for **€12.00** → €12.00 ÷ 6 l = **€2.00 / l**",
   "@guideFormulaPaidUnitExample": {
     "description": "Worked example for paid unit price."
   },
@@ -967,7 +1075,7 @@
   "@guideFormulaUsableUnitExpr": {
     "description": "Formula expression for usable unit cost."
   },
-  "guideFormulaUsableUnitExample": "Example: Guanciale bought at €18.00/kg with 90% yield (10% rind removed) → €18.00 ÷ 0.90 = €20.00 / kg usable.",
+  "guideFormulaUsableUnitExample": "Guanciale at **€18.00/kg** with **90% yield** (10% rind removed) → €18.00 ÷ 0.90 = **€20.00 / kg usable**",
   "@guideFormulaUsableUnitExample": {
     "description": "Worked example for yield adjustment."
   },
@@ -975,11 +1083,11 @@
   "@guideFormulaPlateCostTitle": {
     "description": "Formula name for plate cost."
   },
-  "guideFormulaPlateCostExpr": "Plate cost = (Sum of (Usable qty × Usable unit cost) × (1 + Q-factor %)) ÷ Portions",
+  "guideFormulaPlateCostExpr": "Subtotal     = Sum of (Usable qty × Usable unit cost)\nBatch total  = Subtotal × (1 + Q-factor %)\nCost / plate = Batch total ÷ Portions",
   "@guideFormulaPlateCostExpr": {
-    "description": "Formula expression for plate cost."
+    "description": "Multi-line formula expression for plate cost."
   },
-  "guideFormulaPlateCostExample": "Example (Carbonara): €1.98 ingredients × 1.03 (3% Q-factor) ÷ 1 portion = €2.04 / plate.",
+  "guideFormulaPlateCostExample": "Carbonara: **€1.98** × 1.03 (3% Q-factor) ÷ 1 portion = **€2.04 / plate**",
   "@guideFormulaPlateCostExample": {
     "description": "Worked example for plate cost."
   },
@@ -987,11 +1095,11 @@
   "@guideFormulaSuggestPriceTitle": {
     "description": "Formula name for suggested menu price."
   },
-  "guideFormulaSuggestPriceExpr": "Add % on cost: Net = Plate cost × (1 + Added %) · Target food cost %: Net = Plate cost ÷ Food cost % · Menu price = Net × (1 + VAT %)",
+  "guideFormulaSuggestPriceExpr": "Add % on cost      → Net   = Plate cost × (1 + Added %)\nTarget food cost % → Net   = Plate cost ÷ Food cost %\nMenu price         → Gross = Net × (1 + VAT %)",
   "@guideFormulaSuggestPriceExpr": {
-    "description": "Formula expression for suggested price."
+    "description": "Multi-line formula expression for suggested price."
   },
-  "guideFormulaSuggestPriceExample": "Example: €2.04 plate at 28% target food cost → €2.04 ÷ 0.28 = €7.28 net → × 1.10 (10% VAT) = €8.01 menu price.",
+  "guideFormulaSuggestPriceExample": "**€2.04** plate at **28%** food cost → **€7.28 net** × 1.10 (10% VAT) = **€8.01 menu**",
   "@guideFormulaSuggestPriceExample": {
     "description": "Worked example for suggested price."
   },
@@ -999,11 +1107,11 @@
   "@guideFormulaProfitTitle": {
     "description": "Formula name for analyzing a menu price."
   },
-  "guideFormulaProfitExpr": "Net = Menu price ÷ (1 + VAT %) · Profit / plate = Net − Plate cost · Food cost % = Plate cost ÷ Net · Added % = Profit ÷ Plate cost",
+  "guideFormulaProfitExpr": "Net price    = Menu price ÷ (1 + VAT %)\nProfit/plate = Net price − Plate cost\nFood cost %  = Plate cost ÷ Net price\nAdded %      = Profit ÷ Plate cost",
   "@guideFormulaProfitExpr": {
-    "description": "Formula expression for profit and food cost %."
+    "description": "Multi-line formula expression for profit and food cost %."
   },
-  "guideFormulaProfitExample": "Example: €12.00 menu price (10% VAT) → €10.91 net − €2.04 cost = €8.87 profit / plate (18.7% food cost).",
+  "guideFormulaProfitExample": "**€12.00** menu (10% VAT) → **€10.91 net** − €2.04 cost = **€8.87 profit** (**18.7%** food cost)",
   "@guideFormulaProfitExample": {
     "description": "Worked example for menu price analysis."
   },
@@ -1011,11 +1119,11 @@
   "@guideFormulaStockTitle": {
     "description": "Formula name for production planning and leftovers."
   },
-  "guideFormulaStockExpr": "Usable stock = Bought × Yield % · Max portions = lowest (Usable stock ÷ Needed per portion) · Leftover = Usable stock − (Portions × Needed per portion)",
+  "guideFormulaStockExpr": "Usable stock = Bought × Yield %\nMax portions = lowest (Usable stock ÷ Needed / portion)\nLeftover     = Usable stock − (Portions × Needed / portion)",
   "@guideFormulaStockExpr": {
-    "description": "Formula expression for stock and leftovers."
+    "description": "Multi-line formula expression for stock and leftovers."
   },
-  "guideFormulaStockExample": "Example: 1 kg Spaghetti (100 g/plate → 10) limits Carbonara to 10 plates; 900 g usable Guanciale − 400 g used = 500 g leftover.",
+  "guideFormulaStockExample": "1 kg Spaghetti (100 g/plate → **10**) caps Carbonara at **10 plates**; 900 g usable Guanciale − 400 g = **500 g leftover**",
   "@guideFormulaStockExample": {
     "description": "Worked example for stock and leftovers."
   },
