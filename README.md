@@ -28,17 +28,17 @@ your stock allows — with the limiting ingredient and the leftovers.
 | macOS / iOS signed builds | ⬜ Next |
 | Sync between devices (PowerSync + Supabase) | ⬜ Later |
 
-Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (29/59 stories done — all MVP stories + Italian + theme switcher complete).
+Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (32/60 stories done — all MVP stories + Italian + theme switcher + E1 unit conversions & filtering + per-recipe target food cost % complete).
 
 ## Features
 
-Implemented in MVP:
+Implemented so far:
 
-- **Ingredients** with base unit (`g` / `ml` / `pc`), automatic unit conversion (`kg↔g`, `l↔dl↔cl↔ml`, `dz↔pc`), and **yield %** (trim/waste: AP → EP).
-- **Shopping lists / purchases** with pack pricing (`6 × 1 l` for `€12`), live AP unit cost preview, supplier, date, and **inline ingredient creation**.
-- **Recipes** for 1 portion (default) or N portions / batches, interactive **portion scaling**, and optional per-recipe **Q-factor %**.
-- **Costing:** exact `Decimal` cost per portion with per-line share breakdown, top-cost driver highlighting, and unpriced-ingredient warnings.
-- **Pricing:** suggest net & menu (incl. VAT) prices by **adding a % on top of cost** or choosing a **target food cost %**; analyze actual menu prices (profit/plate, food cost %, added % on cost, VAT) with live formulas shown right next to the numbers.
+- **Ingredients** with base unit (`g` / `ml` / `pc`), automatic unit conversion (`kg↔g`, `l↔dl↔cl↔ml`, `dz↔pc`), optional **density (`g/ml`) & weight per piece (`g/pc`)** for exact cross-dimension conversions (`mass ↔ volume ↔ count`), **yield %** (trim/waste: AP → EP), and **search & filtering by name, category, and supplier**.
+- **Shopping lists / purchases** with pack pricing (`6 × 1 l` for `€12`), live AP unit cost preview (including cross-dimension conversion preview), supplier, date, and **inline ingredient creation**.
+- **Recipes** for 1 portion (default) or N portions / batches, interactive **portion scaling**, optional per-recipe **Q-factor %**, and optional per-recipe **target food cost %** (overriding the workspace default).
+- **Costing:** exact `Decimal` cost per portion with per-line share breakdown, cross-dimension conversion annotations, top-cost driver highlighting, and unpriced-ingredient warnings.
+- **Pricing:** adjust each recipe's **target food cost %** inline (or reset to the workspace default), suggest net & menu (incl. VAT) prices by **adding a % on top of cost** or choosing a **target food cost %**, and analyze actual menu prices (profit/plate, food cost %, added % on cost, VAT) with live formulas shown right next to the numbers.
 - **Production planning:** max portions possible from purchases, **runs out first** limiting ingredient highlight, and interactive **leftovers / shortages** planner for any target portion count.
 - **Built-in guide & live formulas:** a dedicated **How it works** screen explaining the difference between Ingredients (pantry catalog, no prices), Purchases (where prices & stock live), and Recipes, plus inline help banners and live formula breakdowns across every calculation.
 - **Delete with safety:** straightforward **Delete** actions everywhere (with safety checks preventing accidental deletion of ingredients still used in recipes or purchases).
@@ -111,6 +111,9 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 ## Changelog
 
 ### 2026-12-23
+- Implemented **per-recipe target food cost %** (`US-409`): chefs can override or reset the target food cost % on each recipe (both in the recipe form and inline on the **Pricing & profit** tab with quick presets), automatically updating the price suggester default, over-target warnings, hero KPI bar, and recipe list cards.
+- Implemented **cross-dimension unit conversions** (`US-104`): optional density (`g/ml`) and average weight per piece (`g/pc`) on ingredients enable exact `Decimal` `mass ↔ volume ↔ count` conversions across purchases, recipes, weighted-average/last-price costing, stock, and leftovers, with Drift schema migration `v1 → v2` + migration tests.
+- Implemented **ingredient search & filtering** (`US-105`): pure-Dart `IngredientFilter` + live search bar and category/supplier dropdown filters on the Ingredients screen with supplier attribution on ingredient cards.
 - Refined typography and UI for a serious desktop/mobile feel: switched to bundled **Inter** + **JetBrains Mono**, harmonized Dark Mode with a warm espresso-charcoal palette matching Light Mode, replaced stock dropdowns with custom bordered `AppSelectField` menus, switched the language toggle to crisp vector UK/IT flags, fixed rounded-square button focus shapes, upgraded formula readouts to multi-line Markdown-style aligned equation blocks, and rendered localized Mermaid (`.mmd`) workflow diagrams (`Purchases → Ingredients → Recipes → Pricing & Stock`) plus a price breakdown chart inside **How it works**.
 - Added complete idiomatic **Italian localization** (`app_it.arb`, US-702) with 1-click runtime flag switching, persisted local preferences, and widget tests covering both English and Italian locales.
 - Removed confusing "margin %" terminology across UI, core pricing, and docs in favor of **Profit / plate**, **Add % on cost**, and **Food cost %**.

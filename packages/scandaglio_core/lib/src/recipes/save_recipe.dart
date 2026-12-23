@@ -39,6 +39,7 @@ final class SaveRecipe {
     required List<RecipeLineInput> lines,
     required Map<String, Ingredient> ingredientsById,
     Percentage? qFactor,
+    Percentage? targetFoodCost,
     Money? menuPrice,
     String notes = '',
     String? id,
@@ -50,6 +51,7 @@ final class SaveRecipe {
       ingredientsById: ingredientsById,
       currency: currency,
       qFactor: qFactor,
+      targetFoodCost: targetFoodCost,
       menuPrice: menuPrice,
     );
     if (codes.isNotEmpty) return Err(ValidationFailure(codes));
@@ -75,6 +77,7 @@ final class SaveRecipe {
           ),
       ],
       qFactor: qFactor,
+      targetFoodCost: targetFoodCost,
       menuPrice: menuPrice,
       notes: notes.trim(),
       createdAt: createdAt,

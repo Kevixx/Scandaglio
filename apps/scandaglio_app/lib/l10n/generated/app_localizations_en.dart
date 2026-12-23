@@ -161,7 +161,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validationUnitDimensionMismatch =>
-      'Selected unit does not match the ingredient measurement type.';
+      'Selected unit does not match the ingredient measurement type (set density or weight/piece to convert).';
+
+  @override
+  String get validationConversionFactorNotPositive =>
+      'Density and weight per piece must be greater than zero.';
 
   @override
   String get validationPercentageOutOfRange =>
@@ -249,6 +253,77 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ingredientsYieldHelper =>
       'Usable portion after trimming or peeling (100% = no waste, 90% = 10% trim). Prices come from Purchases.';
+
+  @override
+  String get ingredientsConversionsHeading => 'Unit conversions (optional)';
+
+  @override
+  String get ingredientsDensityLabel => 'Density (g/ml)';
+
+  @override
+  String get ingredientsDensityHelper =>
+      'Lets you mix g/kg and ml/l (e.g. olive oil 0.91).';
+
+  @override
+  String get ingredientsGramsPerPieceLabel => 'Average weight per piece (g/pc)';
+
+  @override
+  String get ingredientsGramsPerPieceHelper =>
+      'Lets you mix pc/dz and g/kg (e.g. egg 60).';
+
+  @override
+  String ingredientsDensityBadge(String value) {
+    return '$value g/ml';
+  }
+
+  @override
+  String ingredientsPieceWeightBadge(String value) {
+    return '$value g/pc';
+  }
+
+  @override
+  String ingredientsSuppliersLabel(String suppliers) {
+    return 'Bought from: $suppliers';
+  }
+
+  @override
+  String get ingredientsSearchHint => 'Search by name, category or supplier…';
+
+  @override
+  String get ingredientsSearchClearTooltip => 'Clear search';
+
+  @override
+  String get ingredientsFilterCategoryLabel => 'Category';
+
+  @override
+  String get ingredientsFilterAllCategories => 'All categories';
+
+  @override
+  String get ingredientsFilterSupplierLabel => 'Supplier';
+
+  @override
+  String get ingredientsFilterAllSuppliers => 'All suppliers';
+
+  @override
+  String get ingredientsFilterClearAll => 'Clear filters';
+
+  @override
+  String ingredientsFilterResultsCount(int shown, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      shown,
+      locale: localeName,
+      other: 'Showing $shown of $total ingredients',
+      one: 'Showing 1 of $total ingredients',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ingredientsFilterEmptyTitle => 'No matching ingredients';
+
+  @override
+  String get ingredientsFilterEmptyBody =>
+      'Try adjusting your search text, category, or supplier filter.';
 
   @override
   String ingredientsYieldBadge(String percent) {
@@ -390,6 +465,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String recipesTargetFoodCostLabel(String defaultPercent) {
+    return 'Target food cost % (blank = default $defaultPercent)';
+  }
+
+  @override
+  String recipesCardTargetBadge(String percent) {
+    return 'Target $percent';
+  }
+
+  @override
   String recipesMenuPriceLabel(String currency) {
     return 'Menu price incl. VAT ($currency, optional)';
   }
@@ -475,6 +560,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String costingLineConvertedFormula(
+    String qty,
+    String converted,
+    String price,
+    String unit,
+  ) {
+    return '$qty (= $converted) × $price/$unit usable';
+  }
+
+  @override
   String get formulaBlockLabel => 'Formula';
 
   @override
@@ -493,6 +588,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pricingSuggesterTitle => 'Suggest a selling price';
+
+  @override
+  String get pricingRecipeTargetTitle => 'Target food cost % for this recipe';
+
+  @override
+  String pricingRecipeTargetSubtitle(String defaultPercent) {
+    return 'Override the restaurant default ($defaultPercent) when this dish needs a different food cost goal.';
+  }
+
+  @override
+  String get pricingRecipeTargetInputLabel => 'Recipe target food cost (%)';
+
+  @override
+  String pricingRecipeTargetCustomBadge(String percent) {
+    return 'Custom: $percent';
+  }
+
+  @override
+  String pricingRecipeTargetDefaultBadge(String percent) {
+    return 'Default: $percent';
+  }
+
+  @override
+  String get pricingRecipeTargetSave => 'Save target';
+
+  @override
+  String pricingRecipeTargetReset(String defaultPercent) {
+    return 'Use default ($defaultPercent)';
+  }
+
+  @override
+  String get pricingRecipeTargetSaved => 'Recipe target food cost updated.';
+
+  @override
+  String get pricingRecipeTargetResetDone =>
+      'Recipe now uses the workspace default target.';
 
   @override
   String get pricingModeAddPercent => 'Add % on cost';

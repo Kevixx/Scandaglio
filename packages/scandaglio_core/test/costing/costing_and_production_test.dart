@@ -349,5 +349,152 @@ void main() {
       );
       expect(stock['guanciale'], Quantity.zero(Dimension.mass));
     });
+
+    test(
+      'costs, stocks and plans recipes across mixed dimensions (US-104)',
+      () {
+        // Olive oil: tracked in ml (volume), density 0.91 g/ml.
+        // Bought 1 l for €9.10 (€0.0091/ml) and 910 g (1000 ml) for €10.90.
+        final oil = anIngredient()
+            .withId('oil')
+            .withName('Olive oil')
+            .withDimension(Dimension.volume)
+            .withDensityGPerMl('0.91')
+            .build();
+        // Eggs: tracked in pc (count), 60 g/pc.
+        // Bought 30 pc for €7.50 (€0.25/pc).
+        final eggs = anIngredient()
+            .withId('eggs')
+            .withName('Eggs')
+            .withDimension(Dimension.count)
+            .withGramsPerPiece('60')
+            .build();
+        final byId = {'oil': oil, 'eggs': eggs};
+
+        final p1 = aPurchase().withId('p1').withLines([
+          PurchaseLine(
+            id: 'pl1',
+            ingredientId: 'oil',
+            packCount: Decimal.one,
+            packSize: Quantity.parse('1', Unit.litre),
+            totalPrice: Money.parse('9.10', 'EUR'),
+          ),
+          PurchaseLine(
+            id: 'pl2',
+            ingredientId: 'eggs',
+            packCount: Decimal.one,
+            packSize: Quantity.parse('30', Unit.piece),
+            totalPrice: Money.parse('7.50', 'EUR'),
+          ),
+        ]).build();
+        final p2 = aPurchase().withId('p2').withLines([
+          PurchaseLine(
+            id: 'pl3',
+            ingredientId: 'oil',
+            packCount: Decimal.one,
+            packSize: Quantity.parse('910', Unit.gram), // = 1000 ml
+            totalPrice: Money.parse('10.90', 'EUR'),
+          ),
+        ]).build();
+
+        final history = PurchaseHistory([p1, p2], ingredientsById: byId);
+        // Weighted average oil: €20.00 / 2000 ml = €0.01/ml.
+        final costs = const UnitCostResolver().resolve(
+          history,
+          const WeightedAverageStrategy(),
+        );
+        expect(costs['oil'], Money.parse('0.01', 'EUR'));
+        expect(costs['eggs'], Money.parse('0.25', 'EUR'));
+
+        // Recipe uses 91 g oil (= 100 ml -> €1.00) and
+        // 120 g eggs (= 2 pc -> €0.50).
+        final recipe = aRecipe().withPortions('1').withLines([
+          RecipeLine(
+            id: 'rl1',
+            ingredientId: 'oil',
+            quantity: Quantity.parse('91', Unit.gram),
+          ),
+          RecipeLine(
+            id: 'rl2',
+            ingredientId: 'eggs',
+            quantity: Quantity.parse('120', Unit.gram),
+          ),
+        ]).build();
+
+        final cost = const RecipeCostCalculator().calculate(
+          recipe: recipe,
+          ingredientsById: byId,
+          apUnitCosts: costs,
+          qFactor: Percentage.zero,
+          currency: 'EUR',
+        );
+        expect(cost.total, Money.parse('1.50', 'EUR'));
+        expect(cost.perPortion, Money.parse('1.50', 'EUR'));
+
+        final stock = const StockCalculator().availableEp(
+          history: history,
+          ingredientsById: byId,
+        );
+        expect(stock['oil'], Quantity.parse('2000', Unit.millilitre));
+        expect(stock['eggs'], Quantity.parse('30', Unit.piece));
+
+        // 2000 ml / 100 ml = 20 portions; 30 pc / 2 pc = 15 portions (limiting).
+        final plan = const PortionPlanner().plan(
+          recipe: recipe,
+          availableEp: stock,
+          ingredientsById: byId,
+        );
+        expect(plan.maxPortions, 15);
+        expect(plan.limitingIngredientIds, {'eggs'});
+
+        final leftovers = const LeftoverCalculator().calculate(
+          recipe: recipe,
+          availableEp: stock,
+          portions: Decimal.fromInt(15),
+          ingredientsById: byId,
+        );
+        expect(
+          leftovers.first.remainingEp,
+          Quantity.parse('500', Unit.millilitre),
+        );
+        expect(leftovers.last.remainingEp, Quantity.zero(Dimension.count));
+
+        // Gracefully handles later removal of density without crashing.
+        final oilNoDensity = anIngredient()
+            .withId('oil')
+            .withName('Olive oil')
+            .withDimension(Dimension.volume)
+            .build();
+        final historyAfterClear = PurchaseHistory(
+          [p1, p2],
+          ingredientsById: {'oil': oilNoDensity, 'eggs': eggs},
+        );
+        expect(
+          historyAfterClear.purchasedQuantityFor('oil'),
+          Quantity.parse('1000', Unit.millilitre),
+        );
+        final costAfterClear = const RecipeCostCalculator().calculate(
+          recipe: recipe,
+          ingredientsById: {'oil': oilNoDensity, 'eggs': eggs},
+          apUnitCosts: costs,
+          qFactor: Percentage.zero,
+          currency: 'EUR',
+        );
+        expect(costAfterClear.unpricedIngredientIds, {'oil'});
+        final planAfterClear = const PortionPlanner().plan(
+          recipe: recipe,
+          availableEp: stock,
+          ingredientsById: {'oil': oilNoDensity, 'eggs': eggs},
+        );
+        expect(planAfterClear.maxPortions, 0);
+        final leftoverAfterClear = const LeftoverCalculator().calculate(
+          recipe: recipe,
+          availableEp: stock,
+          portions: Decimal.one,
+          ingredientsById: {'oil': oilNoDensity, 'eggs': eggs},
+        );
+        expect(leftoverAfterClear.first.isShortage, isTrue);
+      },
+    );
   });
 }

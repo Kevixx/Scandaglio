@@ -35,6 +35,7 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
   late final TextEditingController _nameController;
   late final TextEditingController _portionsController;
   late final TextEditingController _qFactorController;
+  late final TextEditingController _targetFoodCostController;
   late final TextEditingController _menuPriceController;
   late final TextEditingController _notesController;
   final List<RecipeLineDraft> _drafts = [];
@@ -54,6 +55,13 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
           ? ''
           : const PercentageFormatter('en').formatEditable(
               initial!.qFactor!, // Checked non-null in condition.
+            ),
+    );
+    _targetFoodCostController = TextEditingController(
+      text: initial?.targetFoodCost == null
+          ? ''
+          : const PercentageFormatter('en').formatEditable(
+              initial!.targetFoodCost!, // Checked non-null in condition.
             ),
     );
     _menuPriceController = TextEditingController(
@@ -81,6 +89,7 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
     _nameController.dispose();
     _portionsController.dispose();
     _qFactorController.dispose();
+    _targetFoodCostController.dispose();
     _menuPriceController.dispose();
     _notesController.dispose();
     for (final draft in _drafts) {
@@ -100,6 +109,9 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
     final defaultQ = workspace == null
         ? '3%'
         : PercentageFormatter(locale).formatCompact(workspace.defaultQFactor);
+    final defaultTargetFc = workspace == null
+        ? '30%'
+        : PercentageFormatter(locale).formatCompact(workspace.targetFoodCost);
 
     return AlertDialog(
       title: Text(
@@ -116,7 +128,7 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
             children: [
               ValidationBanner(messages: _errors),
               if (_errors.isNotEmpty) const SizedBox(height: 12),
-              _buildMetaFields(l10n, currency, defaultQ),
+              _buildMetaFields(l10n, currency, defaultQ, defaultTargetFc),
               const SizedBox(height: 16),
               _buildLinesHeader(l10n),
               const SizedBox(height: 8),
@@ -149,6 +161,7 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
     AppLocalizations l10n,
     String currency,
     String defaultQ,
+    String defaultTargetFc,
   ) => Column(
     children: [
       TextField(
@@ -181,6 +194,18 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
               ),
               decoration: InputDecoration(
                 labelText: l10n.recipesQFactorLabel(defaultQ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 260,
+            child: TextField(
+              controller: _targetFoodCostController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: InputDecoration(
+                labelText: l10n.recipesTargetFoodCostLabel(defaultTargetFc),
               ),
             ),
           ),
@@ -267,6 +292,16 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
       qFactor = Percentage.fromPercent(parsedQ);
     }
 
+    Percentage? targetFoodCost;
+    if (_targetFoodCostController.text.trim().isNotEmpty) {
+      final parsedTarget = parser.tryParse(_targetFoodCostController.text);
+      if (parsedTarget == null) {
+        setState(() => _errors = [l10n.validationInvalidNumber]);
+        return;
+      }
+      targetFoodCost = Percentage.fromPercent(parsedTarget);
+    }
+
     final workspace = await ref.read(workspaceProvider.future);
     Money? menuPrice;
     if (_menuPriceController.text.trim().isNotEmpty) {
@@ -307,6 +342,7 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
       name: _nameController.text,
       portions: portions,
       qFactor: qFactor,
+      targetFoodCost: targetFoodCost,
       menuPrice: menuPrice,
       notes: _notesController.text,
       lines: inputs,

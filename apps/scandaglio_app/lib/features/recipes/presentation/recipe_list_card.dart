@@ -31,7 +31,7 @@ class RecipeListCard extends StatelessWidget {
     final analysis = snapshot.priceAnalysis;
     final overTarget =
         analysis != null &&
-        analysis.foodCost > snapshot.workspace.targetFoodCost;
+        analysis.foodCost > snapshot.effectiveTargetFoodCost;
     final maxPortions = snapshot.productionPlan.maxPortions;
 
     return Material(
@@ -122,6 +122,13 @@ class RecipeListCard extends StatelessWidget {
                       tone: overTarget ? PillTone.danger : PillTone.positive,
                     ),
                   ],
+                  if (snapshot.hasCustomTargetFoodCost)
+                    StatusPill(
+                      label: l10n.recipesCardTargetBadge(
+                        pctFmt.formatCompact(snapshot.effectiveTargetFoodCost),
+                      ),
+                      tone: PillTone.accent,
+                    ),
                   StatusPill(
                     label:
                         '${l10n.recipesCardMaxPortions}: '

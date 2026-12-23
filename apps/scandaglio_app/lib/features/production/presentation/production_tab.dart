@@ -70,6 +70,7 @@ class _ProductionTabState extends ConsumerState<ProductionTab> {
           recipe: widget.snapshot.recipe,
           availableEp: availableEp,
           portions: _plannedPortions,
+          ingredientsById: ingredientsById,
         );
     final limitingNames = [
       for (final id in plan.limitingIngredientIds)

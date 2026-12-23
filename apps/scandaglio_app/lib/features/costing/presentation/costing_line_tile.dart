@@ -132,12 +132,22 @@ class CostingLineTile extends StatelessWidget {
     final epCost = line.epUnitCost;
     final share = line.share;
     if (epCost == null) return qtyText;
-    final unitFmt = moneyFmt.formatUnitCost(epCost, scaledQuantity.dimension);
-    final formula = l10n.costingLineFormula(
-      qtyText,
-      unitFmt.price,
-      localizer.unit(unitFmt.displayUnit),
-    );
+    final ing = ingredient;
+    final unitDimension = ing?.dimension ?? scaledQuantity.dimension;
+    final unitFmt = moneyFmt.formatUnitCost(epCost, unitDimension);
+    final unitLabel = localizer.unit(unitFmt.displayUnit);
+    final isCrossDim =
+        ing != null &&
+        scaledQuantity.dimension != ing.dimension &&
+        ing.acceptsUnit(scaledQuantity.unit);
+    final formula = isCrossDim
+        ? l10n.costingLineConvertedFormula(
+            qtyText,
+            qtyFmt.formatFriendly(ing.toBaseQuantity(scaledQuantity)),
+            unitFmt.price,
+            unitLabel,
+          )
+        : l10n.costingLineFormula(qtyText, unitFmt.price, unitLabel);
     if (share == null) return formula;
     return '$formula • ${l10n.costingShareLabel(pctFmt.format(share))}';
   }

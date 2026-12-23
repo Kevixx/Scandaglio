@@ -26,6 +26,8 @@ Ingredient _ingredient({
   String workspaceId = 'ws-1',
   Dimension dimension = Dimension.mass,
   String yieldPercent = '100',
+  Decimal? densityGPerMl,
+  Decimal? gramsPerPiece,
   DateTime? deletedAt,
 }) => Ingredient(
   id: id,
@@ -34,6 +36,8 @@ Ingredient _ingredient({
   category: 'Pantry',
   dimension: dimension,
   yieldRate: Percentage.parsePercent(yieldPercent),
+  densityGPerMl: densityGPerMl,
+  gramsPerPiece: gramsPerPiece,
   createdAt: _now,
   updatedAt: _now,
   deletedAt: deletedAt,
@@ -82,7 +86,12 @@ void ingredientRepositoryContract(
       final ctx = await create();
       addTearDown(ctx.dispose);
 
-      final basil = _ingredient(id: 'i-2', name: 'Basil');
+      final basil = _ingredient(
+        id: 'i-2',
+        name: 'Basil',
+        densityGPerMl: Decimal.parse('0.91'),
+        gramsPerPiece: Decimal.parse('12'),
+      );
       final anchovy = _ingredient(id: 'i-1', name: 'anchovy');
       final otherWs = _ingredient(
         id: 'i-3',
@@ -235,6 +244,7 @@ void recipeRepositoryContract(
         name: 'Risotto',
         portions: Decimal.fromInt(4),
         qFactor: Percentage.parsePercent('3'),
+        targetFoodCost: Percentage.parsePercent('26.5'),
         menuPrice: Money.parse('14.50', 'EUR'),
         notes: 'Carnaroli',
         lines: [

@@ -45,6 +45,8 @@ final class DomainLocalizer {
     ValidationCode.percentageOutOfRange => l10n.validationPercentageOutOfRange,
     ValidationCode.currencyMismatch => l10n.validationCurrencyMismatch,
     ValidationCode.currencyInvalid => l10n.validationCurrencyInvalid,
+    ValidationCode.conversionFactorNotPositive =>
+      l10n.validationConversionFactorNotPositive,
   };
 
   List<String> failureMessages(Failure failure) => switch (failure) {

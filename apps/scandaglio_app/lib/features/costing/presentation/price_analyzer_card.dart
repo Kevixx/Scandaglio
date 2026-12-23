@@ -51,8 +51,8 @@ class PriceAnalyzerCard extends ConsumerWidget {
               );
     final analysis = result?.valueOrNull;
     final failure = result?.failureOrNull;
-    final overTarget =
-        analysis != null && analysis.foodCost > ws.targetFoodCost;
+    final targetFoodCost = snapshot.effectiveTargetFoodCost;
+    final overTarget = analysis != null && analysis.foodCost > targetFoodCost;
 
     return SectionCard(
       title: l10n.pricingAnalyzerTitle,
@@ -136,10 +136,10 @@ class PriceAnalyzerCard extends ConsumerWidget {
             Text(
               overTarget
                   ? l10n.pricingOverTargetWarning(
-                      pctFmt.formatCompact(ws.targetFoodCost),
+                      pctFmt.formatCompact(targetFoodCost),
                     )
                   : l10n.pricingWithinTarget(
-                      pctFmt.formatCompact(ws.targetFoodCost),
+                      pctFmt.formatCompact(targetFoodCost),
                     ),
               style: TextStyle(
                 color: overTarget ? p.danger : p.positive,

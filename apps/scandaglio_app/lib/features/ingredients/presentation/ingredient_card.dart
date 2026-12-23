@@ -17,12 +17,14 @@ class IngredientCard extends StatelessWidget {
     required this.availableEp,
     required this.onEdit,
     required this.onDelete,
+    this.suppliers = const {},
     super.key,
   });
 
   final Ingredient ingredient;
   final Money? apUnitCost;
   final Quantity? availableEp;
+  final Set<String> suppliers;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -75,6 +77,22 @@ class IngredientCard extends StatelessWidget {
                           ? PillTone.neutral
                           : PillTone.accent,
                     ),
+                    if (ingredient.densityGPerMl != null)
+                      StatusPill(
+                        label: l10n.ingredientsDensityBadge(
+                          qtyFmt.formatDecimal(
+                            ingredient.densityGPerMl!, // Checked non-null.
+                          ),
+                        ),
+                      ),
+                    if (ingredient.gramsPerPiece != null)
+                      StatusPill(
+                        label: l10n.ingredientsPieceWeightBadge(
+                          qtyFmt.formatDecimal(
+                            ingredient.gramsPerPiece!, // Checked non-null.
+                          ),
+                        ),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -97,6 +115,15 @@ class IngredientCard extends StatelessWidget {
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
+                    if (suppliers.isNotEmpty)
+                      Text(
+                        l10n.ingredientsSuppliersLabel(
+                          (suppliers.toList()..sort()).join(', '),
+                        ),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: p.inkMuted,
+                        ),
+                      ),
                   ],
                 ),
               ],

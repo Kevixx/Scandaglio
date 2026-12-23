@@ -20,7 +20,7 @@ final class PurchaseValidator {
       final ingredient = ingredientsById[line.ingredientId];
       if (ingredient == null) {
         codes.add(ValidationCode.unknownIngredient);
-      } else if (line.packSize.dimension != ingredient.dimension) {
+      } else if (!ingredient.acceptsUnit(line.packSize.unit)) {
         codes.add(ValidationCode.unitDimensionMismatch);
       }
       if (!line.packCount.isPositive || !line.packSize.isPositive) {

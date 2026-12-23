@@ -195,9 +195,13 @@
   "@validationUnknownIngredient": {
     "description": "Validation message when a line references no valid ingredient."
   },
-  "validationUnitDimensionMismatch": "Selected unit does not match the ingredient measurement type.",
+  "validationUnitDimensionMismatch": "Selected unit does not match the ingredient measurement type (set density or weight/piece to convert).",
   "@validationUnitDimensionMismatch": {
     "description": "Validation message when a line unit conflicts with the ingredient dimension."
+  },
+  "validationConversionFactorNotPositive": "Density and weight per piece must be greater than zero.",
+  "@validationConversionFactorNotPositive": {
+    "description": "Validation message when ingredient density or average weight per piece is <= 0."
   },
   "validationPercentageOutOfRange": "Percentage is outside the allowed range.",
   "@validationPercentageOutOfRange": {
@@ -296,6 +300,101 @@
   "ingredientsYieldHelper": "Usable portion after trimming or peeling (100% = no waste, 90% = 10% trim). Prices come from Purchases.",
   "@ingredientsYieldHelper": {
     "description": "Helper explaining AP to EP yield percentage and where prices live."
+  },
+  "ingredientsConversionsHeading": "Unit conversions (optional)",
+  "@ingredientsConversionsHeading": {
+    "description": "Subheading for density and weight-per-piece fields in the ingredient form."
+  },
+  "ingredientsDensityLabel": "Density (g/ml)",
+  "@ingredientsDensityLabel": {
+    "description": "Input label for ingredient density in grams per millilitre."
+  },
+  "ingredientsDensityHelper": "Lets you mix g/kg and ml/l (e.g. olive oil 0.91).",
+  "@ingredientsDensityHelper": {
+    "description": "Helper explaining ingredient density conversion."
+  },
+  "ingredientsGramsPerPieceLabel": "Average weight per piece (g/pc)",
+  "@ingredientsGramsPerPieceLabel": {
+    "description": "Input label for ingredient average weight per piece in grams."
+  },
+  "ingredientsGramsPerPieceHelper": "Lets you mix pc/dz and g/kg (e.g. egg 60).",
+  "@ingredientsGramsPerPieceHelper": {
+    "description": "Helper explaining weight-per-piece conversion."
+  },
+  "ingredientsDensityBadge": "{value} g/ml",
+  "@ingredientsDensityBadge": {
+    "description": "Short pill displaying an ingredient's density in g/ml.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "ingredientsPieceWeightBadge": "{value} g/pc",
+  "@ingredientsPieceWeightBadge": {
+    "description": "Short pill displaying an ingredient's average weight per piece in grams.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "ingredientsSuppliersLabel": "Bought from: {suppliers}",
+  "@ingredientsSuppliersLabel": {
+    "description": "Shows supplier names where an ingredient has been purchased.",
+    "placeholders": {
+      "suppliers": {
+        "type": "String"
+      }
+    }
+  },
+  "ingredientsSearchHint": "Search by name, category or supplier…",
+  "@ingredientsSearchHint": {
+    "description": "Placeholder text inside the ingredients search bar."
+  },
+  "ingredientsSearchClearTooltip": "Clear search",
+  "@ingredientsSearchClearTooltip": {
+    "description": "Tooltip for clearing the search text field."
+  },
+  "ingredientsFilterCategoryLabel": "Category",
+  "@ingredientsFilterCategoryLabel": {
+    "description": "Dropdown label for filtering ingredients by category."
+  },
+  "ingredientsFilterAllCategories": "All categories",
+  "@ingredientsFilterAllCategories": {
+    "description": "Option matching ingredients from every category."
+  },
+  "ingredientsFilterSupplierLabel": "Supplier",
+  "@ingredientsFilterSupplierLabel": {
+    "description": "Dropdown label for filtering ingredients by supplier."
+  },
+  "ingredientsFilterAllSuppliers": "All suppliers",
+  "@ingredientsFilterAllSuppliers": {
+    "description": "Option matching ingredients from every supplier."
+  },
+  "ingredientsFilterClearAll": "Clear filters",
+  "@ingredientsFilterClearAll": {
+    "description": "Button resetting search text, category, and supplier filters."
+  },
+  "ingredientsFilterResultsCount": "{shown, plural, =1{Showing 1 of {total} ingredients} other{Showing {shown} of {total} ingredients}}",
+  "@ingredientsFilterResultsCount": {
+    "description": "Count of ingredients visible after filtering.",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ingredientsFilterEmptyTitle": "No matching ingredients",
+  "@ingredientsFilterEmptyTitle": {
+    "description": "Heading shown when active search/filters match zero ingredients."
+  },
+  "ingredientsFilterEmptyBody": "Try adjusting your search text, category, or supplier filter.",
+  "@ingredientsFilterEmptyBody": {
+    "description": "Explanation shown when active search/filters match zero ingredients."
   },
   "ingredientsYieldBadge": "Yield {percent}",
   "@ingredientsYieldBadge": {
@@ -496,6 +595,24 @@
       }
     }
   },
+  "recipesTargetFoodCostLabel": "Target food cost % (blank = default {defaultPercent})",
+  "@recipesTargetFoodCostLabel": {
+    "description": "Label for recipe-specific target food cost override.",
+    "placeholders": {
+      "defaultPercent": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesCardTargetBadge": "Target {percent}",
+  "@recipesCardTargetBadge": {
+    "description": "Short pill displaying a custom recipe target food cost percentage.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "recipesMenuPriceLabel": "Menu price incl. VAT ({currency}, optional)",
   "@recipesMenuPriceLabel": {
     "description": "Label for recipe menu price field.",
@@ -628,6 +745,24 @@
       }
     }
   },
+  "costingLineConvertedFormula": "{qty} (= {converted}) × {price}/{unit} usable",
+  "@costingLineConvertedFormula": {
+    "description": "Live per-line cost formula showing cross-dimension unit conversion alongside the usable unit cost.",
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "converted": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "formulaBlockLabel": "Formula",
   "@formulaBlockLabel": {
     "description": "Short header label displayed at the top of live formula blocks."
@@ -660,6 +795,62 @@
   "pricingSuggesterTitle": "Suggest a selling price",
   "@pricingSuggesterTitle": {
     "description": "Card title for price suggestion calculator."
+  },
+  "pricingRecipeTargetTitle": "Target food cost % for this recipe",
+  "@pricingRecipeTargetTitle": {
+    "description": "Card title for adjusting a recipe's individual target food cost percentage."
+  },
+  "pricingRecipeTargetSubtitle": "Override the restaurant default ({defaultPercent}) when this dish needs a different food cost goal.",
+  "@pricingRecipeTargetSubtitle": {
+    "description": "Short explanation for per-recipe target food cost override.",
+    "placeholders": {
+      "defaultPercent": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingRecipeTargetInputLabel": "Recipe target food cost (%)",
+  "@pricingRecipeTargetInputLabel": {
+    "description": "Input field label for per-recipe target food cost percentage."
+  },
+  "pricingRecipeTargetCustomBadge": "Custom: {percent}",
+  "@pricingRecipeTargetCustomBadge": {
+    "description": "Pill indicating the recipe uses a custom target food cost percentage.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingRecipeTargetDefaultBadge": "Default: {percent}",
+  "@pricingRecipeTargetDefaultBadge": {
+    "description": "Pill indicating the recipe inherits the workspace default target food cost.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingRecipeTargetSave": "Save target",
+  "@pricingRecipeTargetSave": {
+    "description": "Button to persist a custom target food cost percentage on the recipe."
+  },
+  "pricingRecipeTargetReset": "Use default ({defaultPercent})",
+  "@pricingRecipeTargetReset": {
+    "description": "Button to clear the custom target food cost and revert to workspace default.",
+    "placeholders": {
+      "defaultPercent": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingRecipeTargetSaved": "Recipe target food cost updated.",
+  "@pricingRecipeTargetSaved": {
+    "description": "Snackbar shown after saving a per-recipe target food cost percentage."
+  },
+  "pricingRecipeTargetResetDone": "Recipe now uses the workspace default target.",
+  "@pricingRecipeTargetResetDone": {
+    "description": "Snackbar shown after resetting a recipe's target food cost to the workspace default."
   },
   "pricingModeAddPercent": "Add % on cost",
   "@pricingModeAddPercent": {

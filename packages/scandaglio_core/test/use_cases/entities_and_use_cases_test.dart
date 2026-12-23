@@ -56,12 +56,54 @@ void main() {
         expect(saved.name, 'Guanciale');
         expect(saved.category, 'Cured meat');
         expect(saved.yieldRate, Percentage.parsePercent('90'));
+        expect(saved.densityGPerMl, isNull);
+        expect(saved.gramsPerPiece, isNull);
         expect(saved.createdAt, kTestNow);
         expect(saved.updatedAt, kTestNow);
         expect(saved.isDeleted, isFalse);
         expect(saved.toString(), contains('Guanciale'));
         expect(await repository.findById('ing-1'), saved);
         expect(saved.hashCode, (await repository.findById('ing-1')).hashCode);
+      },
+    );
+
+    test(
+      'saves and validates density (g/ml) and weight per piece (g/pc)',
+      () async {
+        final ok = (await saveIngredient(
+          workspaceId: kTestWorkspaceId,
+          name: 'Olive oil',
+          dimension: Dimension.volume,
+          yieldRate: Percentage.hundred,
+          densityGPerMl: Decimal.parse('0.91'),
+          gramsPerPiece: Decimal.parse('15'),
+        )).valueOrNull!;
+        expect(ok.densityGPerMl, Decimal.parse('0.91'));
+        expect(ok.gramsPerPiece, Decimal.parse('15'));
+
+        final badDensity = await saveIngredient(
+          workspaceId: kTestWorkspaceId,
+          name: 'Oil',
+          dimension: Dimension.volume,
+          yieldRate: Percentage.hundred,
+          densityGPerMl: Decimal.zero,
+        );
+        expect(
+          (badDensity.failureOrNull! as ValidationFailure).codes,
+          [ValidationCode.conversionFactorNotPositive],
+        );
+
+        final badPiece = await saveIngredient(
+          workspaceId: kTestWorkspaceId,
+          name: 'Egg',
+          dimension: Dimension.count,
+          yieldRate: Percentage.hundred,
+          gramsPerPiece: Decimal.parse('-5'),
+        );
+        expect(
+          (badPiece.failureOrNull! as ValidationFailure).codes,
+          [ValidationCode.conversionFactorNotPositive],
+        );
       },
     );
 
@@ -146,45 +188,6 @@ void main() {
         [deleted],
       );
     });
-
-    test(
-      'blocks deleting an ingredient still used in recipes or purchases',
-      () async {
-        final used = (await saveIngredient(
-          workspaceId: kTestWorkspaceId,
-          name: 'Spaghetti',
-          dimension: Dimension.mass,
-          yieldRate: Percentage.hundred,
-        )).valueOrNull!;
-
-        await recipeRepository.save(
-          aRecipe().withName('Carbonara').withLines([
-            RecipeLine(
-              id: 'rl-1',
-              ingredientId: used.id,
-              quantity: Quantity.parse('100', Unit.gram),
-            ),
-          ]).build(),
-        );
-        await purchaseRepository.save(
-          aPurchase().withLines([
-            PurchaseLine(
-              id: 'pl-1',
-              ingredientId: used.id,
-              packCount: Decimal.one,
-              packSize: Quantity.parse('1', Unit.kilogram),
-              totalPrice: Money.parse('2.40', kTestCurrency),
-            ),
-          ]).build(),
-        );
-
-        final result = await deleteIngredient(used.id);
-        final failure = result.failureOrNull! as IngredientInUseFailure;
-        expect(failure.recipeNames, ['Carbonara']);
-        expect(failure.purchaseCount, 1);
-        expect((await repository.findById(used.id))!.isDeleted, isFalse);
-      },
-    );
 
     test(
       'blocks deleting an ingredient still used in recipes or purchases',
@@ -435,6 +438,7 @@ void main() {
         portions: Decimal.fromInt(4),
         ingredientsById: ingredients,
         qFactor: Percentage.parsePercent('3'),
+        targetFoodCost: Percentage.parsePercent('25'),
         menuPrice: Money.parse('12.00', kTestCurrency),
         notes: '  No cream  ',
         lines: [
@@ -447,6 +451,11 @@ void main() {
 
       expect(created.name, 'Carbonara');
       expect(created.portions, Decimal.fromInt(4));
+      expect(created.targetFoodCost, Percentage.parsePercent('25'));
+      expect(
+        created.effectiveTargetFoodCost(Percentage.parsePercent('30')),
+        Percentage.parsePercent('25'),
+      );
       expect(created.notes, 'No cream');
       expect(
         created.hashCode,
@@ -483,6 +492,11 @@ void main() {
       )).valueOrNull!;
       expect(updated.createdAt, kTestNow);
       expect(updated.name, 'Carbonara classica');
+      expect(updated.targetFoodCost, isNull);
+      expect(
+        updated.effectiveTargetFoodCost(Percentage.parsePercent('30')),
+        Percentage.parsePercent('30'),
+      );
 
       final deleted = (await deleteRecipe(created.id)).valueOrNull!;
       expect(deleted.isDeleted, isTrue);
@@ -555,6 +569,27 @@ void main() {
         ],
       );
       expect(missingUpdate.failureOrNull, isA<NotFoundFailure>());
+
+      for (final badTarget in ['0', '-5', '100', '105']) {
+        final badTargetRes = await saveRecipe(
+          workspaceId: kTestWorkspaceId,
+          currency: kTestCurrency,
+          name: 'Valid',
+          portions: Decimal.one,
+          targetFoodCost: Percentage.parsePercent(badTarget),
+          ingredientsById: ingredients,
+          lines: [
+            RecipeLineInput(
+              ingredientId: 'pasta',
+              quantity: Quantity.parse('100', Unit.gram),
+            ),
+          ],
+        );
+        expect(
+          (badTargetRes.failureOrNull! as ValidationFailure).codes,
+          [ValidationCode.percentageOutOfRange],
+        );
+      }
     });
   });
 

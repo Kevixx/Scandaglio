@@ -32,4 +32,7 @@ enum ValidationCode {
 
   /// A currency code must be three letters (ISO 4217).
   currencyInvalid,
+
+  /// A density (g/ml) or weight per piece (g/pc) must be greater than zero.
+  conversionFactorNotPositive,
 }

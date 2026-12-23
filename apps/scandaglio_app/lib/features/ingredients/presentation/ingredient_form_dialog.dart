@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/providers.dart';
@@ -19,7 +20,8 @@ Future<Ingredient?> showIngredientFormDialog(
   builder: (_) => IngredientFormDialog(initial: initial),
 );
 
-/// Form dialog for creating or editing an [Ingredient] (US-101, US-102).
+/// Form dialog for creating or editing an [Ingredient] (US-101, US-102,
+/// US-104).
 class IngredientFormDialog extends ConsumerStatefulWidget {
   const IngredientFormDialog({this.initial, super.key});
 
@@ -34,6 +36,8 @@ class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
   late final TextEditingController _nameController;
   late final TextEditingController _categoryController;
   late final TextEditingController _yieldController;
+  late final TextEditingController _densityController;
+  late final TextEditingController _gramsPerPieceController;
   late Dimension _dimension;
   List<String> _errors = const [];
   bool _saving = false;
@@ -49,6 +53,12 @@ class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
           ? '100'
           : const PercentageFormatter('en').formatEditable(initial.yieldRate),
     );
+    _densityController = TextEditingController(
+      text: initial?.densityGPerMl?.toString() ?? '',
+    );
+    _gramsPerPieceController = TextEditingController(
+      text: initial?.gramsPerPiece?.toString() ?? '',
+    );
     _dimension = initial?.dimension ?? Dimension.mass;
   }
 
@@ -57,6 +67,8 @@ class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
     _nameController.dispose();
     _categoryController.dispose();
     _yieldController.dispose();
+    _densityController.dispose();
+    _gramsPerPieceController.dispose();
     super.dispose();
   }
 
@@ -71,7 +83,7 @@ class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
         isEdit ? l10n.ingredientsFormEditTitle : l10n.ingredientsFormNewTitle,
       ),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 440),
+        constraints: const BoxConstraints(maxWidth: 460),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -111,11 +123,42 @@ class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _submit(),
+                textInputAction: TextInputAction.next,
                 decoration: InputDecoration(
                   labelText: l10n.ingredientsYieldLabel,
                   helperText: l10n.ingredientsYieldHelper,
+                  helperMaxLines: 2,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.ingredientsConversionsHeading,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _densityController,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: l10n.ingredientsDensityLabel,
+                  helperText: l10n.ingredientsDensityHelper,
+                  helperMaxLines: 2,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _gramsPerPieceController,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _submit(),
+                decoration: InputDecoration(
+                  labelText: l10n.ingredientsGramsPerPieceLabel,
+                  helperText: l10n.ingredientsGramsPerPieceHelper,
                   helperMaxLines: 2,
                 ),
               ),
@@ -138,12 +181,29 @@ class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
 
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.
-    final parsedYield = const DecimalInputParser().tryParse(
-      _yieldController.text,
-    );
+    const parser = DecimalInputParser();
+    final parsedYield = parser.tryParse(_yieldController.text);
     if (parsedYield == null) {
       setState(() => _errors = [l10n.validationInvalidNumber]);
       return;
+    }
+
+    Decimal? densityGPerMl;
+    if (_densityController.text.trim().isNotEmpty) {
+      densityGPerMl = parser.tryParse(_densityController.text);
+      if (densityGPerMl == null) {
+        setState(() => _errors = [l10n.validationInvalidNumber]);
+        return;
+      }
+    }
+
+    Decimal? gramsPerPiece;
+    if (_gramsPerPieceController.text.trim().isNotEmpty) {
+      gramsPerPiece = parser.tryParse(_gramsPerPieceController.text);
+      if (gramsPerPiece == null) {
+        setState(() => _errors = [l10n.validationInvalidNumber]);
+        return;
+      }
     }
 
     setState(() {
@@ -159,6 +219,8 @@ class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
       category: _categoryController.text,
       dimension: _dimension,
       yieldRate: Percentage.fromPercent(parsedYield),
+      densityGPerMl: densityGPerMl,
+      gramsPerPiece: gramsPerPiece,
     );
 
     if (!mounted) return;

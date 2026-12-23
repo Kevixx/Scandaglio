@@ -34,7 +34,7 @@ flowchart TD
 | **Sub-recipe** | A recipe used as an ingredient (sauce, dough, stock). Has its own batch yield. |
 | **Q-factor** | % added to cover un-measured items (salt, oil, spices, garnish). Typical 2–5 %. |
 | **Food cost (plate cost)** | Cost of ingredients for one portion. |
-| **Food cost %** | Plate cost ÷ **net** selling price. Restaurant target typically 25–35 %. |
+| **Food cost %** | Plate cost ÷ **net** selling price. Restaurant target typically 25–35 %; configurable as a workspace default and optionally overridden per recipe (US-409). |
 | **Added % on cost (markup)** | (Net price − cost) ÷ cost. Adding +200 % on a €2 plate sets the net price to €6. |
 | **Profit per plate** | Net price − plate cost (before kitchen overhead). |
 | **VAT (IVA)** | Tax on selling price. Italy restaurant service: usually 10 %. Food cost % and profit are always computed on the **net** (ex-VAT) price. |
@@ -45,8 +45,9 @@ flowchart TD
 
 - Store every quantity in its **base unit**: `g` (mass), `ml` (volume), `pc` (count).
 - Display units: kg, g, l, dl, cl, ml, pc, dozen, plus user-defined packs ("case of 6 × 1 l").
-- Converting **volume ↔ mass** requires an ingredient density (g/ml), e.g. olive oil 0.91.
-- Converting **count ↔ mass** requires an average weight per piece, e.g. egg ≈ 60 g.
+- Converting **volume ↔ mass** requires an ingredient density (`g/ml`), e.g. olive oil `0.91`: `g = ml × density`, `ml = g ÷ density`.
+- Converting **count ↔ mass** requires an average weight per piece (`g/pc`), e.g. egg `60 g`: `g = pc × g/pc`, `pc = g ÷ g/pc`.
+- When both factors are set, **count ↔ volume** converts transitively via grams.
 - Without those factors, cross-dimension conversion is a **validation error**, not a guess.
 
 ## Formulas

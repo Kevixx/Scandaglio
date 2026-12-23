@@ -36,7 +36,11 @@ final class RecipeCostCalculator {
     ];
     final costs = [
       for (var i = 0; i < recipe.lines.length; i++)
-        epUnitCosts[i]?.multipliedBy(recipe.lines[i]),
+        _lineCost(
+          recipe.lines[i],
+          ingredientsById[recipe.lines[i].ingredientId],
+          epUnitCosts[i],
+        ),
     ];
     final subtotal = costs.nonNulls.fold(
       Money.zero(currency),
@@ -71,12 +75,19 @@ final class RecipeCostCalculator {
     return ingredient.edibleUnitCost(apUnitCost);
   }
 
+  Money? _lineCost(
+    RecipeLine line,
+    Ingredient? ingredient,
+    Money? epUnitCost,
+  ) {
+    if (ingredient == null || epUnitCost == null) return null;
+    if (!ingredient.acceptsUnit(line.quantity.unit)) return null;
+    final baseQuantity = ingredient.toBaseQuantity(line.quantity);
+    return epUnitCost * baseQuantity.amount;
+  }
+
   Percentage? _share(Money? cost, Money subtotal) {
     if (cost == null || subtotal.isZero) return null;
     return Percentage.fromFraction(cost.ratioTo(subtotal));
   }
-}
-
-extension on Money {
-  Money multipliedBy(RecipeLine line) => this * line.quantity.baseAmount;
 }

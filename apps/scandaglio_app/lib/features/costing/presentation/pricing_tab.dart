@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/features/costing/presentation/price_analyzer_card.dart';
 import 'package:scandaglio_app/features/costing/presentation/price_suggester_card.dart';
+import 'package:scandaglio_app/features/costing/presentation/recipe_target_food_cost_card.dart';
 import 'package:scandaglio_app/features/recipes/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
+import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
-/// Pricing & profit tab: price suggester and menu price analyzer
-/// (US-403, US-404, US-405).
+/// Pricing & profit tab: per-recipe target food cost %, price suggester, and
+/// menu price analyzer (US-403, US-404, US-405, US-409).
 class PricingTab extends ConsumerStatefulWidget {
   const PricingTab({required this.snapshot, super.key});
 
@@ -46,6 +48,10 @@ class _PricingTabState extends ConsumerState<PricingTab> {
 
   @override
   Widget build(BuildContext context) {
+    final targetCard = RecipeTargetFoodCostCard(
+      snapshot: widget.snapshot,
+      onSaveTarget: _saveTargetFoodCost,
+    );
     final suggesterCard = PriceSuggesterCard(
       snapshot: widget.snapshot,
       onApplyMenuPrice: _applyMenuPrice,
@@ -64,6 +70,8 @@ class _PricingTabState extends ConsumerState<PricingTab> {
         child: ListView(
           padding: const EdgeInsetsDirectional.all(16),
           children: [
+            targetCard,
+            const SizedBox(height: 16),
             LayoutBuilder(
               builder: (context, constraints) {
                 if (constraints.maxWidth >= 780) {
@@ -93,17 +101,56 @@ class _PricingTabState extends ConsumerState<PricingTab> {
 
   Future<void> _applyMenuPrice(Money price) async {
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.
+    final result = await _saveRecipeUpdate(
+      menuPrice: price,
+      targetFoodCost: widget.snapshot.recipe.targetFoodCost,
+    );
+    if (!mounted) return;
+    if (result.isOk) {
+      setState(() => _menuPriceController.text = price.amount.toString());
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(l10n.pricingMenuPriceSaved)));
+    }
+  }
+
+  Future<List<String>> _saveTargetFoodCost(Percentage? target) async {
+    final l10n = AppLocalizations.of(context)!; // App always installs l10n.
+    final result = await _saveRecipeUpdate(
+      menuPrice: widget.snapshot.recipe.menuPrice,
+      targetFoodCost: target,
+    );
+    if (!mounted) return const [];
+    switch (result) {
+      case Ok<Recipe>():
+        final message = target == null
+            ? l10n.pricingRecipeTargetResetDone
+            : l10n.pricingRecipeTargetSaved;
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(SnackBar(content: Text(message)));
+        return const [];
+      case Err<Recipe>(:final failure):
+        return DomainLocalizer(l10n).failureMessages(failure);
+    }
+  }
+
+  Future<Result<Recipe>> _saveRecipeUpdate({
+    required Money? menuPrice,
+    required Percentage? targetFoodCost,
+  }) async {
     final recipe = widget.snapshot.recipe;
     final ws = widget.snapshot.workspace;
     final ingredientsById = await ref.read(allIngredientsMapProvider.future);
-    final result = await ref.read(saveRecipeProvider)(
+    return ref.read(saveRecipeProvider)(
       id: recipe.id,
       workspaceId: ws.id,
       currency: ws.currency,
       name: recipe.name,
       portions: recipe.portions,
       qFactor: recipe.qFactor,
-      menuPrice: price,
+      targetFoodCost: targetFoodCost,
+      menuPrice: menuPrice,
       notes: recipe.notes,
       ingredientsById: ingredientsById,
       lines: [
@@ -115,12 +162,5 @@ class _PricingTabState extends ConsumerState<PricingTab> {
           ),
       ],
     );
-    if (!mounted) return;
-    if (result.isOk) {
-      setState(() => _menuPriceController.text = price.amount.toString());
-      ScaffoldMessenger.of(context)
-        ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(l10n.pricingMenuPriceSaved)));
-    }
   }
 }

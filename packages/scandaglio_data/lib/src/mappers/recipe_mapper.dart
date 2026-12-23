@@ -21,6 +21,13 @@ final class RecipeMapper {
         : Percentage.fromFraction(
             Decimal.parse(header.qFactorFraction!), // Checked non-null above.
           ),
+    targetFoodCost: header.targetFoodCostFraction == null
+        ? null
+        : Percentage.fromFraction(
+            Decimal.parse(
+              header.targetFoodCostFraction!, // Checked non-null above.
+            ),
+          ),
     menuPrice:
         header.menuPriceAmount == null || header.menuPriceCurrency == null
         ? null
@@ -43,6 +50,9 @@ final class RecipeMapper {
         name: Value(recipe.name),
         portions: Value(recipe.portions.toString()),
         qFactorFraction: Value(recipe.qFactor?.fraction.toString()),
+        targetFoodCostFraction: Value(
+          recipe.targetFoodCost?.fraction.toString(),
+        ),
         menuPriceAmount: Value(recipe.menuPrice?.amount.toString()),
         menuPriceCurrency: Value(recipe.menuPrice?.currency),
         notes: Value(recipe.notes),

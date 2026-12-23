@@ -31,7 +31,7 @@ class RecipeLineEditorRow extends StatelessWidget {
         .firstOrNull;
     final availableUnits = selected == null
         ? Unit.values
-        : selected.dimension.units;
+        : selected.allowedUnits;
     final currentUnit = availableUnits.contains(draft.unit)
         ? draft.unit
         : availableUnits.first;
@@ -53,12 +53,13 @@ class RecipeLineEditorRow extends StatelessWidget {
                   SelectOption(value: ing.id, label: ing.name),
               ],
               onChanged: (value) {
+                final changed = value != draft.ingredientId;
                 final chosen = ingredients
                     .where((i) => i.id == value)
                     .firstOrNull;
                 draft.ingredientId = value;
                 if (chosen != null &&
-                    !chosen.dimension.units.contains(draft.unit)) {
+                    (changed || !chosen.acceptsUnit(draft.unit))) {
                   draft.unit = chosen.dimension.baseUnit;
                 }
                 onChanged();

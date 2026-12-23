@@ -141,7 +141,18 @@ final saveWorkspaceSettingsProvider = Provider<SaveWorkspaceSettings>(
 // Pure domain calculators & derived models
 final purchaseHistoryProvider = Provider<PurchaseHistory>((ref) {
   final purchases = ref.watch(purchasesProvider).asData?.value ?? const [];
-  return PurchaseHistory(purchases);
+  final ingredients =
+      ref.watch(allIngredientsMapProvider).asData?.value ?? const {};
+  return PurchaseHistory(purchases, ingredientsById: ingredients);
+});
+
+final ingredientFilterProvider = Provider<IngredientFilter>(
+  (ref) => const IngredientFilter(),
+);
+
+final suppliersByIngredientProvider = Provider<Map<String, Set<String>>>((ref) {
+  final purchases = ref.watch(purchasesProvider).asData?.value ?? const [];
+  return ref.watch(ingredientFilterProvider).suppliersByIngredient(purchases);
 });
 
 final apUnitCostsProvider = Provider<Map<String, Money>>((ref) {

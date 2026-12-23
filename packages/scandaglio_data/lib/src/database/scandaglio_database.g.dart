@@ -698,6 +698,28 @@ class $IngredientsTableTable extends IngredientsTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _densityGPerMlMeta = const VerificationMeta(
+    'densityGPerMl',
+  );
+  @override
+  late final GeneratedColumn<String> densityGPerMl = GeneratedColumn<String>(
+    'density_g_per_ml',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _gramsPerPieceMeta = const VerificationMeta(
+    'gramsPerPiece',
+  );
+  @override
+  late final GeneratedColumn<String> gramsPerPiece = GeneratedColumn<String>(
+    'grams_per_piece',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -739,6 +761,8 @@ class $IngredientsTableTable extends IngredientsTable
     category,
     dimension,
     yieldFraction,
+    densityGPerMl,
+    gramsPerPiece,
     createdAt,
     updatedAt,
     deletedAt,
@@ -804,6 +828,24 @@ class $IngredientsTableTable extends IngredientsTable
     } else if (isInserting) {
       context.missing(_yieldFractionMeta);
     }
+    if (data.containsKey('density_g_per_ml')) {
+      context.handle(
+        _densityGPerMlMeta,
+        densityGPerMl.isAcceptableOrUnknown(
+          data['density_g_per_ml']!,
+          _densityGPerMlMeta,
+        ),
+      );
+    }
+    if (data.containsKey('grams_per_piece')) {
+      context.handle(
+        _gramsPerPieceMeta,
+        gramsPerPiece.isAcceptableOrUnknown(
+          data['grams_per_piece']!,
+          _gramsPerPieceMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -859,6 +901,14 @@ class $IngredientsTableTable extends IngredientsTable
         DriftSqlType.string,
         data['${effectivePrefix}yield_fraction'],
       )!,
+      densityGPerMl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}density_g_per_ml'],
+      ),
+      gramsPerPiece: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}grams_per_piece'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}created_at'],
@@ -888,6 +938,8 @@ class IngredientsTableData extends DataClass
   final String category;
   final String dimension;
   final String yieldFraction;
+  final String? densityGPerMl;
+  final String? gramsPerPiece;
   final String createdAt;
   final String updatedAt;
   final String? deletedAt;
@@ -898,6 +950,8 @@ class IngredientsTableData extends DataClass
     required this.category,
     required this.dimension,
     required this.yieldFraction,
+    this.densityGPerMl,
+    this.gramsPerPiece,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -911,6 +965,12 @@ class IngredientsTableData extends DataClass
     map['category'] = Variable<String>(category);
     map['dimension'] = Variable<String>(dimension);
     map['yield_fraction'] = Variable<String>(yieldFraction);
+    if (!nullToAbsent || densityGPerMl != null) {
+      map['density_g_per_ml'] = Variable<String>(densityGPerMl);
+    }
+    if (!nullToAbsent || gramsPerPiece != null) {
+      map['grams_per_piece'] = Variable<String>(gramsPerPiece);
+    }
     map['created_at'] = Variable<String>(createdAt);
     map['updated_at'] = Variable<String>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -927,6 +987,12 @@ class IngredientsTableData extends DataClass
       category: Value(category),
       dimension: Value(dimension),
       yieldFraction: Value(yieldFraction),
+      densityGPerMl: densityGPerMl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(densityGPerMl),
+      gramsPerPiece: gramsPerPiece == null && nullToAbsent
+          ? const Value.absent()
+          : Value(gramsPerPiece),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -947,6 +1013,8 @@ class IngredientsTableData extends DataClass
       category: serializer.fromJson<String>(json['category']),
       dimension: serializer.fromJson<String>(json['dimension']),
       yieldFraction: serializer.fromJson<String>(json['yieldFraction']),
+      densityGPerMl: serializer.fromJson<String?>(json['densityGPerMl']),
+      gramsPerPiece: serializer.fromJson<String?>(json['gramsPerPiece']),
       createdAt: serializer.fromJson<String>(json['createdAt']),
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
       deletedAt: serializer.fromJson<String?>(json['deletedAt']),
@@ -962,6 +1030,8 @@ class IngredientsTableData extends DataClass
       'category': serializer.toJson<String>(category),
       'dimension': serializer.toJson<String>(dimension),
       'yieldFraction': serializer.toJson<String>(yieldFraction),
+      'densityGPerMl': serializer.toJson<String?>(densityGPerMl),
+      'gramsPerPiece': serializer.toJson<String?>(gramsPerPiece),
       'createdAt': serializer.toJson<String>(createdAt),
       'updatedAt': serializer.toJson<String>(updatedAt),
       'deletedAt': serializer.toJson<String?>(deletedAt),
@@ -975,6 +1045,8 @@ class IngredientsTableData extends DataClass
     String? category,
     String? dimension,
     String? yieldFraction,
+    Value<String?> densityGPerMl = const Value.absent(),
+    Value<String?> gramsPerPiece = const Value.absent(),
     String? createdAt,
     String? updatedAt,
     Value<String?> deletedAt = const Value.absent(),
@@ -985,6 +1057,12 @@ class IngredientsTableData extends DataClass
     category: category ?? this.category,
     dimension: dimension ?? this.dimension,
     yieldFraction: yieldFraction ?? this.yieldFraction,
+    densityGPerMl: densityGPerMl.present
+        ? densityGPerMl.value
+        : this.densityGPerMl,
+    gramsPerPiece: gramsPerPiece.present
+        ? gramsPerPiece.value
+        : this.gramsPerPiece,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -1001,6 +1079,12 @@ class IngredientsTableData extends DataClass
       yieldFraction: data.yieldFraction.present
           ? data.yieldFraction.value
           : this.yieldFraction,
+      densityGPerMl: data.densityGPerMl.present
+          ? data.densityGPerMl.value
+          : this.densityGPerMl,
+      gramsPerPiece: data.gramsPerPiece.present
+          ? data.gramsPerPiece.value
+          : this.gramsPerPiece,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -1016,6 +1100,8 @@ class IngredientsTableData extends DataClass
           ..write('category: $category, ')
           ..write('dimension: $dimension, ')
           ..write('yieldFraction: $yieldFraction, ')
+          ..write('densityGPerMl: $densityGPerMl, ')
+          ..write('gramsPerPiece: $gramsPerPiece, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -1031,6 +1117,8 @@ class IngredientsTableData extends DataClass
     category,
     dimension,
     yieldFraction,
+    densityGPerMl,
+    gramsPerPiece,
     createdAt,
     updatedAt,
     deletedAt,
@@ -1045,6 +1133,8 @@ class IngredientsTableData extends DataClass
           other.category == this.category &&
           other.dimension == this.dimension &&
           other.yieldFraction == this.yieldFraction &&
+          other.densityGPerMl == this.densityGPerMl &&
+          other.gramsPerPiece == this.gramsPerPiece &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -1057,6 +1147,8 @@ class IngredientsTableCompanion extends UpdateCompanion<IngredientsTableData> {
   final Value<String> category;
   final Value<String> dimension;
   final Value<String> yieldFraction;
+  final Value<String?> densityGPerMl;
+  final Value<String?> gramsPerPiece;
   final Value<String> createdAt;
   final Value<String> updatedAt;
   final Value<String?> deletedAt;
@@ -1068,6 +1160,8 @@ class IngredientsTableCompanion extends UpdateCompanion<IngredientsTableData> {
     this.category = const Value.absent(),
     this.dimension = const Value.absent(),
     this.yieldFraction = const Value.absent(),
+    this.densityGPerMl = const Value.absent(),
+    this.gramsPerPiece = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -1080,6 +1174,8 @@ class IngredientsTableCompanion extends UpdateCompanion<IngredientsTableData> {
     this.category = const Value.absent(),
     required String dimension,
     required String yieldFraction,
+    this.densityGPerMl = const Value.absent(),
+    this.gramsPerPiece = const Value.absent(),
     required String createdAt,
     required String updatedAt,
     this.deletedAt = const Value.absent(),
@@ -1098,6 +1194,8 @@ class IngredientsTableCompanion extends UpdateCompanion<IngredientsTableData> {
     Expression<String>? category,
     Expression<String>? dimension,
     Expression<String>? yieldFraction,
+    Expression<String>? densityGPerMl,
+    Expression<String>? gramsPerPiece,
     Expression<String>? createdAt,
     Expression<String>? updatedAt,
     Expression<String>? deletedAt,
@@ -1110,6 +1208,8 @@ class IngredientsTableCompanion extends UpdateCompanion<IngredientsTableData> {
       if (category != null) 'category': category,
       if (dimension != null) 'dimension': dimension,
       if (yieldFraction != null) 'yield_fraction': yieldFraction,
+      if (densityGPerMl != null) 'density_g_per_ml': densityGPerMl,
+      if (gramsPerPiece != null) 'grams_per_piece': gramsPerPiece,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -1124,6 +1224,8 @@ class IngredientsTableCompanion extends UpdateCompanion<IngredientsTableData> {
     Value<String>? category,
     Value<String>? dimension,
     Value<String>? yieldFraction,
+    Value<String?>? densityGPerMl,
+    Value<String?>? gramsPerPiece,
     Value<String>? createdAt,
     Value<String>? updatedAt,
     Value<String?>? deletedAt,
@@ -1136,6 +1238,8 @@ class IngredientsTableCompanion extends UpdateCompanion<IngredientsTableData> {
       category: category ?? this.category,
       dimension: dimension ?? this.dimension,
       yieldFraction: yieldFraction ?? this.yieldFraction,
+      densityGPerMl: densityGPerMl ?? this.densityGPerMl,
+      gramsPerPiece: gramsPerPiece ?? this.gramsPerPiece,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -1164,6 +1268,12 @@ class IngredientsTableCompanion extends UpdateCompanion<IngredientsTableData> {
     if (yieldFraction.present) {
       map['yield_fraction'] = Variable<String>(yieldFraction.value);
     }
+    if (densityGPerMl.present) {
+      map['density_g_per_ml'] = Variable<String>(densityGPerMl.value);
+    }
+    if (gramsPerPiece.present) {
+      map['grams_per_piece'] = Variable<String>(gramsPerPiece.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<String>(createdAt.value);
     }
@@ -1188,6 +1298,8 @@ class IngredientsTableCompanion extends UpdateCompanion<IngredientsTableData> {
           ..write('category: $category, ')
           ..write('dimension: $dimension, ')
           ..write('yieldFraction: $yieldFraction, ')
+          ..write('densityGPerMl: $densityGPerMl, ')
+          ..write('gramsPerPiece: $gramsPerPiece, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -2617,6 +2729,17 @@ class $RecipesTableTable extends RecipesTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _targetFoodCostFractionMeta =
+      const VerificationMeta('targetFoodCostFraction');
+  @override
+  late final GeneratedColumn<String> targetFoodCostFraction =
+      GeneratedColumn<String>(
+        'target_food_cost_fraction',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _menuPriceAmountMeta = const VerificationMeta(
     'menuPriceAmount',
   );
@@ -2690,6 +2813,7 @@ class $RecipesTableTable extends RecipesTable
     name,
     portions,
     qFactorFraction,
+    targetFoodCostFraction,
     menuPriceAmount,
     menuPriceCurrency,
     notes,
@@ -2747,6 +2871,15 @@ class $RecipesTableTable extends RecipesTable
         qFactorFraction.isAcceptableOrUnknown(
           data['q_factor_fraction']!,
           _qFactorFractionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('target_food_cost_fraction')) {
+      context.handle(
+        _targetFoodCostFractionMeta,
+        targetFoodCostFraction.isAcceptableOrUnknown(
+          data['target_food_cost_fraction']!,
+          _targetFoodCostFractionMeta,
         ),
       );
     }
@@ -2825,6 +2958,10 @@ class $RecipesTableTable extends RecipesTable
         DriftSqlType.string,
         data['${effectivePrefix}q_factor_fraction'],
       ),
+      targetFoodCostFraction: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_food_cost_fraction'],
+      ),
       menuPriceAmount: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}menu_price_amount'],
@@ -2865,6 +3002,7 @@ class RecipesTableData extends DataClass
   final String name;
   final String portions;
   final String? qFactorFraction;
+  final String? targetFoodCostFraction;
   final String? menuPriceAmount;
   final String? menuPriceCurrency;
   final String notes;
@@ -2877,6 +3015,7 @@ class RecipesTableData extends DataClass
     required this.name,
     required this.portions,
     this.qFactorFraction,
+    this.targetFoodCostFraction,
     this.menuPriceAmount,
     this.menuPriceCurrency,
     required this.notes,
@@ -2893,6 +3032,11 @@ class RecipesTableData extends DataClass
     map['portions'] = Variable<String>(portions);
     if (!nullToAbsent || qFactorFraction != null) {
       map['q_factor_fraction'] = Variable<String>(qFactorFraction);
+    }
+    if (!nullToAbsent || targetFoodCostFraction != null) {
+      map['target_food_cost_fraction'] = Variable<String>(
+        targetFoodCostFraction,
+      );
     }
     if (!nullToAbsent || menuPriceAmount != null) {
       map['menu_price_amount'] = Variable<String>(menuPriceAmount);
@@ -2918,6 +3062,9 @@ class RecipesTableData extends DataClass
       qFactorFraction: qFactorFraction == null && nullToAbsent
           ? const Value.absent()
           : Value(qFactorFraction),
+      targetFoodCostFraction: targetFoodCostFraction == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetFoodCostFraction),
       menuPriceAmount: menuPriceAmount == null && nullToAbsent
           ? const Value.absent()
           : Value(menuPriceAmount),
@@ -2944,6 +3091,9 @@ class RecipesTableData extends DataClass
       name: serializer.fromJson<String>(json['name']),
       portions: serializer.fromJson<String>(json['portions']),
       qFactorFraction: serializer.fromJson<String?>(json['qFactorFraction']),
+      targetFoodCostFraction: serializer.fromJson<String?>(
+        json['targetFoodCostFraction'],
+      ),
       menuPriceAmount: serializer.fromJson<String?>(json['menuPriceAmount']),
       menuPriceCurrency: serializer.fromJson<String?>(
         json['menuPriceCurrency'],
@@ -2963,6 +3113,9 @@ class RecipesTableData extends DataClass
       'name': serializer.toJson<String>(name),
       'portions': serializer.toJson<String>(portions),
       'qFactorFraction': serializer.toJson<String?>(qFactorFraction),
+      'targetFoodCostFraction': serializer.toJson<String?>(
+        targetFoodCostFraction,
+      ),
       'menuPriceAmount': serializer.toJson<String?>(menuPriceAmount),
       'menuPriceCurrency': serializer.toJson<String?>(menuPriceCurrency),
       'notes': serializer.toJson<String>(notes),
@@ -2978,6 +3131,7 @@ class RecipesTableData extends DataClass
     String? name,
     String? portions,
     Value<String?> qFactorFraction = const Value.absent(),
+    Value<String?> targetFoodCostFraction = const Value.absent(),
     Value<String?> menuPriceAmount = const Value.absent(),
     Value<String?> menuPriceCurrency = const Value.absent(),
     String? notes,
@@ -2992,6 +3146,9 @@ class RecipesTableData extends DataClass
     qFactorFraction: qFactorFraction.present
         ? qFactorFraction.value
         : this.qFactorFraction,
+    targetFoodCostFraction: targetFoodCostFraction.present
+        ? targetFoodCostFraction.value
+        : this.targetFoodCostFraction,
     menuPriceAmount: menuPriceAmount.present
         ? menuPriceAmount.value
         : this.menuPriceAmount,
@@ -3014,6 +3171,9 @@ class RecipesTableData extends DataClass
       qFactorFraction: data.qFactorFraction.present
           ? data.qFactorFraction.value
           : this.qFactorFraction,
+      targetFoodCostFraction: data.targetFoodCostFraction.present
+          ? data.targetFoodCostFraction.value
+          : this.targetFoodCostFraction,
       menuPriceAmount: data.menuPriceAmount.present
           ? data.menuPriceAmount.value
           : this.menuPriceAmount,
@@ -3035,6 +3195,7 @@ class RecipesTableData extends DataClass
           ..write('name: $name, ')
           ..write('portions: $portions, ')
           ..write('qFactorFraction: $qFactorFraction, ')
+          ..write('targetFoodCostFraction: $targetFoodCostFraction, ')
           ..write('menuPriceAmount: $menuPriceAmount, ')
           ..write('menuPriceCurrency: $menuPriceCurrency, ')
           ..write('notes: $notes, ')
@@ -3052,6 +3213,7 @@ class RecipesTableData extends DataClass
     name,
     portions,
     qFactorFraction,
+    targetFoodCostFraction,
     menuPriceAmount,
     menuPriceCurrency,
     notes,
@@ -3068,6 +3230,7 @@ class RecipesTableData extends DataClass
           other.name == this.name &&
           other.portions == this.portions &&
           other.qFactorFraction == this.qFactorFraction &&
+          other.targetFoodCostFraction == this.targetFoodCostFraction &&
           other.menuPriceAmount == this.menuPriceAmount &&
           other.menuPriceCurrency == this.menuPriceCurrency &&
           other.notes == this.notes &&
@@ -3082,6 +3245,7 @@ class RecipesTableCompanion extends UpdateCompanion<RecipesTableData> {
   final Value<String> name;
   final Value<String> portions;
   final Value<String?> qFactorFraction;
+  final Value<String?> targetFoodCostFraction;
   final Value<String?> menuPriceAmount;
   final Value<String?> menuPriceCurrency;
   final Value<String> notes;
@@ -3095,6 +3259,7 @@ class RecipesTableCompanion extends UpdateCompanion<RecipesTableData> {
     this.name = const Value.absent(),
     this.portions = const Value.absent(),
     this.qFactorFraction = const Value.absent(),
+    this.targetFoodCostFraction = const Value.absent(),
     this.menuPriceAmount = const Value.absent(),
     this.menuPriceCurrency = const Value.absent(),
     this.notes = const Value.absent(),
@@ -3109,6 +3274,7 @@ class RecipesTableCompanion extends UpdateCompanion<RecipesTableData> {
     required String name,
     required String portions,
     this.qFactorFraction = const Value.absent(),
+    this.targetFoodCostFraction = const Value.absent(),
     this.menuPriceAmount = const Value.absent(),
     this.menuPriceCurrency = const Value.absent(),
     this.notes = const Value.absent(),
@@ -3128,6 +3294,7 @@ class RecipesTableCompanion extends UpdateCompanion<RecipesTableData> {
     Expression<String>? name,
     Expression<String>? portions,
     Expression<String>? qFactorFraction,
+    Expression<String>? targetFoodCostFraction,
     Expression<String>? menuPriceAmount,
     Expression<String>? menuPriceCurrency,
     Expression<String>? notes,
@@ -3142,6 +3309,8 @@ class RecipesTableCompanion extends UpdateCompanion<RecipesTableData> {
       if (name != null) 'name': name,
       if (portions != null) 'portions': portions,
       if (qFactorFraction != null) 'q_factor_fraction': qFactorFraction,
+      if (targetFoodCostFraction != null)
+        'target_food_cost_fraction': targetFoodCostFraction,
       if (menuPriceAmount != null) 'menu_price_amount': menuPriceAmount,
       if (menuPriceCurrency != null) 'menu_price_currency': menuPriceCurrency,
       if (notes != null) 'notes': notes,
@@ -3158,6 +3327,7 @@ class RecipesTableCompanion extends UpdateCompanion<RecipesTableData> {
     Value<String>? name,
     Value<String>? portions,
     Value<String?>? qFactorFraction,
+    Value<String?>? targetFoodCostFraction,
     Value<String?>? menuPriceAmount,
     Value<String?>? menuPriceCurrency,
     Value<String>? notes,
@@ -3172,6 +3342,8 @@ class RecipesTableCompanion extends UpdateCompanion<RecipesTableData> {
       name: name ?? this.name,
       portions: portions ?? this.portions,
       qFactorFraction: qFactorFraction ?? this.qFactorFraction,
+      targetFoodCostFraction:
+          targetFoodCostFraction ?? this.targetFoodCostFraction,
       menuPriceAmount: menuPriceAmount ?? this.menuPriceAmount,
       menuPriceCurrency: menuPriceCurrency ?? this.menuPriceCurrency,
       notes: notes ?? this.notes,
@@ -3199,6 +3371,11 @@ class RecipesTableCompanion extends UpdateCompanion<RecipesTableData> {
     }
     if (qFactorFraction.present) {
       map['q_factor_fraction'] = Variable<String>(qFactorFraction.value);
+    }
+    if (targetFoodCostFraction.present) {
+      map['target_food_cost_fraction'] = Variable<String>(
+        targetFoodCostFraction.value,
+      );
     }
     if (menuPriceAmount.present) {
       map['menu_price_amount'] = Variable<String>(menuPriceAmount.value);
@@ -3232,6 +3409,7 @@ class RecipesTableCompanion extends UpdateCompanion<RecipesTableData> {
           ..write('name: $name, ')
           ..write('portions: $portions, ')
           ..write('qFactorFraction: $qFactorFraction, ')
+          ..write('targetFoodCostFraction: $targetFoodCostFraction, ')
           ..write('menuPriceAmount: $menuPriceAmount, ')
           ..write('menuPriceCurrency: $menuPriceCurrency, ')
           ..write('notes: $notes, ')
@@ -4737,6 +4915,8 @@ typedef $$IngredientsTableTableCreateCompanionBuilder =
       Value<String> category,
       required String dimension,
       required String yieldFraction,
+      Value<String?> densityGPerMl,
+      Value<String?> gramsPerPiece,
       required String createdAt,
       required String updatedAt,
       Value<String?> deletedAt,
@@ -4750,6 +4930,8 @@ typedef $$IngredientsTableTableUpdateCompanionBuilder =
       Value<String> category,
       Value<String> dimension,
       Value<String> yieldFraction,
+      Value<String?> densityGPerMl,
+      Value<String?> gramsPerPiece,
       Value<String> createdAt,
       Value<String> updatedAt,
       Value<String?> deletedAt,
@@ -4864,6 +5046,16 @@ class $$IngredientsTableTableFilterComposer
 
   ColumnFilters<String> get yieldFraction => $composableBuilder(
     column: $table.yieldFraction,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get densityGPerMl => $composableBuilder(
+    column: $table.densityGPerMl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get gramsPerPiece => $composableBuilder(
+    column: $table.gramsPerPiece,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4990,6 +5182,16 @@ class $$IngredientsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get densityGPerMl => $composableBuilder(
+    column: $table.densityGPerMl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get gramsPerPiece => $composableBuilder(
+    column: $table.gramsPerPiece,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -5052,6 +5254,16 @@ class $$IngredientsTableTableAnnotationComposer
 
   GeneratedColumn<String> get yieldFraction => $composableBuilder(
     column: $table.yieldFraction,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get densityGPerMl => $composableBuilder(
+    column: $table.densityGPerMl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get gramsPerPiece => $composableBuilder(
+    column: $table.gramsPerPiece,
     builder: (column) => column,
   );
 
@@ -5179,6 +5391,8 @@ class $$IngredientsTableTableTableManager
                 Value<String> category = const Value.absent(),
                 Value<String> dimension = const Value.absent(),
                 Value<String> yieldFraction = const Value.absent(),
+                Value<String?> densityGPerMl = const Value.absent(),
+                Value<String?> gramsPerPiece = const Value.absent(),
                 Value<String> createdAt = const Value.absent(),
                 Value<String> updatedAt = const Value.absent(),
                 Value<String?> deletedAt = const Value.absent(),
@@ -5190,6 +5404,8 @@ class $$IngredientsTableTableTableManager
                 category: category,
                 dimension: dimension,
                 yieldFraction: yieldFraction,
+                densityGPerMl: densityGPerMl,
+                gramsPerPiece: gramsPerPiece,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -5203,6 +5419,8 @@ class $$IngredientsTableTableTableManager
                 Value<String> category = const Value.absent(),
                 required String dimension,
                 required String yieldFraction,
+                Value<String?> densityGPerMl = const Value.absent(),
+                Value<String?> gramsPerPiece = const Value.absent(),
                 required String createdAt,
                 required String updatedAt,
                 Value<String?> deletedAt = const Value.absent(),
@@ -5214,6 +5432,8 @@ class $$IngredientsTableTableTableManager
                 category: category,
                 dimension: dimension,
                 yieldFraction: yieldFraction,
+                densityGPerMl: densityGPerMl,
+                gramsPerPiece: gramsPerPiece,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -6546,6 +6766,7 @@ typedef $$RecipesTableTableCreateCompanionBuilder =
       required String name,
       required String portions,
       Value<String?> qFactorFraction,
+      Value<String?> targetFoodCostFraction,
       Value<String?> menuPriceAmount,
       Value<String?> menuPriceCurrency,
       Value<String> notes,
@@ -6561,6 +6782,7 @@ typedef $$RecipesTableTableUpdateCompanionBuilder =
       Value<String> name,
       Value<String> portions,
       Value<String?> qFactorFraction,
+      Value<String?> targetFoodCostFraction,
       Value<String?> menuPriceAmount,
       Value<String?> menuPriceCurrency,
       Value<String> notes,
@@ -6644,6 +6866,11 @@ class $$RecipesTableTableFilterComposer
 
   ColumnFilters<String> get qFactorFraction => $composableBuilder(
     column: $table.qFactorFraction,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetFoodCostFraction => $composableBuilder(
+    column: $table.targetFoodCostFraction,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6755,6 +6982,11 @@ class $$RecipesTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get targetFoodCostFraction => $composableBuilder(
+    column: $table.targetFoodCostFraction,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get menuPriceAmount => $composableBuilder(
     column: $table.menuPriceAmount,
     builder: (column) => ColumnOrderings(column),
@@ -6829,6 +7061,11 @@ class $$RecipesTableTableAnnotationComposer
 
   GeneratedColumn<String> get qFactorFraction => $composableBuilder(
     column: $table.qFactorFraction,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetFoodCostFraction => $composableBuilder(
+    column: $table.targetFoodCostFraction,
     builder: (column) => column,
   );
 
@@ -6938,6 +7175,7 @@ class $$RecipesTableTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String> portions = const Value.absent(),
                 Value<String?> qFactorFraction = const Value.absent(),
+                Value<String?> targetFoodCostFraction = const Value.absent(),
                 Value<String?> menuPriceAmount = const Value.absent(),
                 Value<String?> menuPriceCurrency = const Value.absent(),
                 Value<String> notes = const Value.absent(),
@@ -6951,6 +7189,7 @@ class $$RecipesTableTableTableManager
                 name: name,
                 portions: portions,
                 qFactorFraction: qFactorFraction,
+                targetFoodCostFraction: targetFoodCostFraction,
                 menuPriceAmount: menuPriceAmount,
                 menuPriceCurrency: menuPriceCurrency,
                 notes: notes,
@@ -6966,6 +7205,7 @@ class $$RecipesTableTableTableManager
                 required String name,
                 required String portions,
                 Value<String?> qFactorFraction = const Value.absent(),
+                Value<String?> targetFoodCostFraction = const Value.absent(),
                 Value<String?> menuPriceAmount = const Value.absent(),
                 Value<String?> menuPriceCurrency = const Value.absent(),
                 Value<String> notes = const Value.absent(),
@@ -6979,6 +7219,7 @@ class $$RecipesTableTableTableManager
                 name: name,
                 portions: portions,
                 qFactorFraction: qFactorFraction,
+                targetFoodCostFraction: targetFoodCostFraction,
                 menuPriceAmount: menuPriceAmount,
                 menuPriceCurrency: menuPriceCurrency,
                 notes: notes,

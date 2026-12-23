@@ -15,6 +15,8 @@ final class IngredientBuilder {
     String category = 'Pasta',
     Dimension dimension = Dimension.mass,
     Percentage? yieldRate,
+    Decimal? densityGPerMl,
+    Decimal? gramsPerPiece,
     DateTime? deletedAt,
   }) : _id = id,
        _workspaceId = workspaceId,
@@ -22,6 +24,8 @@ final class IngredientBuilder {
        _category = category,
        _dimension = dimension,
        _yieldRate = yieldRate ?? Percentage.hundred,
+       _densityGPerMl = densityGPerMl,
+       _gramsPerPiece = gramsPerPiece,
        _deletedAt = deletedAt;
 
   final String _id;
@@ -30,6 +34,8 @@ final class IngredientBuilder {
   final String _category;
   final Dimension _dimension;
   final Percentage _yieldRate;
+  final Decimal? _densityGPerMl;
+  final Decimal? _gramsPerPiece;
   final DateTime? _deletedAt;
 
   IngredientBuilder withId(String value) => IngredientBuilder._(
@@ -39,6 +45,8 @@ final class IngredientBuilder {
     category: _category,
     dimension: _dimension,
     yieldRate: _yieldRate,
+    densityGPerMl: _densityGPerMl,
+    gramsPerPiece: _gramsPerPiece,
     deletedAt: _deletedAt,
   );
 
@@ -49,6 +57,20 @@ final class IngredientBuilder {
     category: _category,
     dimension: _dimension,
     yieldRate: _yieldRate,
+    densityGPerMl: _densityGPerMl,
+    gramsPerPiece: _gramsPerPiece,
+    deletedAt: _deletedAt,
+  );
+
+  IngredientBuilder withCategory(String value) => IngredientBuilder._(
+    id: _id,
+    workspaceId: _workspaceId,
+    name: _name,
+    category: value,
+    dimension: _dimension,
+    yieldRate: _yieldRate,
+    densityGPerMl: _densityGPerMl,
+    gramsPerPiece: _gramsPerPiece,
     deletedAt: _deletedAt,
   );
 
@@ -59,6 +81,8 @@ final class IngredientBuilder {
     category: _category,
     dimension: value,
     yieldRate: _yieldRate,
+    densityGPerMl: _densityGPerMl,
+    gramsPerPiece: _gramsPerPiece,
     deletedAt: _deletedAt,
   );
 
@@ -69,7 +93,45 @@ final class IngredientBuilder {
     category: _category,
     dimension: _dimension,
     yieldRate: Percentage.parsePercent(value),
+    densityGPerMl: _densityGPerMl,
+    gramsPerPiece: _gramsPerPiece,
     deletedAt: _deletedAt,
+  );
+
+  IngredientBuilder withDensityGPerMl(String value) => IngredientBuilder._(
+    id: _id,
+    workspaceId: _workspaceId,
+    name: _name,
+    category: _category,
+    dimension: _dimension,
+    yieldRate: _yieldRate,
+    densityGPerMl: Decimal.parse(value),
+    gramsPerPiece: _gramsPerPiece,
+    deletedAt: _deletedAt,
+  );
+
+  IngredientBuilder withGramsPerPiece(String value) => IngredientBuilder._(
+    id: _id,
+    workspaceId: _workspaceId,
+    name: _name,
+    category: _category,
+    dimension: _dimension,
+    yieldRate: _yieldRate,
+    densityGPerMl: _densityGPerMl,
+    gramsPerPiece: Decimal.parse(value),
+    deletedAt: _deletedAt,
+  );
+
+  IngredientBuilder deleted([DateTime? at]) => IngredientBuilder._(
+    id: _id,
+    workspaceId: _workspaceId,
+    name: _name,
+    category: _category,
+    dimension: _dimension,
+    yieldRate: _yieldRate,
+    densityGPerMl: _densityGPerMl,
+    gramsPerPiece: _gramsPerPiece,
+    deletedAt: at ?? kTestNow,
   );
 
   Ingredient build() => Ingredient(
@@ -79,6 +141,8 @@ final class IngredientBuilder {
     category: _category,
     dimension: _dimension,
     yieldRate: _yieldRate,
+    densityGPerMl: _densityGPerMl,
+    gramsPerPiece: _gramsPerPiece,
     createdAt: kTestNow,
     updatedAt: kTestNow,
     deletedAt: _deletedAt,
@@ -91,10 +155,12 @@ final class PurchaseBuilder {
   PurchaseBuilder._({
     String id = 'pur-1',
     DateTime? purchasedAt,
+    String supplier = 'Metro',
     List<PurchaseLine>? lines,
     DateTime? deletedAt,
   }) : _id = id,
        _purchasedAt = purchasedAt ?? kTestNow,
+       _supplier = supplier,
        _lines =
            lines ??
            [
@@ -110,12 +176,22 @@ final class PurchaseBuilder {
 
   final String _id;
   final DateTime _purchasedAt;
+  final String _supplier;
   final List<PurchaseLine> _lines;
   final DateTime? _deletedAt;
 
   PurchaseBuilder withId(String value) => PurchaseBuilder._(
     id: value,
     purchasedAt: _purchasedAt,
+    supplier: _supplier,
+    lines: _lines,
+    deletedAt: _deletedAt,
+  );
+
+  PurchaseBuilder withSupplier(String value) => PurchaseBuilder._(
+    id: _id,
+    purchasedAt: _purchasedAt,
+    supplier: value,
     lines: _lines,
     deletedAt: _deletedAt,
   );
@@ -123,6 +199,7 @@ final class PurchaseBuilder {
   PurchaseBuilder withLines(List<PurchaseLine> value) => PurchaseBuilder._(
     id: _id,
     purchasedAt: _purchasedAt,
+    supplier: _supplier,
     lines: value,
     deletedAt: _deletedAt,
   );
@@ -130,6 +207,7 @@ final class PurchaseBuilder {
   PurchaseBuilder deleted([DateTime? at]) => PurchaseBuilder._(
     id: _id,
     purchasedAt: _purchasedAt,
+    supplier: _supplier,
     lines: _lines,
     deletedAt: at ?? kTestNow,
   );
@@ -139,7 +217,7 @@ final class PurchaseBuilder {
     workspaceId: kTestWorkspaceId,
     purchasedAt: _purchasedAt,
     currency: kTestCurrency,
-    supplier: 'Metro',
+    supplier: _supplier,
     lines: _lines,
     createdAt: kTestNow,
     updatedAt: kTestNow,
@@ -156,6 +234,7 @@ final class RecipeBuilder {
     Decimal? portions,
     List<RecipeLine>? lines,
     Percentage? qFactor,
+    Percentage? targetFoodCost,
     Money? menuPrice,
   }) : _id = id,
        _name = name,
@@ -170,6 +249,7 @@ final class RecipeBuilder {
              ),
            ],
        _qFactor = qFactor,
+       _targetFoodCost = targetFoodCost,
        _menuPrice = menuPrice;
 
   final String _id;
@@ -177,6 +257,7 @@ final class RecipeBuilder {
   final Decimal _portions;
   final List<RecipeLine> _lines;
   final Percentage? _qFactor;
+  final Percentage? _targetFoodCost;
   final Money? _menuPrice;
 
   RecipeBuilder withName(String value) => RecipeBuilder._(
@@ -185,6 +266,7 @@ final class RecipeBuilder {
     portions: _portions,
     lines: _lines,
     qFactor: _qFactor,
+    targetFoodCost: _targetFoodCost,
     menuPrice: _menuPrice,
   );
 
@@ -194,6 +276,7 @@ final class RecipeBuilder {
     portions: Decimal.parse(value),
     lines: _lines,
     qFactor: _qFactor,
+    targetFoodCost: _targetFoodCost,
     menuPrice: _menuPrice,
   );
 
@@ -203,6 +286,7 @@ final class RecipeBuilder {
     portions: _portions,
     lines: value,
     qFactor: _qFactor,
+    targetFoodCost: _targetFoodCost,
     menuPrice: _menuPrice,
   );
 
@@ -212,6 +296,17 @@ final class RecipeBuilder {
     portions: _portions,
     lines: _lines,
     qFactor: value,
+    targetFoodCost: _targetFoodCost,
+    menuPrice: _menuPrice,
+  );
+
+  RecipeBuilder withTargetFoodCost(Percentage? value) => RecipeBuilder._(
+    id: _id,
+    name: _name,
+    portions: _portions,
+    lines: _lines,
+    qFactor: _qFactor,
+    targetFoodCost: value,
     menuPrice: _menuPrice,
   );
 
@@ -221,6 +316,7 @@ final class RecipeBuilder {
     portions: _portions,
     lines: _lines,
     qFactor: _qFactor,
+    targetFoodCost: _targetFoodCost,
     menuPrice: value,
   );
 
@@ -231,6 +327,7 @@ final class RecipeBuilder {
     portions: _portions,
     lines: _lines,
     qFactor: _qFactor,
+    targetFoodCost: _targetFoodCost,
     menuPrice: _menuPrice,
     createdAt: kTestNow,
     updatedAt: kTestNow,

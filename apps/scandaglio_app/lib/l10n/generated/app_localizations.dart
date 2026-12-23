@@ -368,8 +368,14 @@ abstract class AppLocalizations {
   /// Validation message when a line unit conflicts with the ingredient dimension.
   ///
   /// In en, this message translates to:
-  /// **'Selected unit does not match the ingredient measurement type.'**
+  /// **'Selected unit does not match the ingredient measurement type (set density or weight/piece to convert).'**
   String get validationUnitDimensionMismatch;
+
+  /// Validation message when ingredient density or average weight per piece is <= 0.
+  ///
+  /// In en, this message translates to:
+  /// **'Density and weight per piece must be greater than zero.'**
+  String get validationConversionFactorNotPositive;
 
   /// Validation message when a percentage is invalid.
   ///
@@ -490,6 +496,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Usable portion after trimming or peeling (100% = no waste, 90% = 10% trim). Prices come from Purchases.'**
   String get ingredientsYieldHelper;
+
+  /// Subheading for density and weight-per-piece fields in the ingredient form.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit conversions (optional)'**
+  String get ingredientsConversionsHeading;
+
+  /// Input label for ingredient density in grams per millilitre.
+  ///
+  /// In en, this message translates to:
+  /// **'Density (g/ml)'**
+  String get ingredientsDensityLabel;
+
+  /// Helper explaining ingredient density conversion.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets you mix g/kg and ml/l (e.g. olive oil 0.91).'**
+  String get ingredientsDensityHelper;
+
+  /// Input label for ingredient average weight per piece in grams.
+  ///
+  /// In en, this message translates to:
+  /// **'Average weight per piece (g/pc)'**
+  String get ingredientsGramsPerPieceLabel;
+
+  /// Helper explaining weight-per-piece conversion.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets you mix pc/dz and g/kg (e.g. egg 60).'**
+  String get ingredientsGramsPerPieceHelper;
+
+  /// Short pill displaying an ingredient's density in g/ml.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} g/ml'**
+  String ingredientsDensityBadge(String value);
+
+  /// Short pill displaying an ingredient's average weight per piece in grams.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} g/pc'**
+  String ingredientsPieceWeightBadge(String value);
+
+  /// Shows supplier names where an ingredient has been purchased.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought from: {suppliers}'**
+  String ingredientsSuppliersLabel(String suppliers);
+
+  /// Placeholder text inside the ingredients search bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, category or supplier…'**
+  String get ingredientsSearchHint;
+
+  /// Tooltip for clearing the search text field.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get ingredientsSearchClearTooltip;
+
+  /// Dropdown label for filtering ingredients by category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get ingredientsFilterCategoryLabel;
+
+  /// Option matching ingredients from every category.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get ingredientsFilterAllCategories;
+
+  /// Dropdown label for filtering ingredients by supplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get ingredientsFilterSupplierLabel;
+
+  /// Option matching ingredients from every supplier.
+  ///
+  /// In en, this message translates to:
+  /// **'All suppliers'**
+  String get ingredientsFilterAllSuppliers;
+
+  /// Button resetting search text, category, and supplier filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get ingredientsFilterClearAll;
+
+  /// Count of ingredients visible after filtering.
+  ///
+  /// In en, this message translates to:
+  /// **'{shown, plural, =1{Showing 1 of {total} ingredients} other{Showing {shown} of {total} ingredients}}'**
+  String ingredientsFilterResultsCount(int shown, int total);
+
+  /// Heading shown when active search/filters match zero ingredients.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching ingredients'**
+  String get ingredientsFilterEmptyTitle;
+
+  /// Explanation shown when active search/filters match zero ingredients.
+  ///
+  /// In en, this message translates to:
+  /// **'Try adjusting your search text, category, or supplier filter.'**
+  String get ingredientsFilterEmptyBody;
 
   /// Short badge showing ingredient yield percentage.
   ///
@@ -712,6 +826,18 @@ abstract class AppLocalizations {
   /// **'Q-factor % (blank = default {defaultPercent})'**
   String recipesQFactorLabel(String defaultPercent);
 
+  /// Label for recipe-specific target food cost override.
+  ///
+  /// In en, this message translates to:
+  /// **'Target food cost % (blank = default {defaultPercent})'**
+  String recipesTargetFoodCostLabel(String defaultPercent);
+
+  /// Short pill displaying a custom recipe target food cost percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Target {percent}'**
+  String recipesCardTargetBadge(String percent);
+
   /// Label for recipe menu price field.
   ///
   /// In en, this message translates to:
@@ -856,6 +982,17 @@ abstract class AppLocalizations {
   /// **'{qty} × {price}/{unit} usable'**
   String costingLineFormula(String qty, String price, String unit);
 
+  /// Live per-line cost formula showing cross-dimension unit conversion alongside the usable unit cost.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} (= {converted}) × {price}/{unit} usable'**
+  String costingLineConvertedFormula(
+    String qty,
+    String converted,
+    String price,
+    String unit,
+  );
+
   /// Short header label displayed at the top of live formula blocks.
   ///
   /// In en, this message translates to:
@@ -885,6 +1022,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suggest a selling price'**
   String get pricingSuggesterTitle;
+
+  /// Card title for adjusting a recipe's individual target food cost percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Target food cost % for this recipe'**
+  String get pricingRecipeTargetTitle;
+
+  /// Short explanation for per-recipe target food cost override.
+  ///
+  /// In en, this message translates to:
+  /// **'Override the restaurant default ({defaultPercent}) when this dish needs a different food cost goal.'**
+  String pricingRecipeTargetSubtitle(String defaultPercent);
+
+  /// Input field label for per-recipe target food cost percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe target food cost (%)'**
+  String get pricingRecipeTargetInputLabel;
+
+  /// Pill indicating the recipe uses a custom target food cost percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom: {percent}'**
+  String pricingRecipeTargetCustomBadge(String percent);
+
+  /// Pill indicating the recipe inherits the workspace default target food cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Default: {percent}'**
+  String pricingRecipeTargetDefaultBadge(String percent);
+
+  /// Button to persist a custom target food cost percentage on the recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Save target'**
+  String get pricingRecipeTargetSave;
+
+  /// Button to clear the custom target food cost and revert to workspace default.
+  ///
+  /// In en, this message translates to:
+  /// **'Use default ({defaultPercent})'**
+  String pricingRecipeTargetReset(String defaultPercent);
+
+  /// Snackbar shown after saving a per-recipe target food cost percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe target food cost updated.'**
+  String get pricingRecipeTargetSaved;
+
+  /// Snackbar shown after resetting a recipe's target food cost to the workspace default.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe now uses the workspace default target.'**
+  String get pricingRecipeTargetResetDone;
 
   /// Price suggester mode adding a chosen percentage on top of plate cost.
   ///

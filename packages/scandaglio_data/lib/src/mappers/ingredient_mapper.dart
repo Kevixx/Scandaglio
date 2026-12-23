@@ -19,6 +19,12 @@ final class IngredientMapper {
       category: row.category,
       dimension: dimension,
       yieldRate: Percentage.fromFraction(Decimal.parse(row.yieldFraction)),
+      densityGPerMl: row.densityGPerMl == null
+          ? null
+          : Decimal.parse(row.densityGPerMl!), // Checked non-null above.
+      gramsPerPiece: row.gramsPerPiece == null
+          ? null
+          : Decimal.parse(row.gramsPerPiece!), // Checked non-null above.
       createdAt: DateTime.parse(row.createdAt).toUtc(),
       updatedAt: DateTime.parse(row.updatedAt).toUtc(),
       deletedAt: row.deletedAt == null
@@ -35,6 +41,8 @@ final class IngredientMapper {
         category: Value(ingredient.category),
         dimension: Value(ingredient.dimension.name),
         yieldFraction: Value(ingredient.yieldRate.fraction.toString()),
+        densityGPerMl: Value(ingredient.densityGPerMl?.toString()),
+        gramsPerPiece: Value(ingredient.gramsPerPiece?.toString()),
         createdAt: Value(ingredient.createdAt.toUtc().toIso8601String()),
         updatedAt: Value(ingredient.updatedAt.toUtc().toIso8601String()),
         deletedAt: Value(ingredient.deletedAt?.toUtc().toIso8601String()),

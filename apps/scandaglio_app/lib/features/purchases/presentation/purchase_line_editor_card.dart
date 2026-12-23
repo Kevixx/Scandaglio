@@ -37,7 +37,7 @@ class PurchaseLineEditorCard extends StatelessWidget {
         .firstOrNull;
     final availableUnits = selected == null
         ? Unit.values
-        : selected.dimension.units;
+        : selected.allowedUnits;
     final currentUnit = availableUnits.contains(draft.unit)
         ? draft.unit
         : availableUnits.first;
@@ -115,9 +115,10 @@ class PurchaseLineEditorCard extends StatelessWidget {
             SelectOption(value: ing.id, label: ing.name),
         ],
         onChanged: (value) {
+          final changed = value != draft.ingredientId;
           final chosen = ingredients.where((i) => i.id == value).firstOrNull;
           draft.ingredientId = value;
-          if (chosen != null && !chosen.dimension.units.contains(draft.unit)) {
+          if (chosen != null && (changed || !chosen.acceptsUnit(draft.unit))) {
             draft.unit = defaultPackUnit(chosen.dimension);
           }
           onChanged();
@@ -186,14 +187,22 @@ class PurchaseLineEditorCard extends StatelessWidget {
       packSize: Quantity(size, draft.unit),
       totalPrice: Money(price, currency),
     );
-    final moneyFmt = MoneyFormatter(locale);
-    final formatted = moneyFmt.formatUnitCost(
-      line.unitCost,
-      ingredient.dimension,
-    );
     final qtyFmt = QuantityFormatter(locale, l10n);
+    final moneyFmt = MoneyFormatter(locale);
+    final canConvert =
+        draft.unit.dimension != ingredient.dimension &&
+        ingredient.acceptsUnit(draft.unit);
+    final baseQty = canConvert
+        ? ingredient.toBaseQuantity(line.totalQuantity)
+        : line.totalQuantity;
+    final unitCost = line.totalPrice.dividedBy(baseQty.amount);
+    final formatted = moneyFmt.formatUnitCost(unitCost, baseQty.dimension);
     final unitName = DomainLocalizer(l10n).unit(formatted.displayUnit);
-    return '${qtyFmt.formatFriendly(line.totalQuantity)} • '
+    final qtyText = canConvert
+        ? '${qtyFmt.formatFriendly(line.totalQuantity)} '
+              '(= ${qtyFmt.formatFriendly(baseQty)})'
+        : qtyFmt.formatFriendly(line.totalQuantity);
+    return '$qtyText • '
         '${l10n.purchasesUnitCostPreview(formatted.price, unitName)}';
   }
 

@@ -18,6 +18,7 @@ final class Recipe {
     required this.createdAt,
     required this.updatedAt,
     this.qFactor,
+    this.targetFoodCost,
     this.menuPrice,
     this.notes = '',
     this.deletedAt,
@@ -41,6 +42,10 @@ final class Recipe {
   /// Recipe-specific Q-factor; `null` uses the workspace default.
   final Percentage? qFactor;
 
+  /// Recipe-specific target food cost %; `null` uses the workspace default
+  /// (US-409).
+  final Percentage? targetFoodCost;
+
   /// Menu price of one portion **including VAT**; `null` when not priced.
   final Money? menuPrice;
 
@@ -59,6 +64,11 @@ final class Recipe {
   /// Whether this recipe has been deleted (soft-deleted).
   bool get isDeleted => deletedAt != null;
 
+  /// Effective target food cost % for this recipe, falling back to
+  /// [workspaceDefault] when no per-recipe target is set.
+  Percentage effectiveTargetFoodCost(Percentage workspaceDefault) =>
+      targetFoodCost ?? workspaceDefault;
+
   /// A copy deleted at [at].
   Recipe markDeleted(DateTime at) => Recipe(
     id: id,
@@ -67,6 +77,7 @@ final class Recipe {
     portions: portions,
     lines: lines,
     qFactor: qFactor,
+    targetFoodCost: targetFoodCost,
     menuPrice: menuPrice,
     notes: notes,
     createdAt: createdAt,
@@ -83,6 +94,7 @@ final class Recipe {
       other.portions == portions &&
       kListEquality.equals(other.lines, lines) &&
       other.qFactor == qFactor &&
+      other.targetFoodCost == targetFoodCost &&
       other.menuPrice == menuPrice &&
       other.notes == notes &&
       other.createdAt == createdAt &&
@@ -97,6 +109,7 @@ final class Recipe {
     portions,
     kListEquality.hash(lines),
     qFactor,
+    targetFoodCost,
     menuPrice,
     notes,
     createdAt,

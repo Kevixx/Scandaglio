@@ -134,7 +134,7 @@ class _RecipeHeroBar extends StatelessWidget {
     final analysis = snapshot.priceAnalysis;
     final overTarget =
         analysis != null &&
-        analysis.foodCost > snapshot.workspace.targetFoodCost;
+        analysis.foodCost > snapshot.effectiveTargetFoodCost;
 
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 14),

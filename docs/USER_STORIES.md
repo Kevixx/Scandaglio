@@ -14,10 +14,10 @@ Persona: **Chef/Owner** — runs a restaurant kitchen, buys groceries, writes re
 | Epic | Stories | Done |
 |---|---|---|
 | E0 Project foundation | 6 | 6 |
-| E1 Ingredients & units | 6 | 3 |
+| E1 Ingredients & units | 6 | 5 |
 | E2 Purchases / shopping list | 6 | 3 |
 | E3 Recipes | 7 | 3 |
-| E4 Costing & pricing | 8 | 6 |
+| E4 Costing & pricing | 9 | 7 |
 | E5 Stock & production planning | 6 | 2 |
 | E6 Menu & reports | 5 | 0 |
 | E7 Settings & localization | 5 | 5 |
@@ -44,8 +44,8 @@ Persona: **Chef/Owner** — runs a restaurant kitchen, buys groceries, writes re
 | US-101 | As a chef, I want to create/edit/delete an ingredient with name, category and base unit (g / ml / pc) so I can reuse it in purchases and recipes (blocking delete if still in use). | MVP | ✅ |
 | US-102 | As a chef, I want to set a **yield %** (trim/waste) per ingredient so recipe costs use the edible portion. | MVP | ✅ |
 | US-103 | As a chef, I want units converted automatically (kg↔g, l↔ml, dozen↔pc). | MVP | ✅ |
-| US-104 | As a chef, I want to set density (g/ml) or average weight per piece so I can mix volume, mass and count. | NEXT | ⬜ |
-| US-105 | As a chef, I want to search and filter ingredients by name/category/supplier. | NEXT | ⬜ |
+| US-104 | As a chef, I want to set density (g/ml) or average weight per piece so I can mix volume, mass and count. | NEXT | ✅ |
+| US-105 | As a chef, I want to search and filter ingredients by name/category/supplier. | NEXT | ✅ |
 | US-106 | As a chef, I want to mark allergens (EU 14) on ingredients so recipes inherit them. | LATER | ⬜ |
 
 **Acceptance (US-102):** yield must be > 0 % and ≤ 100 %; default 100 %; EP cost = AP cost ÷ yield (see `DOMAIN.md`).
@@ -89,6 +89,7 @@ Persona: **Chef/Owner** — runs a restaurant kitchen, buys groceries, writes re
 | US-406 | As a chef, I want suggested prices rounded to a chosen ending (.00 / .50 / .90). | NEXT | ⬜ |
 | US-407 | As a chef, I want recipe costs to update automatically when a new purchase changes an ingredient price, with a "cost changed" badge. | NEXT | ⬜ |
 | US-408 | As a chef, I want clear in-app explanations of how Ingredients, Purchases, Recipes and every formula work. | MVP | ✅ |
+| US-409 | As a chef, I want to set a custom target food cost % per recipe (overriding the workspace default) so each dish is judged and priced against its own goal. | NEXT | ✅ |
 
 **Acceptance (US-403/404):** results match the worked example in `DOMAIN.md` to the cent.
 

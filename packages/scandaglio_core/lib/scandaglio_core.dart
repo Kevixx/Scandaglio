@@ -16,6 +16,8 @@ export 'src/costing/unit_cost_resolver.dart';
 export 'src/costing/weighted_average_strategy.dart';
 export 'src/ingredients/delete_ingredient.dart';
 export 'src/ingredients/ingredient.dart';
+export 'src/ingredients/ingredient_filter.dart';
+export 'src/ingredients/ingredient_query.dart';
 export 'src/ingredients/ingredient_reader.dart';
 export 'src/ingredients/ingredient_repository.dart';
 export 'src/ingredients/ingredient_validator.dart';

@@ -34,13 +34,20 @@ class ScandaglioDatabase extends _$ScandaglioDatabase {
   ScandaglioDatabase(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
       await _createIndexes();
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(ingredientsTable, ingredientsTable.densityGPerMl);
+        await m.addColumn(ingredientsTable, ingredientsTable.gramsPerPiece);
+        await m.addColumn(recipesTable, recipesTable.targetFoodCostFraction);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

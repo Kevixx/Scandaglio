@@ -38,6 +38,19 @@ class _PriceSuggesterCardState extends ConsumerState<PriceSuggesterCard> {
   );
 
   @override
+  void didUpdateWidget(covariant PriceSuggesterCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_mode == _PricingMode.foodCost &&
+        (oldWidget.snapshot.recipe.id != widget.snapshot.recipe.id ||
+            oldWidget.snapshot.effectiveTargetFoodCost !=
+                widget.snapshot.effectiveTargetFoodCost)) {
+      _targetController.text = const PercentageFormatter(
+        'en',
+      ).formatEditable(widget.snapshot.effectiveTargetFoodCost);
+    }
+  }
+
+  @override
   void dispose() {
     _targetController.dispose();
     super.dispose();
@@ -162,12 +175,11 @@ class _PriceSuggesterCardState extends ConsumerState<PriceSuggesterCard> {
   }
 
   void _switchMode(_PricingMode mode) {
-    final ws = widget.snapshot.workspace;
     final defaultValue = switch (mode) {
       _PricingMode.addPercent => '200',
       _PricingMode.foodCost => const PercentageFormatter(
         'en',
-      ).formatEditable(ws.targetFoodCost),
+      ).formatEditable(widget.snapshot.effectiveTargetFoodCost),
     };
     setState(() {
       _mode = mode;

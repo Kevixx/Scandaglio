@@ -1,4 +1,5 @@
 import 'package:decimal/decimal.dart';
+import 'package:scandaglio_core/src/ingredients/ingredient.dart';
 import 'package:scandaglio_core/src/production/ingredient_production_status.dart';
 import 'package:scandaglio_core/src/production/production_plan.dart';
 import 'package:scandaglio_core/src/recipes/recipe.dart';
@@ -18,11 +19,16 @@ final class PortionPlanner {
   const PortionPlanner();
 
   /// Plans production of [recipe] given [availableEp] stock per ingredient.
+  ///
+  /// Pass [ingredientsById] so recipe lines written in cross-dimension units
+  /// (e.g. grams of an egg measured by count) convert into each ingredient's
+  /// base stock unit (US-104).
   ProductionPlan plan({
     required Recipe recipe,
     required Map<String, Quantity> availableEp,
+    Map<String, Ingredient> ingredientsById = const {},
   }) {
-    final perPortion = _neededPerPortionByIngredient(recipe);
+    final perPortion = _neededPerPortionByIngredient(recipe, ingredientsById);
     if (perPortion.isEmpty) {
       return ProductionPlan(maxPortions: 0, ingredients: const []);
     }
@@ -33,8 +39,10 @@ final class PortionPlanner {
 
     for (final entry in perPortion.entries) {
       final needed = entry.value;
-      final available =
-          availableEp[entry.key]?.toBase() ?? Quantity.zero(needed.dimension);
+      final stock = availableEp[entry.key]?.toBase();
+      final available = stock != null && stock.dimension == needed.dimension
+          ? stock
+          : Quantity.zero(needed.dimension);
       availables[entry.key] = available;
       final ratio = available.ratioTo(needed);
       ratios[entry.key] = ratio;
@@ -66,12 +74,23 @@ final class PortionPlanner {
     return ProductionPlan(maxPortions: maxPortions, ingredients: statuses);
   }
 
-  Map<String, Quantity> _neededPerPortionByIngredient(Recipe recipe) {
+  Map<String, Quantity> _neededPerPortionByIngredient(
+    Recipe recipe,
+    Map<String, Ingredient> ingredientsById,
+  ) {
     final totals = <String, Quantity>{};
     for (final line in recipe.lines) {
-      final base = line.quantity.toBase();
+      final ingredient = ingredientsById[line.ingredientId];
+      final base =
+          ingredient != null && ingredient.acceptsUnit(line.quantity.unit)
+          ? ingredient.toBaseQuantity(line.quantity)
+          : line.quantity.toBase();
       final existing = totals[line.ingredientId];
-      totals[line.ingredientId] = existing == null ? base : existing + base;
+      if (existing == null) {
+        totals[line.ingredientId] = base;
+      } else if (existing.dimension == base.dimension) {
+        totals[line.ingredientId] = existing + base;
+      }
     }
     return {
       for (final entry in totals.entries)

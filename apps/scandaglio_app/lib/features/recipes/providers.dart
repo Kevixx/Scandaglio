@@ -21,6 +21,14 @@ final class RecipeSnapshot {
   final RecipeCost cost;
   final ProductionPlan productionPlan;
   final PriceAnalysis? priceAnalysis;
+
+  /// Effective target food cost % for [recipe] (custom override or workspace
+  /// default).
+  Percentage get effectiveTargetFoodCost =>
+      recipe.effectiveTargetFoodCost(workspace.targetFoodCost);
+
+  /// Whether [recipe] overrides the workspace default target food cost %.
+  bool get hasCustomTargetFoodCost => recipe.targetFoodCost != null;
 }
 
 /// Derives [RecipeSnapshot] for the recipe with the given id using pure domain
@@ -56,6 +64,7 @@ final ProviderFamily<RecipeSnapshot?, String> recipeSnapshotProvider =
           .plan(
             recipe: recipe,
             availableEp: availableEp,
+            ingredientsById: ingredientsById,
           );
       final menuPrice = recipe.menuPrice;
       final analysis = menuPrice == null
