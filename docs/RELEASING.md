@@ -16,6 +16,13 @@ Add two repository secrets in GitHub (**Settings → Secrets and variables → A
 
 `.github/workflows/release.yml` injects them via `--dart-define` into both the macOS `.dmg` and iOS `.ipa` builds (zero secrets committed to git).
 
+### Email confirmation landing page (GitHub Pages)
+
+[`.github/workflows/pages.yml`](../.github/workflows/pages.yml) deploys `site/index.html` to `https://kevixx.github.io/Scandaglio/` (bilingual EN/IT *"Email confirmed — open Scandaglio"* page).
+
+1. In GitHub **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**.
+2. In **Supabase Dashboard → Authentication → URL Configuration**, set **Site URL** to `https://kevixx.github.io/Scandaglio/`.
+
 For local Linux testing on Omarchy, copy `.env.example` to git-ignored `.env` and switch between **local test**, **offline**, and **production Supabase** using `SCANDAGLIO_ENV` or `./scripts/run-dev.sh`:
 
 ```bash

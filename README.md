@@ -114,6 +114,8 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 ## Changelog
 
 ### 2026-12-24
+- **Email confirmation landing page (`site/index.html` + GitHub Pages):**
+  - Added a bilingual (EN/IT, Light/Dark) confirmation page at `site/index.html` deployed via [`.github/workflows/pages.yml`](.github/workflows/pages.yml) to `https://kevixx.github.io/Scandaglio/` for Supabase Auth `Site URL` redirects (replacing the default `localhost:3000` redirect).
 - **Adjustable text size multiplier & mobile navigation polish (`US-706`):**
   - Added a persisted per-device **Text size / Dimensione testo** multiplier (`0.9×`–`1.6×` with `1×` / `1.15×` / `1.3×` / `1.5×` quick presets, `−`/`+` steppers, slider, Reset, and live dish preview) in **Settings → Appearance**, multiplying the OS accessibility `TextScaler` app-wide in `ScandaglioApp`.
   - Replaced stock Material `NavigationBar` on phone widths with centered, single-line `MobileBottomNavBar` (level pill indicators, clamped tab scaling, concise `Guide`/`Guida` label) so Italian labels (`Impostazioni`, `Guida`) stay centered and never wrap mid-word.

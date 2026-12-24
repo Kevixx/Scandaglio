@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scandaglio — Email Confirmed</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='15' fill='%23C4532D'/%3E%3Cpath d='M15.5 39A18 18 0 1 1 48.5 39' fill='none' stroke='%23fff' stroke-opacity='.34' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M21 35A12 12 0 1 1 43 35' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cline x1='32' y1='15.5' x2='32' y2='38.5' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='14' r='2.6' fill='%23fff'/%3E%3Cpath d='M32 37.5L38.8 45.2 32 52.8 25.2 45.2Z' fill='%23fff'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --canvas: #f7f5f0;
+        --surface: #ffffff;
+        --surface-subtle: #f3f0e9;
+        --border: #e3ded5;
+        --ink: #1a1917;
+        --ink-muted: #66615a;
+        --accent: #c4532d;
+        --accent-soft: #fbece6;
+        --positive: #1e7a4a;
+        --positive-soft: #e7f5ed;
+        --warning: #b45309;
+        --warning-soft: #fef3c7;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --canvas: #121110;
+          --surface: #1d1b19;
+          --surface-subtle: #252320;
+          --border: #33302b;
+          --ink: #edeae3;
+          --ink-muted: #a09a90;
+          --accent: #d96b43;
+          --accent-soft: #2e1e18;
+          --positive: #4ca877;
+          --positive-soft: #16271f;
+          --warning: #d99b38;
+          --warning-soft: #2b2214;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: var(--canvas);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "IBM Plex Sans", "Segoe UI",
+          Roboto, sans-serif;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      main {
+        width: 100%;
+        max-width: 440px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 32px 28px 26px;
+      }
+
+      .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-name {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .lang-switch {
+        display: inline-flex;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 3px;
+        gap: 2px;
+      }
+
+      .lang-switch button {
+        border: 0;
+        background: transparent;
+        color: var(--ink-muted);
+        font: 600 12px/1 inherit;
+        padding: 6px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .lang-switch button[aria-pressed="true"] {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 14px;
+        background: var(--positive-soft);
+        color: var(--positive);
+      }
+
+      .status-badge.is-warning {
+        background: var(--warning-soft);
+        color: var(--warning);
+      }
+
+      h1 {
+        margin: 0 0 10px;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+      }
+
+      p {
+        margin: 0 0 16px;
+        font-size: 15px;
+        color: var(--ink-muted);
+      }
+
+      .steps {
+        margin: 18px 0 0;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        font-size: 14px;
+        color: var(--ink);
+      }
+
+      .steps ol {
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      .steps li + li {
+        margin-top: 6px;
+      }
+
+      footer {
+        margin-top: 22px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12.5px;
+        color: var(--ink-muted);
+      }
+
+      footer a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      footer a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="top-bar">
+        <div class="brand">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 64 64"
+            width="36"
+            height="36"
+            role="img"
+            aria-label="Scandaglio"
+          >
+            <defs>
+              <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#D4653F" />
+                <stop offset="100%" stop-color="#A84321" />
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)" />
+            <path
+              d="M 15.5 39 A 18 18 0 1 1 48.5 39"
+              fill="none"
+              stroke="#FFFFFF"
+              stroke-opacity="0.34"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+            <path
+              d="M 21 35 A 12 12 0 1 1 43 35"
+              fill="none"
+              stroke="#FFFFFF"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+            <line
+              x1="28.5"
+              y1="22.5"
+              x2="35.5"
+              y2="22.5"
+              stroke="#FFFFFF"
+              stroke-opacity="0.85"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+            <line
+              x1="29.8"
+              y1="28.5"
+              x2="34.2"
+              y2="28.5"
+              stroke="#FFFFFF"
+              stroke-opacity="0.65"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+            <line
+              x1="32"
+              y1="15.5"
+              x2="32"
+              y2="38.5"
+              stroke="#FFFFFF"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            />
+            <circle cx="32" cy="14" r="2.6" fill="#FFFFFF" />
+            <path
+              d="M 32 37.5 L 38.8 45.2 L 32 52.8 L 25.2 45.2 Z"
+              fill="#FFFFFF"
+            />
+            <circle cx="32" cy="45.2" r="2.1" fill="#B54925" />
+          </svg>
+          <span class="brand-name">Scandaglio</span>
+        </div>
+
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button id="btn-en" type="button" aria-pressed="true">EN</button>
+          <button id="btn-it" type="button" aria-pressed="false">IT</button>
+        </div>
+      </div>
+
+      <div id="badge" class="status-badge">
+        <span id="badge-icon" aria-hidden="true">✓</span>
+        <span id="badge-text"></span>
+      </div>
+
+      <h1 id="title"></h1>
+      <p id="body"></p>
+
+      <div class="steps">
+        <ol id="steps-list"></ol>
+      </div>
+
+      <footer>
+        <span id="footer-note"></span>
+        <a href="https://github.com/Kevixx/Scandaglio" rel="noopener">GitHub</a>
+      </footer>
+    </main>
+
+    <script>
+      const copy = {
+        en: {
+          pageTitle: "Scandaglio — Email Confirmed",
+          okBadge: "Verified",
+          okTitle: "Email confirmed",
+          okBody:
+            "Your Scandaglio account is ready. You can close this page and return to the app to sign in and sync your recipes across iPhone, Mac, and Linux.",
+          okSteps: [
+            "Open Scandaglio on your device.",
+            "Go to Settings → Account & cloud sync.",
+            "Sign in with your email and password.",
+          ],
+          errBadge: "Link expired or already used",
+          errTitle: "Couldn't verify this link",
+          errBody:
+            "This confirmation link may have expired or already been used. Try signing in inside Scandaglio — if your account was already confirmed, sign-in will work right away.",
+          errSteps: [
+            "Open Scandaglio → Settings → Account & cloud sync.",
+            "Try signing in with your email and password.",
+            "If prompted, request a fresh confirmation email.",
+          ],
+          footer: "You can safely close this tab.",
+        },
+        it: {
+          pageTitle: "Scandaglio — Email confermata",
+          okBadge: "Verificato",
+          okTitle: "Email confermata",
+          okBody:
+            "Il tuo account Scandaglio è pronto. Puoi chiudere questa pagina e tornare nell'app per accedere e sincronizzare le ricette tra iPhone, Mac e Linux.",
+          okSteps: [
+            "Apri Scandaglio sul tuo dispositivo.",
+            "Vai in Impostazioni → Account e sincronizzazione cloud.",
+            "Accedi con la tua email e password.",
+          ],
+          errBadge: "Link scaduto o già usato",
+          errTitle: "Impossibile verificare questo link",
+          errBody:
+            "Il link di conferma potrebbe essere scaduto o già stato utilizzato. Prova ad accedere in Scandaglio: se l'account è già stato confermato, l'accesso funzionerà subito.",
+          errSteps: [
+            "Apri Scandaglio → Impostazioni → Account e sincronizzazione cloud.",
+            "Prova ad accedere con la tua email e password.",
+            "Se richiesto, invia una nuova email di conferma.",
+          ],
+          footer: "Puoi chiudere questa scheda.",
+        },
+      };
+
+      const rawHash = window.location.hash.replace(/^#/, "");
+      const hashParams = new URLSearchParams(rawHash);
+      const queryParams = new URLSearchParams(window.location.search);
+      const hasError =
+        Boolean(hashParams.get("error")) || Boolean(queryParams.get("error"));
+
+      // Clear any auth tokens from the URL bar once parsed.
+      if (window.location.hash || window.location.search) {
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+
+      let lang = (navigator.language || "en").toLowerCase().startsWith("it")
+        ? "it"
+        : "en";
+
+      function render() {
+        const t = copy[lang];
+        document.documentElement.lang = lang;
+        document.title = t.pageTitle;
+
+        const badge = document.getElementById("badge");
+        badge.classList.toggle("is-warning", hasError);
+        document.getElementById("badge-icon").textContent = hasError ? "!" : "✓";
+        document.getElementById("badge-text").textContent = hasError
+          ? t.errBadge
+          : t.okBadge;
+        document.getElementById("title").textContent = hasError
+          ? t.errTitle
+          : t.okTitle;
+        document.getElementById("body").textContent = hasError
+          ? t.errBody
+          : t.okBody;
+
+        const list = document.getElementById("steps-list");
+        list.replaceChildren();
+        for (const step of hasError ? t.errSteps : t.okSteps) {
+          const li = document.createElement("li");
+          li.textContent = step;
+          list.appendChild(li);
+        }
+
+        document.getElementById("footer-note").textContent = t.footer;
+        document
+          .getElementById("btn-en")
+          .setAttribute("aria-pressed", String(lang === "en"));
+        document
+          .getElementById("btn-it")
+          .setAttribute("aria-pressed", String(lang === "it"));
+      }
+
+      document.getElementById("btn-en").addEventListener("click", () => {
+        lang = "en";
+        render();
+      });
+      document.getElementById("btn-it").addEventListener("click", () => {
+        lang = "it";
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
