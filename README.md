@@ -27,7 +27,7 @@ Restaurant-grade **food costing** built around a fast, direct **dish food cost c
 | Local database (`scandaglio_data` — Drift SQLite, Liskov contracts) | ✅ Done |
 | Flutter UI (`scandaglio_app` — redesigned Light/Dark culinary theme, EN + IT) | ✅ Done |
 | Italian localization (`app_it.arb`, runtime EN/IT switcher) | ✅ Done |
-| macOS / iOS signed builds | ⬜ Next |
+| macOS / iOS builds (GitHub Actions `.dmg` + SideStore `.ipa`) | ✅ Automated (`v0.1.0`) |
 | Sync between devices (PowerSync + Supabase) | ⬜ Later |
 
 Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (33/60 stories done — all MVP stories + Italian + theme switcher + E1 unit conversions & filtering + per-recipe target food cost % + automated macOS/iOS CI releases complete).
@@ -56,8 +56,8 @@ Formulas and worked example: [`docs/DOMAIN.md`](docs/DOMAIN.md)
 | Platform | Role | Status |
 |---|---|---|
 | Linux (Omarchy / Hyprland) | Development & testing | ✅ Builds & runs |
-| macOS | Production | 🟨 Runner scaffolded (build on macOS/Xcode) |
-| iOS / iPadOS | Next | 🟨 Runner scaffolded (build on macOS/Xcode) |
+| macOS | Production | ✅ CI `.dmg` + `update-scandaglio` |
+| iOS / iPadOS | Next | ✅ CI `.ipa` + SideStore `apps.json` (verified on iPhone) |
 | Android, Windows | Open for later | 🟨 Runners scaffolded |
 
 ## Tech stack
@@ -114,6 +114,9 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 ## Changelog
 
 ### 2026-12-23
+- **Fix SideStore custom URL scheme launch (`go_router` fallback) & zero-dependency macOS updater:**
+  - Updated `createAppRouter` to redirect custom URL schemes (such as SideStore's `sidestore-<bundleId>:///` launcher URL), `/`, and unknown paths to `/recipes` instead of showing GoRouter's unstyled "Page Not Found" screen; disabled `FlutterDeepLinkingEnabled` in `ios/Runner/Info.plist`; added regression widget tests in `test/app/app_router_test.dart`.
+  - Updated `scripts/update-scandaglio.sh` to fall back to built-in macOS `curl` (no Homebrew/`gh` required for public releases) and fall back to `~/Applications` when `/Applications` is not writable.
 - **Automated zero-cost macOS & iOS release pipeline (`US-905`):**
   - Added [`.github/workflows/release.yml`](.github/workflows/release.yml) triggered by `v*` tags (and manual dispatch) to build deep ad-hoc-signed `Scandaglio-macOS.dmg`, unsigned `Scandaglio-iOS-unsigned.ipa`, and auto-generated SideStore/AltStore `apps.json` feed.
   - Updated iOS display name (`Info.plist`) to `Scandaglio`, configured macOS `Release.entitlements` for direct unsigned updates + network client access, and generated full macOS/iOS AppIcon sets from `scandaglio_logo.svg` (`scripts/generate-icons.sh`).

@@ -19,25 +19,29 @@ You can also test a build without creating a GitHub Release via **Actions → Re
 
 ## 2. Install & update on MacBook
 
-One-time setup on MacBook:
+No Homebrew or `gh` required while the repo is public (`update-scandaglio` uses built-in `curl`, or `gh` automatically if installed & signed in for private repos).
+
+One-time setup on MacBook (run in Terminal under your normal macOS user account):
 
 ```bash
-brew install gh
-gh auth login
-
 mkdir -p ~/.local/bin
-cp scripts/update-scandaglio.sh ~/.local/bin/update-scandaglio
+curl -fsSL https://raw.githubusercontent.com/Kevixx/Scandaglio/main/scripts/update-scandaglio.sh \
+  -o ~/.local/bin/update-scandaglio
 chmod +x ~/.local/bin/update-scandaglio
+touch ~/.zshrc
+grep -qxF 'export PATH="$HOME/.local/bin:$PATH"' ~/.zshrc || \
+  echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
 ```
 
-Ensure `~/.local/bin` is on your `PATH`, then whenever you ship a tag:
+Whenever you ship a new tag:
 
 ```bash
 update-scandaglio          # latest release
 update-scandaglio v0.2.0   # specific tag
 ```
 
-Your local SQLite database lives in `~/Library/Application Support/com.scandaglio.scandaglioApp/` (outside `/Applications/Scandaglio.app`), so updates always preserve your data.
+Your local SQLite database lives in `~/Library/Application Support/com.scandaglio.scandaglioApp/` (outside `Scandaglio.app`), so updates always preserve your data.
 
 ---
 
