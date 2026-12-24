@@ -10,8 +10,9 @@ import 'package:scandaglio_data/scandaglio_data.dart';
 
 enum _AuthMode { signIn, signUp }
 
-/// Account sign-in/sign-up, sync status, manual Sync Now trigger, and optional
-/// Supabase connection panel displayed inside Settings (US-802/803).
+/// Account sign-in/sign-up, sync status, and manual Sync Now card displayed
+/// inside Settings (US-802/803). Connection credentials come strictly from
+/// `.env` / `--dart-define` (never shown as developer inputs in the UI).
 class AccountSyncCard extends ConsumerStatefulWidget {
   const AccountSyncCard({super.key});
 
@@ -22,13 +23,10 @@ class AccountSyncCard extends ConsumerStatefulWidget {
 class _AccountSyncCardState extends ConsumerState<AccountSyncCard> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _urlController = TextEditingController();
-  final _keyController = TextEditingController();
 
   _AuthMode _mode = _AuthMode.signIn;
   bool _obscurePassword = true;
   bool _submitting = false;
-  bool _seededServerFields = false;
   String? _errorMessage;
   String? _infoMessage;
 
@@ -36,8 +34,6 @@ class _AccountSyncCardState extends ConsumerState<AccountSyncCard> {
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
-    _urlController.dispose();
-    _keyController.dispose();
     super.dispose();
   }
 
@@ -45,27 +41,28 @@ class _AccountSyncCardState extends ConsumerState<AccountSyncCard> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.
     final status = ref.watch(cloudSyncProvider);
-    final config = ref.read(cloudSyncProvider.notifier).activeConfig;
-    if (!_seededServerFields && config.isConfigured) {
-      _seededServerFields = true;
-      _urlController.text = config.url;
-      _keyController.text = config.publishableKey;
-    }
 
     return SectionCard(
       title: l10n.syncCardTitle,
       trailing: _SyncStatusPill(status: status),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (status.isSignedIn)
-            _buildSignedInBody(context, l10n, status)
-          else
-            _buildSignedOutBody(context, l10n, status),
-          const SizedBox(height: 12),
-          _buildServerConfigSection(context, l10n, status, config),
-        ],
-      ),
+      child: status.isSignedIn
+          ? _buildSignedInBody(context, l10n, status)
+          : status.isConfigured
+          ? _buildSignedOutBody(context, l10n)
+          : _buildNotConfiguredBody(context, l10n),
+    );
+  }
+
+  Widget _buildNotConfiguredBody(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
+    final p = AppPalette.of(context);
+    return _NoticeBox(
+      message: l10n.syncNotEnabledNotice,
+      icon: Icons.cloud_off_outlined,
+      background: p.surfaceSubtle,
+      foreground: p.inkMuted,
     );
   }
 
@@ -152,7 +149,6 @@ class _AccountSyncCardState extends ConsumerState<AccountSyncCard> {
   Widget _buildSignedOutBody(
     BuildContext context,
     AppLocalizations l10n,
-    SyncStatus status,
   ) {
     final p = AppPalette.of(context);
     return Column(
@@ -231,7 +227,7 @@ class _AccountSyncCardState extends ConsumerState<AccountSyncCard> {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: FilledButton(
-            onPressed: _submitting || !status.isConfigured ? null : _submitAuth,
+            onPressed: _submitting ? null : _submitAuth,
             child: _submitting
                 ? const SizedBox(
                     width: 18,
@@ -246,74 +242,6 @@ class _AccountSyncCardState extends ConsumerState<AccountSyncCard> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildServerConfigSection(
-    BuildContext context,
-    AppLocalizations l10n,
-    SyncStatus status,
-    SyncConfig config,
-  ) {
-    final p = AppPalette.of(context);
-    final host = Uri.tryParse(config.url)?.host ?? '';
-    final subtitle = status.isConfigured && host.isNotEmpty
-        ? l10n.syncServerConfiguredNote(host)
-        : l10n.syncServerNotConfiguredNote;
-
-    return Material(
-      color: p.surfaceSubtle,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: p.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: ExpansionTile(
-        initiallyExpanded: !status.isConfigured,
-        tilePadding: const EdgeInsetsDirectional.symmetric(
-          horizontal: 14,
-          vertical: 2,
-        ),
-        childrenPadding: const EdgeInsetsDirectional.fromSTEB(14, 0, 14, 14),
-        title: Text(
-          l10n.syncServerConfigTitle,
-          style: Theme.of(
-            context,
-          ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
-        ),
-        subtitle: Text(
-          subtitle,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        children: [
-          TextField(
-            controller: _urlController,
-            keyboardType: TextInputType.url,
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              labelText: l10n.syncServerUrlLabel,
-              hintText: 'https://your-project.supabase.co',
-            ),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: _keyController,
-            textInputAction: TextInputAction.done,
-            decoration: InputDecoration(
-              labelText: l10n.syncServerKeyLabel,
-              hintText: 'sb_publishable_...',
-            ),
-          ),
-          const SizedBox(height: 10),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton(
-              onPressed: _saveServerConfig,
-              child: Text(l10n.syncServerSaveButton),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -376,20 +304,6 @@ class _AccountSyncCardState extends ConsumerState<AccountSyncCard> {
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(SnackBar(content: Text(l10n.syncSignedOutSnack)));
-  }
-
-  Future<void> _saveServerConfig() async {
-    final l10n = AppLocalizations.of(context)!; // App always installs l10n.
-    final cfg = SyncConfig(
-      url: _urlController.text.trim(),
-      publishableKey: _keyController.text.trim(),
-    );
-    if (!cfg.isConfigured) {
-      setState(() => _errorMessage = l10n.syncServerInvalidUrl);
-      return;
-    }
-    setState(() => _errorMessage = null);
-    await ref.read(cloudSyncProvider.notifier).saveCustomConfig(cfg);
   }
 
   String _localizeAuthFailure(AppLocalizations l10n, AuthFailureCode code) =>

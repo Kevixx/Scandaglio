@@ -1228,29 +1228,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'Disconnesso. I dati locali restano su questo dispositivo.';
 
   @override
-  String get syncServerConfigTitle => 'Connessione Supabase';
-
-  @override
-  String syncServerConfiguredNote(String host) {
-    return 'Connesso a $host';
-  }
-
-  @override
-  String get syncServerNotConfiguredNote =>
-      'Inserisci l\'URL del progetto Supabase e la chiave pubblicabile per attivare la sincronizzazione cloud.';
-
-  @override
-  String get syncServerUrlLabel => 'URL progetto Supabase';
-
-  @override
-  String get syncServerKeyLabel => 'Chiave pubblicabile';
-
-  @override
-  String get syncServerSaveButton => 'Salva connessione';
-
-  @override
-  String get syncServerInvalidUrl =>
-      'Inserisci un URL progetto Supabase https:// valido e una chiave pubblicabile.';
+  String get syncNotEnabledNotice =>
+      'La sincronizzazione cloud non è attiva in questa build. Ricette, ingredienti e acquisti restano salvati localmente su questo dispositivo.';
 
   @override
   String get syncAuthInvalidCredentials => 'Email o password errati.';

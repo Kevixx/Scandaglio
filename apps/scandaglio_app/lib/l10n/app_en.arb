@@ -1628,38 +1628,9 @@
   "@syncSignedOutSnack": {
     "description": "Snackbar shown after signing out."
   },
-  "syncServerConfigTitle": "Supabase connection",
-  "@syncServerConfigTitle": {
-    "description": "Section title for viewing or overriding the Supabase project URL and key."
-  },
-  "syncServerConfiguredNote": "Connected to {host}",
-  "@syncServerConfiguredNote": {
-    "description": "Subtitle displaying the host of the configured Supabase project.",
-    "placeholders": {
-      "host": {
-        "type": "String"
-      }
-    }
-  },
-  "syncServerNotConfiguredNote": "Enter your Supabase project URL and publishable key to enable cloud sync on this build.",
-  "@syncServerNotConfiguredNote": {
-    "description": "Hint displayed when no compile-time or saved Supabase config is present."
-  },
-  "syncServerUrlLabel": "Supabase Project URL",
-  "@syncServerUrlLabel": {
-    "description": "Input label for the Supabase project URL."
-  },
-  "syncServerKeyLabel": "Publishable key",
-  "@syncServerKeyLabel": {
-    "description": "Input label for the Supabase publishable API key."
-  },
-  "syncServerSaveButton": "Save connection",
-  "@syncServerSaveButton": {
-    "description": "Button label to persist a custom Supabase URL and publishable key."
-  },
-  "syncServerInvalidUrl": "Enter a valid https:// Supabase project URL and publishable key.",
-  "@syncServerInvalidUrl": {
-    "description": "Validation error when the entered Supabase URL or key is invalid."
+  "syncNotEnabledNotice": "Cloud sync is not enabled in this build. Your recipes, ingredients, and purchases stay saved locally on this device.",
+  "@syncNotEnabledNotice": {
+    "description": "Calm notice displayed when the app was built without cloud sync environment variables."
   },
   "syncAuthInvalidCredentials": "Incorrect email or password.",
   "@syncAuthInvalidCredentials": {

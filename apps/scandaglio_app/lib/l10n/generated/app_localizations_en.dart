@@ -1216,29 +1216,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Signed out. Your local data stays on this device.';
 
   @override
-  String get syncServerConfigTitle => 'Supabase connection';
-
-  @override
-  String syncServerConfiguredNote(String host) {
-    return 'Connected to $host';
-  }
-
-  @override
-  String get syncServerNotConfiguredNote =>
-      'Enter your Supabase project URL and publishable key to enable cloud sync on this build.';
-
-  @override
-  String get syncServerUrlLabel => 'Supabase Project URL';
-
-  @override
-  String get syncServerKeyLabel => 'Publishable key';
-
-  @override
-  String get syncServerSaveButton => 'Save connection';
-
-  @override
-  String get syncServerInvalidUrl =>
-      'Enter a valid https:// Supabase project URL and publishable key.';
+  String get syncNotEnabledNotice =>
+      'Cloud sync is not enabled in this build. Your recipes, ingredients, and purchases stay saved locally on this device.';
 
   @override
   String get syncAuthInvalidCredentials => 'Incorrect email or password.';

@@ -292,20 +292,58 @@ void main() {
     );
 
     testWidgets(
-      'supports Italian locale, manual server config, and email confirmation',
+      'supports Italian locale, unconfigured build notice, and email '
+      'confirmation',
       (tester) async {
         tester.view.physicalSize = const Size(1280, 900);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        final db = ScandaglioDatabase(
+        final unconfiguredDb = ScandaglioDatabase(
           DatabaseConnection(
             NativeDatabase.memory(),
             closeStreamsSynchronously: true,
           ),
         );
 
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              databaseProvider.overrideWithValue(unconfiguredDb),
+              syncDatabaseProvider.overrideWithValue(unconfiguredDb),
+              initialPreferencesProvider.overrideWithValue(
+                const AppPreferences(locale: Locale('it')),
+              ),
+              initialSyncConfigProvider.overrideWithValue(SyncConfig.empty),
+            ],
+            child: const ScandaglioApp(initialLocation: '/settings'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.drag(find.byType(ListView).last, const Offset(0, -1000));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Account e sincronizzazione cloud'), findsOneWidget);
+        expect(find.text('Solo locale'), findsOneWidget);
+        expect(
+          find.textContaining('sincronizzazione cloud non è attiva'),
+          findsOneWidget,
+        );
+        expect(find.text('Connessione Supabase'), findsNothing);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        await unconfiguredDb.close();
+
+        // Configured build shows clean Create account flow & confirmation box.
+        final db = ScandaglioDatabase(
+          DatabaseConnection(
+            NativeDatabase.memory(),
+            closeStreamsSynchronously: true,
+          ),
+        );
         final gateway = _FakeGateway(requireEmailConfirmation: true);
 
         await tester.pumpWidget(
@@ -316,7 +354,12 @@ void main() {
               initialPreferencesProvider.overrideWithValue(
                 const AppPreferences(locale: Locale('it')),
               ),
-              initialSyncConfigProvider.overrideWithValue(SyncConfig.empty),
+              initialSyncConfigProvider.overrideWithValue(
+                const SyncConfig(
+                  url: 'https://demo.supabase.co',
+                  publishableKey: 'sb_publishable_demo',
+                ),
+              ),
               syncClientFactoryProvider.overrideWithValue(
                 (_, _) => (auth: gateway, remote: gateway),
               ),
@@ -329,22 +372,7 @@ void main() {
         await tester.drag(find.byType(ListView).last, const Offset(0, -1000));
         await tester.pumpAndSettle();
 
-        expect(find.text('Account e sincronizzazione cloud'), findsOneWidget);
-        expect(find.text('Solo locale'), findsOneWidget);
-
-        // Enter runtime Supabase connection when no compile-time defines exist.
-        await tester.enterText(
-          find.widgetWithText(TextField, 'URL progetto Supabase'),
-          'https://demo.supabase.co',
-        );
-        await tester.enterText(
-          find.widgetWithText(TextField, 'Chiave pubblicabile'),
-          'sb_publishable_demo',
-        );
-        await tester.tap(find.text('Salva connessione'));
-        await tester.pumpAndSettle();
-
-        // Switch to Create account and submit -> shows confirmation banner.
+        expect(find.text('Connessione Supabase'), findsNothing);
         await tester.ensureVisible(find.text('Crea account'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Crea account'));

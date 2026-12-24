@@ -10,11 +10,11 @@ One Git tag on Omarchy triggers [`.github/workflows/release.yml`](../.github/wor
 
 ### Optional: Pre-wire Supabase cloud sync in release builds
 
-Add two repository secrets in GitHub (**Settings → Secrets and variables → Actions**):
-- `SUPABASE_URL` — e.g. `https://<project-ref>.supabase.co`
+Add two repository secrets in GitHub (**Settings → Secrets and variables → Actions → Secrets**):
+- `SUPABASE_URL` — `https://<project-ref>.supabase.co`
 - `SUPABASE_PUBLISHABLE_KEY` — your `sb_publishable_...` key
 
-`.github/workflows/release.yml` injects them via `--dart-define` into both the macOS `.dmg` and iOS `.ipa` builds (zero secrets committed to git). If omitted, you can also enter them at runtime under **Settings → Account & cloud sync → Supabase connection**.
+`.github/workflows/release.yml` injects them via `--dart-define` into both the macOS `.dmg` and iOS `.ipa` builds (zero secrets committed to git).
 
 For local Linux testing on Omarchy, copy `.env.example` to git-ignored `.env` and switch between **local test**, **offline**, and **production Supabase** using `SCANDAGLIO_ENV` or `./scripts/run-dev.sh`:
 

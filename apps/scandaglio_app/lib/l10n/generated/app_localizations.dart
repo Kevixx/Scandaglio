@@ -2085,47 +2085,11 @@ abstract class AppLocalizations {
   /// **'Signed out. Your local data stays on this device.'**
   String get syncSignedOutSnack;
 
-  /// Section title for viewing or overriding the Supabase project URL and key.
+  /// Calm notice displayed when the app was built without cloud sync environment variables.
   ///
   /// In en, this message translates to:
-  /// **'Supabase connection'**
-  String get syncServerConfigTitle;
-
-  /// Subtitle displaying the host of the configured Supabase project.
-  ///
-  /// In en, this message translates to:
-  /// **'Connected to {host}'**
-  String syncServerConfiguredNote(String host);
-
-  /// Hint displayed when no compile-time or saved Supabase config is present.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your Supabase project URL and publishable key to enable cloud sync on this build.'**
-  String get syncServerNotConfiguredNote;
-
-  /// Input label for the Supabase project URL.
-  ///
-  /// In en, this message translates to:
-  /// **'Supabase Project URL'**
-  String get syncServerUrlLabel;
-
-  /// Input label for the Supabase publishable API key.
-  ///
-  /// In en, this message translates to:
-  /// **'Publishable key'**
-  String get syncServerKeyLabel;
-
-  /// Button label to persist a custom Supabase URL and publishable key.
-  ///
-  /// In en, this message translates to:
-  /// **'Save connection'**
-  String get syncServerSaveButton;
-
-  /// Validation error when the entered Supabase URL or key is invalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a valid https:// Supabase project URL and publishable key.'**
-  String get syncServerInvalidUrl;
+  /// **'Cloud sync is not enabled in this build. Your recipes, ingredients, and purchases stay saved locally on this device.'**
+  String get syncNotEnabledNotice;
 
   /// Error shown when Supabase rejects login credentials.
   ///
