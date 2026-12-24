@@ -8,12 +8,12 @@ import 'package:test/test.dart';
 void main() {
   group('ScandaglioDatabase & UuidV7Generator', () {
     test(
-      'enables foreign keys and creates sync-ready schema version 3',
+      'enables foreign keys and creates sync-ready schema version 4',
       () async {
         final db = ScandaglioDatabase(NativeDatabase.memory());
         addTearDown(db.close);
 
-        expect(db.schemaVersion, 3);
+        expect(db.schemaVersion, 4);
 
         final fk = await db.customSelect('PRAGMA foreign_keys').getSingle();
         expect(fk.read<int>('foreign_keys'), 1);
@@ -58,7 +58,7 @@ void main() {
     );
 
     test(
-      'migrates schema v1 through v3 preserving existing ingredients & recipes',
+      'migrates schema v1 through v4 preserving existing ingredients & recipes',
       () async {
         final raw = sql.sqlite3.openInMemory();
         final iso = DateTime.utc(2026, 12, 22, 12).toIso8601String();
@@ -248,7 +248,17 @@ void main() {
         final version = await db
             .customSelect('PRAGMA user_version')
             .getSingle();
-        expect(version.read<int>('user_version'), 3);
+        expect(version.read<int>('user_version'), 4);
+
+        // Verify v4 sync_state table works cleanly after upgrade.
+        await db.syncDao.saveState(
+          activeWorkspaceId: 'ws-1',
+          lastPulledAt: DateTime.utc(2026, 12, 24, 10),
+          lastPushedAt: DateTime.utc(2026, 12, 24, 10),
+          lastSyncedAt: DateTime.utc(2026, 12, 24, 10),
+        );
+        final syncState = await db.syncDao.readState();
+        expect(syncState?.activeWorkspaceId, 'ws-1');
       },
     );
 

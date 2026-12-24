@@ -2,12 +2,14 @@ import 'package:drift/drift.dart';
 import 'package:scandaglio_data/src/daos/ingredient_dao.dart';
 import 'package:scandaglio_data/src/daos/purchase_dao.dart';
 import 'package:scandaglio_data/src/daos/recipe_dao.dart';
+import 'package:scandaglio_data/src/daos/sync_dao.dart';
 import 'package:scandaglio_data/src/daos/workspace_dao.dart';
 import 'package:scandaglio_data/src/tables/ingredients_table.dart';
 import 'package:scandaglio_data/src/tables/purchase_lines_table.dart';
 import 'package:scandaglio_data/src/tables/purchases_table.dart';
 import 'package:scandaglio_data/src/tables/recipe_lines_table.dart';
 import 'package:scandaglio_data/src/tables/recipes_table.dart';
+import 'package:scandaglio_data/src/tables/sync_state_table.dart';
 import 'package:scandaglio_data/src/tables/workspaces_table.dart';
 
 part 'scandaglio_database.g.dart';
@@ -21,12 +23,14 @@ part 'scandaglio_database.g.dart';
     PurchaseLinesTable,
     RecipesTable,
     RecipeLinesTable,
+    SyncStateTable,
   ],
   daos: [
     WorkspaceDao,
     IngredientDao,
     PurchaseDao,
     RecipeDao,
+    SyncDao,
   ],
 )
 class ScandaglioDatabase extends _$ScandaglioDatabase {
@@ -34,7 +38,7 @@ class ScandaglioDatabase extends _$ScandaglioDatabase {
   ScandaglioDatabase(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -57,6 +61,9 @@ class ScandaglioDatabase extends _$ScandaglioDatabase {
           ingredientsTable,
           ingredientsTable.defaultUnitCostCurrency,
         );
+      }
+      if (from < 4) {
+        await m.createTable(syncStateTable);
       }
     },
     beforeOpen: (details) async {

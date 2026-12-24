@@ -28,9 +28,9 @@ Restaurant-grade **food costing** built around a fast, direct **dish food cost c
 | Flutter UI (`scandaglio_app` — redesigned Light/Dark culinary theme, EN + IT) | ✅ Done |
 | Italian localization (`app_it.arb`, runtime EN/IT switcher) | ✅ Done |
 | macOS / iOS builds (GitHub Actions `.dmg` + SideStore `.ipa`) | ✅ Automated (`v0.1.0`) |
-| Sync between devices (PowerSync + Supabase) | ⬜ Later |
+| Sync between devices (Supabase Postgres + Auth + local-first Drift sync) | ✅ Done (`US-802` / `US-803`, ADR 0002) |
 
-Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (33/60 stories done — all MVP stories + Italian + theme switcher + E1 unit conversions & filtering + per-recipe target food cost % + automated macOS/iOS CI releases complete).
+Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (35/62 stories done — all MVP stories + Italian + theme switcher + E1 unit conversions & filtering + per-recipe target food cost % + automated macOS/iOS CI releases + Supabase local-first multi-device sync complete).
 
 ## Features
 
@@ -112,6 +112,13 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 5. **Beyond** — Android/Windows releases, menu engineering, invoice scanning.
 
 ## Changelog
+
+### 2026-12-24
+- **Supabase account & offline-first multi-device sync (`US-802`, `US-803`, [ADR 0002](docs/adr/0002-supabase-local-first-sync.md)):**
+  - Applied [`supabase/migrations/20261224103500_initial_scandaglio_sync_schema.sql`](supabase/migrations/20261224103500_initial_scandaglio_sync_schema.sql) to Supabase Postgres (`workspaces`, `workspace_members`, `ingredients`, `purchases`, `purchase_lines`, `recipes`, `recipe_lines`) with strict Row-Level Security (`private.is_workspace_member`), least-privilege grants (no `anon`, no hard `DELETE`), LWW `updated_at` guard + monotonic `server_updated_at` trigger, and Realtime publication.
+  - Upgraded Drift local DB to `schemaVersion = 4` (`sync_state` checkpoint table + `v1 → v4` migration test) and implemented pure-Dart `SyncDao`, `SupabaseSyncClient`, and `SyncEngine` with FK-safe push/pull, clock-skew-safe server watermarks, first-sign-in workspace reconciliation (preserving offline recipes), and offline queue resilience.
+  - Added **Account & cloud sync** card in **Settings** (EN + IT localizations, sign-in/sign-up, email-confirmation handling, sync status pill, **Sync now**, **Sign out**, runtime Supabase connection panel), automatic debounced local push, Realtime pull, and app-resume sync; wired `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` `--dart-define` injection in [`.github/workflows/release.yml`](.github/workflows/release.yml) and multi-environment `.env` switching (`prod` / `local` / `offline` with isolated local SQLite storage + `scripts/run-dev.sh`).
+- Added new user stories to [`docs/USER_STORIES.md`](docs/USER_STORIES.md): **Supabase account & cross-device sync** (`US-802` / `US-803`, promoted to `NEXT`), **AI recipe & ingredient chatbot** (`US-308`), and **in-app version check & update button** for macOS (`update-scandaglio`) and iOS (SideStore) (`US-906`).
 
 ### 2026-12-23
 - **Fix SideStore custom URL scheme launch (`go_router` fallback) & zero-dependency macOS updater:**

@@ -1,13 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/app/app_router.dart';
 import 'package:scandaglio_app/app/app_theme.dart';
+import 'package:scandaglio_app/features/sync/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 
 /// Root Flutter widget configuring localization (EN/IT), Light/Dark themes,
-/// and routing.
+/// cloud sync lifecycle hooks, and routing.
 class ScandaglioApp extends ConsumerStatefulWidget {
   const ScandaglioApp({this.initialLocation = '/recipes', super.key});
 
@@ -21,9 +24,22 @@ class _ScandaglioAppState extends ConsumerState<ScandaglioApp> {
   late final GoRouter _router = createAppRouter(
     initialLocation: widget.initialLocation,
   );
+  late final AppLifecycleListener _lifecycleListener;
+
+  @override
+  void initState() {
+    super.initState();
+    // Eagerly bootstrap cloud sync controller so persisted sessions restore
+    // and sync automatically on app startup even before opening Settings.
+    ref.read(cloudSyncProvider);
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () => unawaited(ref.read(cloudSyncProvider.notifier).syncNow()),
+    );
+  }
 
   @override
   void dispose() {
+    _lifecycleListener.dispose();
     _router.dispose();
     super.dispose();
   }

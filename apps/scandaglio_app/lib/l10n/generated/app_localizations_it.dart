@@ -1145,4 +1145,147 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get sampleRecipeNotes =>
       'Esempio di riferimento da DOMAIN.md (resa guanciale 90%, fattore Q 3%, IVA 10%).';
+
+  @override
+  String get syncCardTitle => 'Account e sincronizzazione cloud';
+
+  @override
+  String get syncCardSubtitle =>
+      'Accedi con lo stesso account su Mac, iPhone e Linux per tenere sincronizzati ricette, ingredienti e acquisti. Tutto resta salvato anche offline.';
+
+  @override
+  String get syncModeSignIn => 'Accedi';
+
+  @override
+  String get syncModeSignUp => 'Crea account';
+
+  @override
+  String get syncEmailLabel => 'Email';
+
+  @override
+  String get syncPasswordLabel => 'Password';
+
+  @override
+  String get syncShowPasswordTooltip => 'Mostra password';
+
+  @override
+  String get syncHidePasswordTooltip => 'Nascondi password';
+
+  @override
+  String get syncSignInButton => 'Accedi';
+
+  @override
+  String get syncSignUpButton => 'Crea account';
+
+  @override
+  String get syncSignOutButton => 'Esci';
+
+  @override
+  String get syncNowButton => 'Sincronizza ora';
+
+  @override
+  String get syncStatusSignedOut => 'Solo locale';
+
+  @override
+  String get syncStatusSyncing => 'Sincronizzazione…';
+
+  @override
+  String get syncStatusSynced => 'Sincronizzato';
+
+  @override
+  String get syncStatusOffline => 'Offline';
+
+  @override
+  String get syncStatusError => 'Errore di sincronizzazione';
+
+  @override
+  String syncSignedInAs(String email) {
+    return 'Connesso come $email';
+  }
+
+  @override
+  String syncLastSyncedAt(String timestamp) {
+    return 'Ultima sincronizzazione $timestamp';
+  }
+
+  @override
+  String get syncNeverSynced => 'Non ancora sincronizzato';
+
+  @override
+  String get syncOfflineNotice =>
+      'Sembri offline. Le modifiche sono salvate al sicuro su questo dispositivo e si sincronizzeranno automaticamente al ritorno online.';
+
+  @override
+  String syncConfirmationRequired(String email) {
+    return 'Account creato per $email. Controlla la casella email per confermare l\'indirizzo, poi accedi.';
+  }
+
+  @override
+  String get syncCompletedSnack => 'Workspace sincronizzato.';
+
+  @override
+  String get syncSignedOutSnack =>
+      'Disconnesso. I dati locali restano su questo dispositivo.';
+
+  @override
+  String get syncServerConfigTitle => 'Connessione Supabase';
+
+  @override
+  String syncServerConfiguredNote(String host) {
+    return 'Connesso a $host';
+  }
+
+  @override
+  String get syncServerNotConfiguredNote =>
+      'Inserisci l\'URL del progetto Supabase e la chiave pubblicabile per attivare la sincronizzazione cloud.';
+
+  @override
+  String get syncServerUrlLabel => 'URL progetto Supabase';
+
+  @override
+  String get syncServerKeyLabel => 'Chiave pubblicabile';
+
+  @override
+  String get syncServerSaveButton => 'Salva connessione';
+
+  @override
+  String get syncServerInvalidUrl =>
+      'Inserisci un URL progetto Supabase https:// valido e una chiave pubblicabile.';
+
+  @override
+  String get syncAuthInvalidCredentials => 'Email o password errati.';
+
+  @override
+  String get syncAuthEmailNotConfirmed =>
+      'Conferma l\'indirizzo email dal link ricevuto prima di accedere.';
+
+  @override
+  String get syncAuthUserAlreadyExists =>
+      'Esiste già un account con questa email. Prova ad accedere.';
+
+  @override
+  String get syncAuthWeakPassword =>
+      'Password troppo corta — usa almeno 6 caratteri.';
+
+  @override
+  String get syncAuthInvalidEmail => 'Inserisci un indirizzo email valido.';
+
+  @override
+  String get syncAuthNetworkError =>
+      'Impossibile contattare Supabase ora. Controlla la connessione internet.';
+
+  @override
+  String get syncAuthNotConfigured =>
+      'Configura prima la connessione Supabase.';
+
+  @override
+  String get syncAuthUnknownError =>
+      'Impossibile completare l\'autenticazione. Riprova.';
+
+  @override
+  String get syncRemoteError =>
+      'Sincronizzazione non riuscita. Riprova tra un momento.';
+
+  @override
+  String get syncEmailPasswordRequired => 'Inserisci sia email che password.';
 }

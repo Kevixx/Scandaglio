@@ -1940,6 +1940,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Worked example from DOMAIN.md (90% guanciale yield, 3% Q-factor, 10% IVA).'**
   String get sampleRecipeNotes;
+
+  /// Heading for the Supabase account and multi-device sync card in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Account & cloud sync'**
+  String get syncCardTitle;
+
+  /// Short explanation of how cross-device Supabase sync works while staying offline-first.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with the same account on Mac, iPhone, and Linux to keep recipes, ingredients, and purchases synced. Everything stays saved locally and works offline.'**
+  String get syncCardSubtitle;
+
+  /// Segmented button label for signing in to an existing account.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get syncModeSignIn;
+
+  /// Segmented button label for registering a new account.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get syncModeSignUp;
+
+  /// Email text field label in the cloud account card.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get syncEmailLabel;
+
+  /// Password text field label in the cloud account card.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get syncPasswordLabel;
+
+  /// Tooltip and semantics label for revealing the password field.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get syncShowPasswordTooltip;
+
+  /// Tooltip and semantics label for hiding the password field.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get syncHidePasswordTooltip;
+
+  /// Submit button label for signing in.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get syncSignInButton;
+
+  /// Submit button label for creating a new account.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get syncSignUpButton;
+
+  /// Button label for signing out of the cloud account.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get syncSignOutButton;
+
+  /// Button label to trigger an immediate bidirectional sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNowButton;
+
+  /// Badge shown when the app is not connected to a cloud account.
+  ///
+  /// In en, this message translates to:
+  /// **'Local only'**
+  String get syncStatusSignedOut;
+
+  /// Badge shown while synchronization is in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncStatusSyncing;
+
+  /// Badge shown when local and cloud data are up to date.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get syncStatusSynced;
+
+  /// Badge shown when the last sync attempt could not reach the network.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get syncStatusOffline;
+
+  /// Badge shown when the last sync attempt returned a remote error.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync issue'**
+  String get syncStatusError;
+
+  /// Line displaying the currently signed-in account email.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {email}'**
+  String syncSignedInAs(String email);
+
+  /// Line displaying the localized timestamp of the last successful sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced {timestamp}'**
+  String syncLastSyncedAt(String timestamp);
+
+  /// Line displayed when signed in before the first sync finishes.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get syncNeverSynced;
+
+  /// Reassuring banner shown when sync could not reach the server.
+  ///
+  /// In en, this message translates to:
+  /// **'You appear to be offline. Changes are saved safely on this device and will sync automatically once back online.'**
+  String get syncOfflineNotice;
+
+  /// Banner shown when Supabase requires email verification before signing in.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created for {email}. Check your inbox to confirm your email, then sign in.'**
+  String syncConfirmationRequired(String email);
+
+  /// Snackbar shown after a manual sync completes successfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace synced.'**
+  String get syncCompletedSnack;
+
+  /// Snackbar shown after signing out.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out. Your local data stays on this device.'**
+  String get syncSignedOutSnack;
+
+  /// Section title for viewing or overriding the Supabase project URL and key.
+  ///
+  /// In en, this message translates to:
+  /// **'Supabase connection'**
+  String get syncServerConfigTitle;
+
+  /// Subtitle displaying the host of the configured Supabase project.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to {host}'**
+  String syncServerConfiguredNote(String host);
+
+  /// Hint displayed when no compile-time or saved Supabase config is present.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your Supabase project URL and publishable key to enable cloud sync on this build.'**
+  String get syncServerNotConfiguredNote;
+
+  /// Input label for the Supabase project URL.
+  ///
+  /// In en, this message translates to:
+  /// **'Supabase Project URL'**
+  String get syncServerUrlLabel;
+
+  /// Input label for the Supabase publishable API key.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishable key'**
+  String get syncServerKeyLabel;
+
+  /// Button label to persist a custom Supabase URL and publishable key.
+  ///
+  /// In en, this message translates to:
+  /// **'Save connection'**
+  String get syncServerSaveButton;
+
+  /// Validation error when the entered Supabase URL or key is invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid https:// Supabase project URL and publishable key.'**
+  String get syncServerInvalidUrl;
+
+  /// Error shown when Supabase rejects login credentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect email or password.'**
+  String get syncAuthInvalidCredentials;
+
+  /// Error shown when a user tries to sign in before confirming their email.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email address from the link sent to your inbox before signing in.'**
+  String get syncAuthEmailNotConfirmed;
+
+  /// Error shown when signing up with an already-registered email.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists. Try signing in instead.'**
+  String get syncAuthUserAlreadyExists;
+
+  /// Error shown when Supabase rejects a weak password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is too short — use at least 6 characters.'**
+  String get syncAuthWeakPassword;
+
+  /// Error shown when the email format is invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get syncAuthInvalidEmail;
+
+  /// Error shown when authentication fails due to no internet connectivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach Supabase right now. Check your internet connection.'**
+  String get syncAuthNetworkError;
+
+  /// Error shown if authentication is attempted without a configured Supabase project.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure the Supabase connection first.'**
+  String get syncAuthNotConfigured;
+
+  /// Fallback error for unexpected authentication failures.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete authentication. Please try again.'**
+  String get syncAuthUnknownError;
+
+  /// Error message shown when a remote sync request fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync could not complete right now. Please try again in a moment.'**
+  String get syncRemoteError;
+
+  /// Validation error when email or password is left blank.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter both email and password.'**
+  String get syncEmailPasswordRequired;
 }
 
 class _AppLocalizationsDelegate

@@ -9,4 +9,8 @@ final class DateFormatter {
   /// Short localized date, e.g. `Dec 22, 2026`.
   String formatDate(DateTime utcDate) =>
       DateFormat.yMMMd(localeName).format(utcDate.toLocal());
+
+  /// Short localized date and time, e.g. `Dec 24, 2026 10:30`.
+  String formatDateTime(DateTime utcDate) =>
+      DateFormat.yMMMd(localeName).add_Hm().format(utcDate.toLocal());
 }

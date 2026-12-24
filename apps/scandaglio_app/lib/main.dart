@@ -8,15 +8,36 @@ import 'package:path_provider/path_provider.dart';
 import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/app/scandaglio_app.dart';
+import 'package:scandaglio_app/features/sync/providers.dart';
 import 'package:scandaglio_data/scandaglio_data.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final dir = await getApplicationSupportDirectory();
+  final baseDir = await getApplicationSupportDirectory();
+  final envSyncConfig = SyncConfig.fromEnvironment();
+  // Isolate local/offline test databases from production data so testing
+  // locally never mixes recipes or auth sessions with production Supabase.
+  final dir = envSyncConfig.environment == SyncEnvironment.prod
+      ? baseDir
+      : (Directory(
+          p.join(baseDir.path, 'env_${envSyncConfig.environment.name}'),
+        )..createSync(recursive: true));
+
   final dbFile = File(p.join(dir.path, 'scandaglio.sqlite'));
   final prefsStore = FilePreferencesStore(
-    File(p.join(dir.path, 'scandaglio_prefs.json')),
+    File(p.join(baseDir.path, 'scandaglio_prefs.json')),
   );
+  final syncConfigStore = FileSyncConfigStore(
+    File(p.join(dir.path, 'scandaglio_sync_config.json')),
+  );
+  final authSessionStore = FileAuthSessionStore(
+    File(p.join(dir.path, 'scandaglio_auth.json')),
+  );
+  final initialSyncConfig = envSyncConfig.isOfflineOnly
+      ? envSyncConfig
+      : envSyncConfig.isConfigured
+      ? envSyncConfig
+      : (await syncConfigStore.load() ?? SyncConfig.empty);
   final initialPrefs = await prefsStore.load();
   final database = ScandaglioDatabase(
     NativeDatabase.createInBackground(dbFile),
@@ -26,8 +47,12 @@ Future<void> main() async {
     ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(database),
+        syncDatabaseProvider.overrideWithValue(database),
         preferencesStoreProvider.overrideWithValue(prefsStore),
         initialPreferencesProvider.overrideWithValue(initialPrefs),
+        syncConfigStoreProvider.overrideWithValue(syncConfigStore),
+        authSessionStoreProvider.overrideWithValue(authSessionStore),
+        initialSyncConfigProvider.overrideWithValue(initialSyncConfig),
       ],
       child: const ScandaglioApp(),
     ),

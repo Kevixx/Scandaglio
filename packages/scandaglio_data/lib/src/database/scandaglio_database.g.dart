@@ -4191,6 +4191,407 @@ class RecipeLinesTableCompanion extends UpdateCompanion<RecipeLinesTableData> {
   }
 }
 
+class $SyncStateTableTable extends SyncStateTable
+    with TableInfo<$SyncStateTableTable, SyncStateTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncStateTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activeWorkspaceIdMeta = const VerificationMeta(
+    'activeWorkspaceId',
+  );
+  @override
+  late final GeneratedColumn<String> activeWorkspaceId =
+      GeneratedColumn<String>(
+        'active_workspace_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _lastPulledAtMeta = const VerificationMeta(
+    'lastPulledAt',
+  );
+  @override
+  late final GeneratedColumn<String> lastPulledAt = GeneratedColumn<String>(
+    'last_pulled_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastPushedAtMeta = const VerificationMeta(
+    'lastPushedAt',
+  );
+  @override
+  late final GeneratedColumn<String> lastPushedAt = GeneratedColumn<String>(
+    'last_pushed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<String> lastSyncedAt = GeneratedColumn<String>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    key,
+    activeWorkspaceId,
+    lastPulledAt,
+    lastPushedAt,
+    lastSyncedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_state';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncStateTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('active_workspace_id')) {
+      context.handle(
+        _activeWorkspaceIdMeta,
+        activeWorkspaceId.isAcceptableOrUnknown(
+          data['active_workspace_id']!,
+          _activeWorkspaceIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_pulled_at')) {
+      context.handle(
+        _lastPulledAtMeta,
+        lastPulledAt.isAcceptableOrUnknown(
+          data['last_pulled_at']!,
+          _lastPulledAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_pushed_at')) {
+      context.handle(
+        _lastPushedAtMeta,
+        lastPushedAt.isAcceptableOrUnknown(
+          data['last_pushed_at']!,
+          _lastPushedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  SyncStateTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncStateTableData(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      activeWorkspaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}active_workspace_id'],
+      ),
+      lastPulledAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_pulled_at'],
+      ),
+      lastPushedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_pushed_at'],
+      ),
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+    );
+  }
+
+  @override
+  $SyncStateTableTable createAlias(String alias) {
+    return $SyncStateTableTable(attachedDatabase, alias);
+  }
+}
+
+class SyncStateTableData extends DataClass
+    implements Insertable<SyncStateTableData> {
+  final String key;
+  final String? activeWorkspaceId;
+  final String? lastPulledAt;
+  final String? lastPushedAt;
+  final String? lastSyncedAt;
+  const SyncStateTableData({
+    required this.key,
+    this.activeWorkspaceId,
+    this.lastPulledAt,
+    this.lastPushedAt,
+    this.lastSyncedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    if (!nullToAbsent || activeWorkspaceId != null) {
+      map['active_workspace_id'] = Variable<String>(activeWorkspaceId);
+    }
+    if (!nullToAbsent || lastPulledAt != null) {
+      map['last_pulled_at'] = Variable<String>(lastPulledAt);
+    }
+    if (!nullToAbsent || lastPushedAt != null) {
+      map['last_pushed_at'] = Variable<String>(lastPushedAt);
+    }
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<String>(lastSyncedAt);
+    }
+    return map;
+  }
+
+  SyncStateTableCompanion toCompanion(bool nullToAbsent) {
+    return SyncStateTableCompanion(
+      key: Value(key),
+      activeWorkspaceId: activeWorkspaceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(activeWorkspaceId),
+      lastPulledAt: lastPulledAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastPulledAt),
+      lastPushedAt: lastPushedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastPushedAt),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+    );
+  }
+
+  factory SyncStateTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncStateTableData(
+      key: serializer.fromJson<String>(json['key']),
+      activeWorkspaceId: serializer.fromJson<String?>(
+        json['activeWorkspaceId'],
+      ),
+      lastPulledAt: serializer.fromJson<String?>(json['lastPulledAt']),
+      lastPushedAt: serializer.fromJson<String?>(json['lastPushedAt']),
+      lastSyncedAt: serializer.fromJson<String?>(json['lastSyncedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'activeWorkspaceId': serializer.toJson<String?>(activeWorkspaceId),
+      'lastPulledAt': serializer.toJson<String?>(lastPulledAt),
+      'lastPushedAt': serializer.toJson<String?>(lastPushedAt),
+      'lastSyncedAt': serializer.toJson<String?>(lastSyncedAt),
+    };
+  }
+
+  SyncStateTableData copyWith({
+    String? key,
+    Value<String?> activeWorkspaceId = const Value.absent(),
+    Value<String?> lastPulledAt = const Value.absent(),
+    Value<String?> lastPushedAt = const Value.absent(),
+    Value<String?> lastSyncedAt = const Value.absent(),
+  }) => SyncStateTableData(
+    key: key ?? this.key,
+    activeWorkspaceId: activeWorkspaceId.present
+        ? activeWorkspaceId.value
+        : this.activeWorkspaceId,
+    lastPulledAt: lastPulledAt.present ? lastPulledAt.value : this.lastPulledAt,
+    lastPushedAt: lastPushedAt.present ? lastPushedAt.value : this.lastPushedAt,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+  );
+  SyncStateTableData copyWithCompanion(SyncStateTableCompanion data) {
+    return SyncStateTableData(
+      key: data.key.present ? data.key.value : this.key,
+      activeWorkspaceId: data.activeWorkspaceId.present
+          ? data.activeWorkspaceId.value
+          : this.activeWorkspaceId,
+      lastPulledAt: data.lastPulledAt.present
+          ? data.lastPulledAt.value
+          : this.lastPulledAt,
+      lastPushedAt: data.lastPushedAt.present
+          ? data.lastPushedAt.value
+          : this.lastPushedAt,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncStateTableData(')
+          ..write('key: $key, ')
+          ..write('activeWorkspaceId: $activeWorkspaceId, ')
+          ..write('lastPulledAt: $lastPulledAt, ')
+          ..write('lastPushedAt: $lastPushedAt, ')
+          ..write('lastSyncedAt: $lastSyncedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    key,
+    activeWorkspaceId,
+    lastPulledAt,
+    lastPushedAt,
+    lastSyncedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncStateTableData &&
+          other.key == this.key &&
+          other.activeWorkspaceId == this.activeWorkspaceId &&
+          other.lastPulledAt == this.lastPulledAt &&
+          other.lastPushedAt == this.lastPushedAt &&
+          other.lastSyncedAt == this.lastSyncedAt);
+}
+
+class SyncStateTableCompanion extends UpdateCompanion<SyncStateTableData> {
+  final Value<String> key;
+  final Value<String?> activeWorkspaceId;
+  final Value<String?> lastPulledAt;
+  final Value<String?> lastPushedAt;
+  final Value<String?> lastSyncedAt;
+  final Value<int> rowid;
+  const SyncStateTableCompanion({
+    this.key = const Value.absent(),
+    this.activeWorkspaceId = const Value.absent(),
+    this.lastPulledAt = const Value.absent(),
+    this.lastPushedAt = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncStateTableCompanion.insert({
+    required String key,
+    this.activeWorkspaceId = const Value.absent(),
+    this.lastPulledAt = const Value.absent(),
+    this.lastPushedAt = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : key = Value(key);
+  static Insertable<SyncStateTableData> custom({
+    Expression<String>? key,
+    Expression<String>? activeWorkspaceId,
+    Expression<String>? lastPulledAt,
+    Expression<String>? lastPushedAt,
+    Expression<String>? lastSyncedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (activeWorkspaceId != null) 'active_workspace_id': activeWorkspaceId,
+      if (lastPulledAt != null) 'last_pulled_at': lastPulledAt,
+      if (lastPushedAt != null) 'last_pushed_at': lastPushedAt,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncStateTableCompanion copyWith({
+    Value<String>? key,
+    Value<String?>? activeWorkspaceId,
+    Value<String?>? lastPulledAt,
+    Value<String?>? lastPushedAt,
+    Value<String?>? lastSyncedAt,
+    Value<int>? rowid,
+  }) {
+    return SyncStateTableCompanion(
+      key: key ?? this.key,
+      activeWorkspaceId: activeWorkspaceId ?? this.activeWorkspaceId,
+      lastPulledAt: lastPulledAt ?? this.lastPulledAt,
+      lastPushedAt: lastPushedAt ?? this.lastPushedAt,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (activeWorkspaceId.present) {
+      map['active_workspace_id'] = Variable<String>(activeWorkspaceId.value);
+    }
+    if (lastPulledAt.present) {
+      map['last_pulled_at'] = Variable<String>(lastPulledAt.value);
+    }
+    if (lastPushedAt.present) {
+      map['last_pushed_at'] = Variable<String>(lastPushedAt.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<String>(lastSyncedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncStateTableCompanion(')
+          ..write('key: $key, ')
+          ..write('activeWorkspaceId: $activeWorkspaceId, ')
+          ..write('lastPulledAt: $lastPulledAt, ')
+          ..write('lastPushedAt: $lastPushedAt, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ScandaglioDatabase extends GeneratedDatabase {
   _$ScandaglioDatabase(QueryExecutor e) : super(e);
   $ScandaglioDatabaseManager get managers => $ScandaglioDatabaseManager(this);
@@ -4207,6 +4608,7 @@ abstract class _$ScandaglioDatabase extends GeneratedDatabase {
   late final $RecipeLinesTableTable recipeLinesTable = $RecipeLinesTableTable(
     this,
   );
+  late final $SyncStateTableTable syncStateTable = $SyncStateTableTable(this);
   late final WorkspaceDao workspaceDao = WorkspaceDao(
     this as ScandaglioDatabase,
   );
@@ -4215,6 +4617,7 @@ abstract class _$ScandaglioDatabase extends GeneratedDatabase {
   );
   late final PurchaseDao purchaseDao = PurchaseDao(this as ScandaglioDatabase);
   late final RecipeDao recipeDao = RecipeDao(this as ScandaglioDatabase);
+  late final SyncDao syncDao = SyncDao(this as ScandaglioDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4226,6 +4629,7 @@ abstract class _$ScandaglioDatabase extends GeneratedDatabase {
     purchaseLinesTable,
     recipesTable,
     recipeLinesTable,
+    syncStateTable,
   ];
 }
 
@@ -8112,6 +8516,233 @@ typedef $$RecipeLinesTableTableProcessedTableManager =
         bool ingredientId,
       })
     >;
+typedef $$SyncStateTableTableCreateCompanionBuilder =
+    SyncStateTableCompanion Function({
+      required String key,
+      Value<String?> activeWorkspaceId,
+      Value<String?> lastPulledAt,
+      Value<String?> lastPushedAt,
+      Value<String?> lastSyncedAt,
+      Value<int> rowid,
+    });
+typedef $$SyncStateTableTableUpdateCompanionBuilder =
+    SyncStateTableCompanion Function({
+      Value<String> key,
+      Value<String?> activeWorkspaceId,
+      Value<String?> lastPulledAt,
+      Value<String?> lastPushedAt,
+      Value<String?> lastSyncedAt,
+      Value<int> rowid,
+    });
+
+class $$SyncStateTableTableFilterComposer
+    extends Composer<_$ScandaglioDatabase, $SyncStateTableTable> {
+  $$SyncStateTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get activeWorkspaceId => $composableBuilder(
+    column: $table.activeWorkspaceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastPulledAt => $composableBuilder(
+    column: $table.lastPulledAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastPushedAt => $composableBuilder(
+    column: $table.lastPushedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncStateTableTableOrderingComposer
+    extends Composer<_$ScandaglioDatabase, $SyncStateTableTable> {
+  $$SyncStateTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get activeWorkspaceId => $composableBuilder(
+    column: $table.activeWorkspaceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastPulledAt => $composableBuilder(
+    column: $table.lastPulledAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastPushedAt => $composableBuilder(
+    column: $table.lastPushedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncStateTableTableAnnotationComposer
+    extends Composer<_$ScandaglioDatabase, $SyncStateTableTable> {
+  $$SyncStateTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get activeWorkspaceId => $composableBuilder(
+    column: $table.activeWorkspaceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastPulledAt => $composableBuilder(
+    column: $table.lastPulledAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastPushedAt => $composableBuilder(
+    column: $table.lastPushedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$SyncStateTableTableTableManager
+    extends
+        RootTableManager<
+          _$ScandaglioDatabase,
+          $SyncStateTableTable,
+          SyncStateTableData,
+          $$SyncStateTableTableFilterComposer,
+          $$SyncStateTableTableOrderingComposer,
+          $$SyncStateTableTableAnnotationComposer,
+          $$SyncStateTableTableCreateCompanionBuilder,
+          $$SyncStateTableTableUpdateCompanionBuilder,
+          (
+            SyncStateTableData,
+            BaseReferences<
+              _$ScandaglioDatabase,
+              $SyncStateTableTable,
+              SyncStateTableData
+            >,
+          ),
+          SyncStateTableData,
+          PrefetchHooks Function()
+        > {
+  $$SyncStateTableTableTableManager(
+    _$ScandaglioDatabase db,
+    $SyncStateTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncStateTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncStateTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncStateTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String?> activeWorkspaceId = const Value.absent(),
+                Value<String?> lastPulledAt = const Value.absent(),
+                Value<String?> lastPushedAt = const Value.absent(),
+                Value<String?> lastSyncedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncStateTableCompanion(
+                key: key,
+                activeWorkspaceId: activeWorkspaceId,
+                lastPulledAt: lastPulledAt,
+                lastPushedAt: lastPushedAt,
+                lastSyncedAt: lastSyncedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String key,
+                Value<String?> activeWorkspaceId = const Value.absent(),
+                Value<String?> lastPulledAt = const Value.absent(),
+                Value<String?> lastPushedAt = const Value.absent(),
+                Value<String?> lastSyncedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncStateTableCompanion.insert(
+                key: key,
+                activeWorkspaceId: activeWorkspaceId,
+                lastPulledAt: lastPulledAt,
+                lastPushedAt: lastPushedAt,
+                lastSyncedAt: lastSyncedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncStateTableTable, SyncStateTableData>(table),
+                  BaseReferences<
+                    _$ScandaglioDatabase,
+                    $SyncStateTableTable,
+                    SyncStateTableData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncStateTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScandaglioDatabase,
+      $SyncStateTableTable,
+      SyncStateTableData,
+      $$SyncStateTableTableFilterComposer,
+      $$SyncStateTableTableOrderingComposer,
+      $$SyncStateTableTableAnnotationComposer,
+      $$SyncStateTableTableCreateCompanionBuilder,
+      $$SyncStateTableTableUpdateCompanionBuilder,
+      (
+        SyncStateTableData,
+        BaseReferences<
+          _$ScandaglioDatabase,
+          $SyncStateTableTable,
+          SyncStateTableData
+        >,
+      ),
+      SyncStateTableData,
+      PrefetchHooks Function()
+    >;
 
 class $ScandaglioDatabaseManager {
   final _$ScandaglioDatabase _db;
@@ -8128,4 +8759,6 @@ class $ScandaglioDatabaseManager {
       $$RecipesTableTableTableManager(_db, _db.recipesTable);
   $$RecipeLinesTableTableTableManager get recipeLinesTable =>
       $$RecipeLinesTableTableTableManager(_db, _db.recipeLinesTable);
+  $$SyncStateTableTableTableManager get syncStateTable =>
+      $$SyncStateTableTableTableManager(_db, _db.syncStateTable);
 }

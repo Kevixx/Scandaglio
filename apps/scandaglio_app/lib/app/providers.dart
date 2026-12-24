@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:scandaglio_app/features/sync/providers.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 import 'package:scandaglio_data/scandaglio_data.dart';
 
@@ -45,6 +46,10 @@ final ensureWorkspaceProvider = Provider<EnsureWorkspace>(
 );
 
 final activeWorkspaceIdProvider = FutureProvider<String>((ref) async {
+  final syncedId = ref.watch(
+    cloudSyncProvider.select((status) => status.activeWorkspaceId),
+  );
+  if (syncedId != null) return syncedId;
   final workspace = await ref.watch(ensureWorkspaceProvider)(
     defaultName: ref.watch(defaultWorkspaceNameProvider),
   );

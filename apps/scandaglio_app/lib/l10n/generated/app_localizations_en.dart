@@ -1133,4 +1133,147 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sampleRecipeNotes =>
       'Worked example from DOMAIN.md (90% guanciale yield, 3% Q-factor, 10% IVA).';
+
+  @override
+  String get syncCardTitle => 'Account & cloud sync';
+
+  @override
+  String get syncCardSubtitle =>
+      'Sign in with the same account on Mac, iPhone, and Linux to keep recipes, ingredients, and purchases synced. Everything stays saved locally and works offline.';
+
+  @override
+  String get syncModeSignIn => 'Sign in';
+
+  @override
+  String get syncModeSignUp => 'Create account';
+
+  @override
+  String get syncEmailLabel => 'Email';
+
+  @override
+  String get syncPasswordLabel => 'Password';
+
+  @override
+  String get syncShowPasswordTooltip => 'Show password';
+
+  @override
+  String get syncHidePasswordTooltip => 'Hide password';
+
+  @override
+  String get syncSignInButton => 'Sign in';
+
+  @override
+  String get syncSignUpButton => 'Create account';
+
+  @override
+  String get syncSignOutButton => 'Sign out';
+
+  @override
+  String get syncNowButton => 'Sync now';
+
+  @override
+  String get syncStatusSignedOut => 'Local only';
+
+  @override
+  String get syncStatusSyncing => 'Syncing…';
+
+  @override
+  String get syncStatusSynced => 'Synced';
+
+  @override
+  String get syncStatusOffline => 'Offline';
+
+  @override
+  String get syncStatusError => 'Sync issue';
+
+  @override
+  String syncSignedInAs(String email) {
+    return 'Signed in as $email';
+  }
+
+  @override
+  String syncLastSyncedAt(String timestamp) {
+    return 'Last synced $timestamp';
+  }
+
+  @override
+  String get syncNeverSynced => 'Not synced yet';
+
+  @override
+  String get syncOfflineNotice =>
+      'You appear to be offline. Changes are saved safely on this device and will sync automatically once back online.';
+
+  @override
+  String syncConfirmationRequired(String email) {
+    return 'Account created for $email. Check your inbox to confirm your email, then sign in.';
+  }
+
+  @override
+  String get syncCompletedSnack => 'Workspace synced.';
+
+  @override
+  String get syncSignedOutSnack =>
+      'Signed out. Your local data stays on this device.';
+
+  @override
+  String get syncServerConfigTitle => 'Supabase connection';
+
+  @override
+  String syncServerConfiguredNote(String host) {
+    return 'Connected to $host';
+  }
+
+  @override
+  String get syncServerNotConfiguredNote =>
+      'Enter your Supabase project URL and publishable key to enable cloud sync on this build.';
+
+  @override
+  String get syncServerUrlLabel => 'Supabase Project URL';
+
+  @override
+  String get syncServerKeyLabel => 'Publishable key';
+
+  @override
+  String get syncServerSaveButton => 'Save connection';
+
+  @override
+  String get syncServerInvalidUrl =>
+      'Enter a valid https:// Supabase project URL and publishable key.';
+
+  @override
+  String get syncAuthInvalidCredentials => 'Incorrect email or password.';
+
+  @override
+  String get syncAuthEmailNotConfirmed =>
+      'Confirm your email address from the link sent to your inbox before signing in.';
+
+  @override
+  String get syncAuthUserAlreadyExists =>
+      'An account with this email already exists. Try signing in instead.';
+
+  @override
+  String get syncAuthWeakPassword =>
+      'Password is too short — use at least 6 characters.';
+
+  @override
+  String get syncAuthInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get syncAuthNetworkError =>
+      'Cannot reach Supabase right now. Check your internet connection.';
+
+  @override
+  String get syncAuthNotConfigured =>
+      'Configure the Supabase connection first.';
+
+  @override
+  String get syncAuthUnknownError =>
+      'Could not complete authentication. Please try again.';
+
+  @override
+  String get syncRemoteError =>
+      'Sync could not complete right now. Please try again in a moment.';
+
+  @override
+  String get syncEmailPasswordRequired => 'Enter both email and password.';
 }

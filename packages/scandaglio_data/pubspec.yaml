@@ -15,6 +15,7 @@ dependencies:
   scandaglio_core:
     path: ../scandaglio_core
   sqlite3: ^3.0.0
+  supabase: ^2.16.6
   uuid: ^4.5.1
 
 dev_dependencies:

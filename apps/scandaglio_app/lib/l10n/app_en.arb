@@ -1516,5 +1516,189 @@
   "sampleRecipeNotes": "Worked example from DOMAIN.md (90% guanciale yield, 3% Q-factor, 10% IVA).",
   "@sampleRecipeNotes": {
     "description": "Notes attached to the sample Carbonara recipe."
+  },
+  "syncCardTitle": "Account & cloud sync",
+  "@syncCardTitle": {
+    "description": "Heading for the Supabase account and multi-device sync card in Settings."
+  },
+  "syncCardSubtitle": "Sign in with the same account on Mac, iPhone, and Linux to keep recipes, ingredients, and purchases synced. Everything stays saved locally and works offline.",
+  "@syncCardSubtitle": {
+    "description": "Short explanation of how cross-device Supabase sync works while staying offline-first."
+  },
+  "syncModeSignIn": "Sign in",
+  "@syncModeSignIn": {
+    "description": "Segmented button label for signing in to an existing account."
+  },
+  "syncModeSignUp": "Create account",
+  "@syncModeSignUp": {
+    "description": "Segmented button label for registering a new account."
+  },
+  "syncEmailLabel": "Email",
+  "@syncEmailLabel": {
+    "description": "Email text field label in the cloud account card."
+  },
+  "syncPasswordLabel": "Password",
+  "@syncPasswordLabel": {
+    "description": "Password text field label in the cloud account card."
+  },
+  "syncShowPasswordTooltip": "Show password",
+  "@syncShowPasswordTooltip": {
+    "description": "Tooltip and semantics label for revealing the password field."
+  },
+  "syncHidePasswordTooltip": "Hide password",
+  "@syncHidePasswordTooltip": {
+    "description": "Tooltip and semantics label for hiding the password field."
+  },
+  "syncSignInButton": "Sign in",
+  "@syncSignInButton": {
+    "description": "Submit button label for signing in."
+  },
+  "syncSignUpButton": "Create account",
+  "@syncSignUpButton": {
+    "description": "Submit button label for creating a new account."
+  },
+  "syncSignOutButton": "Sign out",
+  "@syncSignOutButton": {
+    "description": "Button label for signing out of the cloud account."
+  },
+  "syncNowButton": "Sync now",
+  "@syncNowButton": {
+    "description": "Button label to trigger an immediate bidirectional sync."
+  },
+  "syncStatusSignedOut": "Local only",
+  "@syncStatusSignedOut": {
+    "description": "Badge shown when the app is not connected to a cloud account."
+  },
+  "syncStatusSyncing": "Syncing…",
+  "@syncStatusSyncing": {
+    "description": "Badge shown while synchronization is in progress."
+  },
+  "syncStatusSynced": "Synced",
+  "@syncStatusSynced": {
+    "description": "Badge shown when local and cloud data are up to date."
+  },
+  "syncStatusOffline": "Offline",
+  "@syncStatusOffline": {
+    "description": "Badge shown when the last sync attempt could not reach the network."
+  },
+  "syncStatusError": "Sync issue",
+  "@syncStatusError": {
+    "description": "Badge shown when the last sync attempt returned a remote error."
+  },
+  "syncSignedInAs": "Signed in as {email}",
+  "@syncSignedInAs": {
+    "description": "Line displaying the currently signed-in account email.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "syncLastSyncedAt": "Last synced {timestamp}",
+  "@syncLastSyncedAt": {
+    "description": "Line displaying the localized timestamp of the last successful sync.",
+    "placeholders": {
+      "timestamp": {
+        "type": "String"
+      }
+    }
+  },
+  "syncNeverSynced": "Not synced yet",
+  "@syncNeverSynced": {
+    "description": "Line displayed when signed in before the first sync finishes."
+  },
+  "syncOfflineNotice": "You appear to be offline. Changes are saved safely on this device and will sync automatically once back online.",
+  "@syncOfflineNotice": {
+    "description": "Reassuring banner shown when sync could not reach the server."
+  },
+  "syncConfirmationRequired": "Account created for {email}. Check your inbox to confirm your email, then sign in.",
+  "@syncConfirmationRequired": {
+    "description": "Banner shown when Supabase requires email verification before signing in.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "syncCompletedSnack": "Workspace synced.",
+  "@syncCompletedSnack": {
+    "description": "Snackbar shown after a manual sync completes successfully."
+  },
+  "syncSignedOutSnack": "Signed out. Your local data stays on this device.",
+  "@syncSignedOutSnack": {
+    "description": "Snackbar shown after signing out."
+  },
+  "syncServerConfigTitle": "Supabase connection",
+  "@syncServerConfigTitle": {
+    "description": "Section title for viewing or overriding the Supabase project URL and key."
+  },
+  "syncServerConfiguredNote": "Connected to {host}",
+  "@syncServerConfiguredNote": {
+    "description": "Subtitle displaying the host of the configured Supabase project.",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "syncServerNotConfiguredNote": "Enter your Supabase project URL and publishable key to enable cloud sync on this build.",
+  "@syncServerNotConfiguredNote": {
+    "description": "Hint displayed when no compile-time or saved Supabase config is present."
+  },
+  "syncServerUrlLabel": "Supabase Project URL",
+  "@syncServerUrlLabel": {
+    "description": "Input label for the Supabase project URL."
+  },
+  "syncServerKeyLabel": "Publishable key",
+  "@syncServerKeyLabel": {
+    "description": "Input label for the Supabase publishable API key."
+  },
+  "syncServerSaveButton": "Save connection",
+  "@syncServerSaveButton": {
+    "description": "Button label to persist a custom Supabase URL and publishable key."
+  },
+  "syncServerInvalidUrl": "Enter a valid https:// Supabase project URL and publishable key.",
+  "@syncServerInvalidUrl": {
+    "description": "Validation error when the entered Supabase URL or key is invalid."
+  },
+  "syncAuthInvalidCredentials": "Incorrect email or password.",
+  "@syncAuthInvalidCredentials": {
+    "description": "Error shown when Supabase rejects login credentials."
+  },
+  "syncAuthEmailNotConfirmed": "Confirm your email address from the link sent to your inbox before signing in.",
+  "@syncAuthEmailNotConfirmed": {
+    "description": "Error shown when a user tries to sign in before confirming their email."
+  },
+  "syncAuthUserAlreadyExists": "An account with this email already exists. Try signing in instead.",
+  "@syncAuthUserAlreadyExists": {
+    "description": "Error shown when signing up with an already-registered email."
+  },
+  "syncAuthWeakPassword": "Password is too short — use at least 6 characters.",
+  "@syncAuthWeakPassword": {
+    "description": "Error shown when Supabase rejects a weak password."
+  },
+  "syncAuthInvalidEmail": "Enter a valid email address.",
+  "@syncAuthInvalidEmail": {
+    "description": "Error shown when the email format is invalid."
+  },
+  "syncAuthNetworkError": "Cannot reach Supabase right now. Check your internet connection.",
+  "@syncAuthNetworkError": {
+    "description": "Error shown when authentication fails due to no internet connectivity."
+  },
+  "syncAuthNotConfigured": "Configure the Supabase connection first.",
+  "@syncAuthNotConfigured": {
+    "description": "Error shown if authentication is attempted without a configured Supabase project."
+  },
+  "syncAuthUnknownError": "Could not complete authentication. Please try again.",
+  "@syncAuthUnknownError": {
+    "description": "Fallback error for unexpected authentication failures."
+  },
+  "syncRemoteError": "Sync could not complete right now. Please try again in a moment.",
+  "@syncRemoteError": {
+    "description": "Error message shown when a remote sync request fails."
+  },
+  "syncEmailPasswordRequired": "Enter both email and password.",
+  "@syncEmailPasswordRequired": {
+    "description": "Validation error when email or password is left blank."
   }
 }
