@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/app/providers.dart';
+import 'package:scandaglio_app/features/settings/presentation/text_scale_selector.dart';
 import 'package:scandaglio_app/features/sync/presentation/account_sync_card.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
@@ -124,49 +125,59 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: [
-                      SizedBox(
-                        width: 196,
-                        child: TextField(
-                          controller: _vatController,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final fieldWidth = constraints.maxWidth >= 520
+                          ? (constraints.maxWidth - 24) / 3
+                          : constraints.maxWidth;
+                      return Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          SizedBox(
+                            width: fieldWidth,
+                            child: TextField(
+                              controller: _vatController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              textInputAction: TextInputAction.next,
+                              decoration: InputDecoration(
+                                labelText: l10n.settingsVatLabel,
+                              ),
+                            ),
                           ),
-                          textInputAction: TextInputAction.next,
-                          decoration: InputDecoration(
-                            labelText: l10n.settingsVatLabel,
+                          SizedBox(
+                            width: fieldWidth,
+                            child: TextField(
+                              controller: _targetFcController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              textInputAction: TextInputAction.next,
+                              decoration: InputDecoration(
+                                labelText: l10n.settingsTargetFoodCostLabel,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                      SizedBox(
-                        width: 196,
-                        child: TextField(
-                          controller: _targetFcController,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
+                          SizedBox(
+                            width: fieldWidth,
+                            child: TextField(
+                              controller: _qFactorController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              decoration: InputDecoration(
+                                labelText: l10n.settingsDefaultQFactorLabel,
+                              ),
+                            ),
                           ),
-                          textInputAction: TextInputAction.next,
-                          decoration: InputDecoration(
-                            labelText: l10n.settingsTargetFoodCostLabel,
-                          ),
-                        ),
-                      ),
-                      SizedBox(
-                        width: 196,
-                        child: TextField(
-                          controller: _qFactorController,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          decoration: InputDecoration(
-                            labelText: l10n.settingsDefaultQFactorLabel,
-                          ),
-                        ),
-                      ),
-                    ],
+                        ],
+                      );
+                    },
                   ),
                   const SizedBox(height: 12),
                   AppSelectField<CostingMethod>(
@@ -199,6 +210,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     String activeLang,
   ) {
     final notifier = ref.read(appPreferencesProvider.notifier);
+    final isCompact = MediaQuery.sizeOf(context).width < 480;
     return SectionCard(
       title: l10n.settingsAppearanceHeading,
       child: Column(
@@ -210,21 +222,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const SizedBox(height: 8),
           SegmentedButton<ThemeMode>(
+            showSelectedIcon: !isCompact,
             segments: [
               ButtonSegment(
                 value: ThemeMode.system,
-                icon: const Icon(Icons.brightness_auto_outlined, size: 18),
-                label: Text(l10n.themeSystem),
+                icon: isCompact
+                    ? null
+                    : const Icon(Icons.brightness_auto_outlined, size: 18),
+                label: _fittedSegmentLabel(l10n.themeSystem),
               ),
               ButtonSegment(
                 value: ThemeMode.light,
-                icon: const Icon(Icons.light_mode_outlined, size: 18),
-                label: Text(l10n.themeLight),
+                icon: isCompact
+                    ? null
+                    : const Icon(Icons.light_mode_outlined, size: 18),
+                label: _fittedSegmentLabel(l10n.themeLight),
               ),
               ButtonSegment(
                 value: ThemeMode.dark,
-                icon: const Icon(Icons.dark_mode_outlined, size: 18),
-                label: Text(l10n.themeDark),
+                icon: isCompact
+                    ? null
+                    : const Icon(Icons.dark_mode_outlined, size: 18),
+                label: _fittedSegmentLabel(l10n.themeDark),
               ),
             ],
             selected: {prefs.themeMode},
@@ -246,7 +265,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   width: 20,
                   height: 14,
                 ),
-                label: Text(l10n.languageEnglish),
+                label: _fittedSegmentLabel(l10n.languageEnglish),
               ),
               ButtonSegment(
                 value: 'it',
@@ -255,17 +274,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   width: 20,
                   height: 14,
                 ),
-                label: Text(l10n.languageItalian),
+                label: _fittedSegmentLabel(l10n.languageItalian),
               ),
             ],
             selected: {if (activeLang == 'it') 'it' else 'en'},
             onSelectionChanged: (selected) =>
                 notifier.setLocale(Locale(selected.first)),
           ),
+          const SizedBox(height: 16),
+          TextScaleSelector(
+            scale: prefs.textScaleFactor,
+            onChanged: notifier.setTextScaleFactor,
+          ),
         ],
       ),
     );
   }
+
+  Widget _fittedSegmentLabel(String text) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(text, maxLines: 1, softWrap: false),
+  );
 
   Future<void> _save(String workspaceId) async {
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.

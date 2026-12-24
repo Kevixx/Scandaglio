@@ -1700,5 +1700,33 @@
   "syncEmailPasswordRequired": "Enter both email and password.",
   "@syncEmailPasswordRequired": {
     "description": "Validation error when email or password is left blank."
+  },
+  "navGuideShort": "Guide",
+  "@navGuideShort": {
+    "description": "Short single-word label for the Guide tab in the phone bottom navigation bar."
+  },
+  "settingsTextSizeLabel": "Text size",
+  "@settingsTextSizeLabel": {
+    "description": "Label for the font size multiplier setting inside Settings -> Appearance."
+  },
+  "settingsTextSizeDecreaseTooltip": "Decrease text size",
+  "@settingsTextSizeDecreaseTooltip": {
+    "description": "Tooltip and accessibility label for the button that decreases font size."
+  },
+  "settingsTextSizeIncreaseTooltip": "Increase text size",
+  "@settingsTextSizeIncreaseTooltip": {
+    "description": "Tooltip and accessibility label for the button that increases font size."
+  },
+  "settingsTextSizeReset": "Reset",
+  "@settingsTextSizeReset": {
+    "description": "Button label to reset text size multiplier back to 1.0x."
+  },
+  "settingsTextSizePreviewTitle": "Spaghetti alla carbonara",
+  "@settingsTextSizePreviewTitle": {
+    "description": "Sample dish title shown inside the live text size preview box."
+  },
+  "settingsTextSizePreviewSubtitle": "Cost per plate €2.04 · Menu €12.00 · 18.7% food cost",
+  "@settingsTextSizePreviewSubtitle": {
+    "description": "Sample cost summary line shown inside the live text size preview box."
   }
 }

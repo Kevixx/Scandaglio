@@ -12,17 +12,22 @@ final class NavDestination {
     required this.label,
     required this.icon,
     required this.selectedIcon,
+    this.shortLabel,
     this.count,
     this.sectionHeader,
     this.dividerBefore = false,
   });
 
   final String label;
+  final String? shortLabel;
   final IconData icon;
   final IconData selectedIcon;
   final int? count;
   final String? sectionHeader;
   final bool dividerBefore;
+
+  /// Concise single-line label for tight phone bottom navigation tabs.
+  String get compactLabel => shortLabel ?? label;
 }
 
 /// Sleek desktop/tablet sidebar with brand header, live entity counts, and

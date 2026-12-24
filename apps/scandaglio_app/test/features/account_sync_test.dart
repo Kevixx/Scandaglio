@@ -223,6 +223,8 @@ void main() {
         await tester.pumpAndSettle();
 
         // Scroll Settings ListView down to Account & cloud sync.
+        await tester.drag(find.byType(ListView).last, const Offset(0, -900));
+        await tester.pumpAndSettle();
         await tester.ensureVisible(find.text('Account & cloud sync'));
         await tester.pumpAndSettle();
 
@@ -324,7 +326,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.drag(find.byType(ListView).last, const Offset(0, -700));
+        await tester.drag(find.byType(ListView).last, const Offset(0, -1000));
         await tester.pumpAndSettle();
 
         expect(find.text('Account e sincronizzazione cloud'), findsOneWidget);

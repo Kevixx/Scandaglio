@@ -30,7 +30,7 @@ Restaurant-grade **food costing** built around a fast, direct **dish food cost c
 | macOS / iOS builds (GitHub Actions `.dmg` + SideStore `.ipa`) | ✅ Automated (`v0.1.0`) |
 | Sync between devices (Supabase Postgres + Auth + local-first Drift sync) | ✅ Done (`US-802` / `US-803`, ADR 0002) |
 
-Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (35/62 stories done — all MVP stories + Italian + theme switcher + E1 unit conversions & filtering + per-recipe target food cost % + automated macOS/iOS CI releases + Supabase local-first multi-device sync complete).
+Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (36/63 stories done — all MVP stories + Italian + theme switcher + font size multiplier + E1 unit conversions & filtering + per-recipe target food cost % + automated macOS/iOS CI releases + Supabase local-first multi-device sync complete).
 
 ## Features
 
@@ -114,6 +114,10 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 ## Changelog
 
 ### 2026-12-24
+- **Adjustable text size multiplier & mobile navigation polish (`US-706`):**
+  - Added a persisted per-device **Text size / Dimensione testo** multiplier (`0.9×`–`1.6×` with `1×` / `1.15×` / `1.3×` / `1.5×` quick presets, `−`/`+` steppers, slider, Reset, and live dish preview) in **Settings → Appearance**, multiplying the OS accessibility `TextScaler` app-wide in `ScandaglioApp`.
+  - Replaced stock Material `NavigationBar` on phone widths with centered, single-line `MobileBottomNavBar` (level pill indicators, clamped tab scaling, concise `Guide`/`Guida` label) so Italian labels (`Impostazioni`, `Guida`) stay centered and never wrap mid-word.
+  - Polished mobile `SettingsScreen` (full-width numeric fields on narrow phones, non-wrapping Theme/Language segments) and `InfoBanner` (stacked action button on phones and enlarged text scales).
 - **Supabase account & offline-first multi-device sync (`US-802`, `US-803`, [ADR 0002](docs/adr/0002-supabase-local-first-sync.md)):**
   - Applied [`supabase/migrations/20261224103500_initial_scandaglio_sync_schema.sql`](supabase/migrations/20261224103500_initial_scandaglio_sync_schema.sql) to Supabase Postgres (`workspaces`, `workspace_members`, `ingredients`, `purchases`, `purchase_lines`, `recipes`, `recipe_lines`) with strict Row-Level Security (`private.is_workspace_member`), least-privilege grants (no `anon`, no hard `DELETE`), LWW `updated_at` guard + monotonic `server_updated_at` trigger, and Realtime publication.
   - Upgraded Drift local DB to `schemaVersion = 4` (`sync_state` checkpoint table + `v1 → v4` migration test) and implemented pure-Dart `SyncDao`, `SupabaseSyncClient`, and `SyncEngine` with FK-safe push/pull, clock-skew-safe server watermarks, first-sign-in workspace reconciliation (preserving offline recipes), and offline queue resilience.

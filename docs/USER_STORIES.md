@@ -20,7 +20,7 @@ Persona: **Chef/Owner** — runs a restaurant kitchen, buys groceries, writes re
 | E4 Costing & pricing | 9 | 7 |
 | E5 Stock & production planning | 6 | 2 |
 | E6 Menu & reports | 5 | 0 |
-| E7 Settings & localization | 5 | 5 |
+| E7 Settings & localization | 6 | 6 |
 | E8 Sync & multi-device | 5 | 2 |
 | E9 Platforms & distribution | 6 | 2 |
 
@@ -126,6 +126,7 @@ Persona: **Chef/Owner** — runs a restaurant kitchen, buys groceries, writes re
 | US-703 | As a user, I want currency, VAT default, target food cost % and Q-factor default set per workspace. | MVP | ✅ |
 | US-704 | As a user, I want numbers, money and dates formatted for my locale (1.234,56 € vs €1,234.56). | MVP | ✅ |
 | US-705 | As a user, I want light/dark theme following the system. | NEXT | ✅ |
+| US-706 | As a user who needs larger text, I want a font-size multiplier in Settings (`0.9×`–`1.6×`) and a centered, single-line phone bottom navigation bar that stays crisp at large text sizes. | NEXT | ✅ |
 
 ## E8 — Sync & multi-device
 

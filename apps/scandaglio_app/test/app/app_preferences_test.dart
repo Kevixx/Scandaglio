@@ -20,12 +20,21 @@ void main() {
         const saved = AppPreferences(
           themeMode: ThemeMode.dark,
           locale: Locale('it'),
+          textScaleFactor: 1.35,
         );
         await store.save(saved);
         final loaded = await store.load();
         expect(loaded, saved);
         expect(loaded.hashCode, saved.hashCode);
         expect(loaded.copyWith(clearLocale: true).locale, isNull);
+        expect(
+          loaded.copyWith(textScaleFactor: 5).textScaleFactor,
+          AppPreferences.maxTextScale,
+        );
+        expect(
+          loaded.copyWith(textScaleFactor: 0.2).textScaleFactor,
+          AppPreferences.minTextScale,
+        );
 
         // Corrupted file falls back safely to defaults.
         await file.writeAsString('{bad json');

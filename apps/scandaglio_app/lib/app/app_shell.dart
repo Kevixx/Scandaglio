@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scandaglio_app/app/app_palette.dart';
 import 'package:scandaglio_app/app/desktop_sidebar.dart';
+import 'package:scandaglio_app/app/mobile_bottom_nav_bar.dart';
 import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 
@@ -19,7 +19,6 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.
-    final p = AppPalette.of(context);
     final width = MediaQuery.sizeOf(context).width;
     final workspaceName = ref.watch(workspaceProvider).asData?.value.name;
     final counts = [
@@ -34,22 +33,10 @@ class AppShell extends ConsumerWidget {
     if (width < _tabletBreakpoint) {
       return Scaffold(
         body: SelectionArea(child: navigationShell),
-        bottomNavigationBar: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: p.border)),
-          ),
-          child: NavigationBar(
-            selectedIndex: navigationShell.currentIndex,
-            onDestinationSelected: _onSelect,
-            destinations: [
-              for (final dest in destinations)
-                NavigationDestination(
-                  icon: Icon(dest.icon),
-                  selectedIcon: Icon(dest.selectedIcon, color: p.accent),
-                  label: dest.label,
-                ),
-            ],
-          ),
+        bottomNavigationBar: MobileBottomNavBar(
+          destinations: destinations,
+          selectedIndex: navigationShell.currentIndex,
+          onSelect: _onSelect,
         ),
       );
     }
@@ -108,6 +95,7 @@ class AppShell extends ConsumerWidget {
     ),
     NavDestination(
       label: l10n.navGuide,
+      shortLabel: l10n.navGuideShort,
       icon: Icons.auto_stories_outlined,
       selectedIcon: Icons.auto_stories,
       dividerBefore: true,

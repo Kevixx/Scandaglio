@@ -1288,4 +1288,26 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get syncEmailPasswordRequired => 'Inserisci sia email che password.';
+
+  @override
+  String get navGuideShort => 'Guida';
+
+  @override
+  String get settingsTextSizeLabel => 'Dimensione testo';
+
+  @override
+  String get settingsTextSizeDecreaseTooltip => 'Riduci dimensione testo';
+
+  @override
+  String get settingsTextSizeIncreaseTooltip => 'Aumenta dimensione testo';
+
+  @override
+  String get settingsTextSizeReset => 'Ripristina';
+
+  @override
+  String get settingsTextSizePreviewTitle => 'Spaghetti alla carbonara';
+
+  @override
+  String get settingsTextSizePreviewSubtitle =>
+      'Costo piatto 2,04 € · Menu 12,00 € · 18,7% food cost';
 }

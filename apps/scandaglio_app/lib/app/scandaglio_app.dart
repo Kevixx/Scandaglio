@@ -58,6 +58,18 @@ class _ScandaglioAppState extends ConsumerState<ScandaglioApp> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: _router,
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        final effectiveScale =
+            (media.textScaler.scale(1) * prefs.textScaleFactor).clamp(
+              0.85,
+              2.2,
+            );
+        return MediaQuery(
+          data: media.copyWith(textScaler: TextScaler.linear(effectiveScale)),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
     );
   }
 }

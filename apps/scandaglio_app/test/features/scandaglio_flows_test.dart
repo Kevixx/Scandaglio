@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/app/desktop_sidebar.dart';
+import 'package:scandaglio_app/app/mobile_bottom_nav_bar.dart';
 import 'package:scandaglio_app/features/guide/presentation/mermaid_flowchart_view.dart';
 import 'package:scandaglio_app/features/guide/presentation/price_breakdown_chart.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
@@ -325,6 +326,8 @@ void main() {
 
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).last, const Offset(0, -400));
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextField, 'Restaurant / workspace name'),
       'Trattoria da Marco',
@@ -333,6 +336,8 @@ void main() {
       find.widgetWithText(TextField, 'Default VAT / IVA (%)'),
       '10',
     );
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Workspace settings saved.'), findsOneWidget);
@@ -349,17 +354,53 @@ void main() {
     );
   });
 
-  testWidgets('adapts navigation to bottom NavigationBar on phone width', (
-    tester,
-  ) async {
-    final harness = TestAppHarness();
-    await harness.pump(tester, surfaceSize: const Size(390, 844));
+  testWidgets(
+    'adapts navigation to centered MobileBottomNavBar & multiplies text size '
+    '(US-706)',
+    (tester) async {
+      final harness = TestAppHarness(
+        initialPreferences: const AppPreferences(locale: Locale('it')),
+      );
+      await harness.pump(tester, surfaceSize: const Size(390, 844));
 
-    expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(DesktopSidebar), findsNothing);
-    expect(AppLocalizations.supportedLocales, contains(const Locale('en')));
-    expect(AppLocalizations.supportedLocales, contains(const Locale('it')));
-  });
+      expect(find.byType(MobileBottomNavBar), findsOneWidget);
+      expect(find.byType(DesktopSidebar), findsNothing);
+      expect(find.text('Ricette'), findsOneWidget);
+      expect(find.text('Guida'), findsOneWidget);
+      expect(find.text('Impostazioni'), findsOneWidget);
+      expect(AppLocalizations.supportedLocales, contains(const Locale('en')));
+      expect(AppLocalizations.supportedLocales, contains(const Locale('it')));
+
+      // Open Settings on phone and multiply text size to 1.5x cleanly.
+      await tester.tap(find.text('Impostazioni'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dimensione testo'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('1,5×'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('1,5×'));
+      await tester.pumpAndSettle();
+
+      expect((await harness.preferencesStore.load()).textScaleFactor, 1.5);
+      final scaledContext = tester.element(find.text('Dimensione testo'));
+      expect(
+        MediaQuery.textScalerOf(scaledContext).scale(1),
+        closeTo(1.5, 0.01),
+      );
+
+      // Decrease by 0.1x via accessible icon button -> 1.4x, then Reset -> 1x.
+      await tester.tap(find.byTooltip('Riduci dimensione testo'));
+      await tester.pumpAndSettle();
+      expect(
+        (await harness.preferencesStore.load()).textScaleFactor,
+        closeTo(1.4, 0.01),
+      );
+
+      await tester.tap(find.text('Ripristina'));
+      await tester.pumpAndSettle();
+      expect((await harness.preferencesStore.load()).textScaleFactor, 1.0);
+    },
+  );
 
   testWidgets('adjusts and resets per-recipe target food cost % (US-409)', (
     tester,

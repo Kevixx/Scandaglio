@@ -2186,6 +2186,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter both email and password.'**
   String get syncEmailPasswordRequired;
+
+  /// Short single-word label for the Guide tab in the phone bottom navigation bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Guide'**
+  String get navGuideShort;
+
+  /// Label for the font size multiplier setting inside Settings -> Appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get settingsTextSizeLabel;
+
+  /// Tooltip and accessibility label for the button that decreases font size.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease text size'**
+  String get settingsTextSizeDecreaseTooltip;
+
+  /// Tooltip and accessibility label for the button that increases font size.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase text size'**
+  String get settingsTextSizeIncreaseTooltip;
+
+  /// Button label to reset text size multiplier back to 1.0x.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get settingsTextSizeReset;
+
+  /// Sample dish title shown inside the live text size preview box.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaghetti alla carbonara'**
+  String get settingsTextSizePreviewTitle;
+
+  /// Sample cost summary line shown inside the live text size preview box.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost per plate €2.04 · Menu €12.00 · 18.7% food cost'**
+  String get settingsTextSizePreviewSubtitle;
 }
 
 class _AppLocalizationsDelegate

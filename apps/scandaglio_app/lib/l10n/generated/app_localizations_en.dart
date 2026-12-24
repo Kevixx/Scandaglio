@@ -1276,4 +1276,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncEmailPasswordRequired => 'Enter both email and password.';
+
+  @override
+  String get navGuideShort => 'Guide';
+
+  @override
+  String get settingsTextSizeLabel => 'Text size';
+
+  @override
+  String get settingsTextSizeDecreaseTooltip => 'Decrease text size';
+
+  @override
+  String get settingsTextSizeIncreaseTooltip => 'Increase text size';
+
+  @override
+  String get settingsTextSizeReset => 'Reset';
+
+  @override
+  String get settingsTextSizePreviewTitle => 'Spaghetti alla carbonara';
+
+  @override
+  String get settingsTextSizePreviewSubtitle =>
+      'Cost per plate €2.04 · Menu €12.00 · 18.7% food cost';
 }

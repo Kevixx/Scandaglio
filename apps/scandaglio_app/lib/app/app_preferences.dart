@@ -4,13 +4,14 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Per-device UI preferences (theme mode and language), persisted locally
-/// without mixing device settings into synced restaurant business data.
+/// Per-device UI preferences (theme mode, language, and font size multiplier),
+/// persisted locally without mixing device settings into synced business data.
 @immutable
 final class AppPreferences {
   const AppPreferences({
     this.themeMode = ThemeMode.system,
     this.locale,
+    this.textScaleFactor = defaultTextScale,
   });
 
   factory AppPreferences.fromJson(Map<String, Object?> json) {
@@ -24,7 +25,33 @@ final class AppPreferences {
       'it' => const Locale('it'),
       _ => null,
     };
-    return AppPreferences(themeMode: mode, locale: locale);
+    final rawScale = json['textScaleFactor'];
+    final parsedScale = rawScale is num
+        ? clampTextScale(rawScale.toDouble())
+        : defaultTextScale;
+    return AppPreferences(
+      themeMode: mode,
+      locale: locale,
+      textScaleFactor: parsedScale,
+    );
+  }
+
+  /// Minimum allowed in-app font multiplier.
+  static const double minTextScale = 0.9;
+
+  /// Maximum allowed in-app font multiplier.
+  static const double maxTextScale = 1.6;
+
+  /// Default font multiplier (1.0× = OS default).
+  static const double defaultTextScale = 1;
+
+  /// Quick preset multipliers shown in Settings -> Appearance.
+  static const List<double> textScalePresets = [1, 1.15, 1.3, 1.5];
+
+  /// Clamps and rounds [value] to clean 0.05 increments within allowed bounds.
+  static double clampTextScale(double value) {
+    final clamped = value.clamp(minTextScale, maxTextScale);
+    return (clamped * 20).round() / 20;
   }
 
   final ThemeMode themeMode;
@@ -32,28 +59,37 @@ final class AppPreferences {
   /// Explicit locale (`en` or `it`), or `null` to follow the OS locale.
   final Locale? locale;
 
+  /// Multiplier applied on top of the OS accessibility text scaler (US-706).
+  final double textScaleFactor;
+
   AppPreferences copyWith({
     ThemeMode? themeMode,
     Locale? locale,
     bool clearLocale = false,
+    double? textScaleFactor,
   }) => AppPreferences(
     themeMode: themeMode ?? this.themeMode,
     locale: clearLocale ? null : (locale ?? this.locale),
+    textScaleFactor: textScaleFactor != null
+        ? clampTextScale(textScaleFactor)
+        : this.textScaleFactor,
   );
 
   Map<String, Object?> toJson() => {
     'themeMode': themeMode.name,
     'localeCode': locale?.languageCode,
+    'textScaleFactor': textScaleFactor,
   };
 
   @override
   bool operator ==(Object other) =>
       other is AppPreferences &&
       other.themeMode == themeMode &&
-      other.locale == locale;
+      other.locale == locale &&
+      other.textScaleFactor == textScaleFactor;
 
   @override
-  int get hashCode => Object.hash(themeMode, locale);
+  int get hashCode => Object.hash(themeMode, locale, textScaleFactor);
 }
 
 /// Persistence port for [AppPreferences].
@@ -118,6 +154,12 @@ final class AppPreferencesNotifier extends Notifier<AppPreferences> {
     final next = locale == null
         ? state.copyWith(clearLocale: true)
         : state.copyWith(locale: locale);
+    state = next;
+    await ref.read(preferencesStoreProvider).save(next);
+  }
+
+  Future<void> setTextScaleFactor(double factor) async {
+    final next = state.copyWith(textScaleFactor: factor);
     state = next;
     await ref.read(preferencesStoreProvider).save(next);
   }
