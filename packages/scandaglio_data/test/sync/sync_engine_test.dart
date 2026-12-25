@@ -180,6 +180,13 @@ final class _FakeAuthGateway implements CloudAuthGateway {
   }
 
   @override
+  Future<AuthFailureCode?> deleteAccount() async {
+    _user = null;
+    _controller.add(null);
+    return null;
+  }
+
+  @override
   Future<void> dispose() => _controller.close();
 }
 

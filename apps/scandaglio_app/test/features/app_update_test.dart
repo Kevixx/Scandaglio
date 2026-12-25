@@ -86,7 +86,17 @@ void main() {
 
         // Background check failed silently — no warning text shown!
         expect(find.byTooltip('Dismiss update notice'), findsNothing);
-        await tester.drag(find.byType(ListView).last, const Offset(0, -1100));
+        final settingsScrollable = find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        await tester.scrollUntilVisible(
+          find.text('App & updates'),
+          350,
+          scrollable: settingsScrollable,
+        );
         await tester.pumpAndSettle();
         expect(find.text('App & updates'), findsOneWidget);
         expect(

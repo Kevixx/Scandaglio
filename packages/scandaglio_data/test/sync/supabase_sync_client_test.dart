@@ -16,6 +16,7 @@ final class _StubSupabaseServer {
   int? forceAuthStatus;
   Map<String, Object?>? forceAuthBody;
   int? forceRestStatus;
+  int? forceDeleteAccountStatus;
   Map<String, List<Map<String, Object?>>> tableRows = {
     'workspaces': [],
     'ingredients': [],
@@ -45,6 +46,12 @@ final class _StubSupabaseServer {
         await _handleAuth(req, path, bodyText);
       } else if (path.startsWith('/rest/v1/')) {
         await _handleRest(req, path, method);
+      } else if (path == '/functions/v1/delete-account') {
+        req.response.headers.contentType = ContentType.json;
+        final status = forceDeleteAccountStatus ?? 200;
+        req.response.statusCode = status;
+        req.response.write(jsonEncode({'deleted': status == 200}));
+        await req.response.close();
       } else {
         req.response.statusCode = 404;
         await req.response.close();
@@ -263,6 +270,37 @@ void main() {
       expect(client.currentUser, isNull);
       expect(await sessionStore.load(), isNull);
       expect(emitted, contains(isNull));
+    });
+
+    test('deleteAccount invokes Edge Function, clears session on 200, and '
+        'maps HTTP errors cleanly', () async {
+      // Signed out -> invalidCredentials
+      expect(
+        await client.deleteAccount(),
+        AuthFailureCode.invalidCredentials,
+      );
+
+      await client.signIn(email: 'chef@osteria.it', password: 'secret');
+      expect(client.currentAccessToken, isNotNull);
+
+      // Server error preserves session
+      server.forceDeleteAccountStatus = 500;
+      expect(await client.deleteAccount(), AuthFailureCode.unknown);
+      expect(client.currentUser, isNotNull);
+
+      // 401 -> invalidCredentials
+      server.forceDeleteAccountStatus = 401;
+      expect(await client.deleteAccount(), AuthFailureCode.invalidCredentials);
+
+      // 200 -> deletes account & clears local session
+      server.forceDeleteAccountStatus = 200;
+      expect(await client.deleteAccount(), isNull);
+      expect(client.currentUser, isNull);
+      expect(await sessionStore.load(), isNull);
+      expect(
+        server.recordedRequests,
+        contains('POST /functions/v1/delete-account'),
+      );
     });
 
     test('signUp handles immediate session, email confirmation, and duplicate '

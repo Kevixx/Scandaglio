@@ -175,7 +175,64 @@ final class CloudSyncController extends Notifier<SyncStatus> {
     _stopWatchers();
     await _auth?.signOut();
     await _engine?.resetLocalSyncState();
-    state = SyncStatus(isConfigured: _config.isConfigured);
+    state = SyncStatus(
+      isConfigured: _config.isConfigured,
+      localResetEpoch: state.localResetEpoch,
+    );
+  }
+
+  /// Wipes all local SQLite data (recipes, purchases, ingredients, workspaces,
+  /// sync cursors) and signs out locally so cloud sync does not immediately
+  /// repopulate the wiped device. Cloud account data is untouched.
+  Future<void> resetLocalDatabase() async {
+    _stopWatchers();
+    await _auth?.signOut();
+    final db = ref.read(syncDatabaseProvider);
+    if (db != null) {
+      await db.syncDao.wipeAllLocalData();
+    }
+    state = SyncStatus(
+      isConfigured: _config.isConfigured,
+      localResetEpoch: state.localResetEpoch + 1,
+    );
+  }
+
+  /// Permanently deletes the signed-in Supabase account (and its owned cloud
+  /// workspaces) via the `delete-account` Edge Function, optionally wiping
+  /// the local SQLite database as well.
+  ///
+  /// Returns `null` on success or an [AuthFailureCode] on failure (preserving
+  /// local data untouched if cloud deletion fails).
+  Future<AuthFailureCode?> deleteAccount({required bool wipeLocalData}) async {
+    if (!_config.isConfigured || _auth == null) {
+      return AuthFailureCode.notConfigured;
+    }
+    _stopWatchers();
+    final failure = await _auth!.deleteAccount();
+    if (failure != null) {
+      if (_auth?.currentUser != null) {
+        _watchLocalChanges();
+      }
+      return failure;
+    }
+
+    if (wipeLocalData) {
+      final db = ref.read(syncDatabaseProvider);
+      if (db != null) {
+        await db.syncDao.wipeAllLocalData();
+      }
+      state = SyncStatus(
+        isConfigured: _config.isConfigured,
+        localResetEpoch: state.localResetEpoch + 1,
+      );
+    } else {
+      await _engine?.resetLocalSyncState();
+      state = SyncStatus(
+        isConfigured: _config.isConfigured,
+        localResetEpoch: state.localResetEpoch,
+      );
+    }
+    return null;
   }
 
   /// Runs a bidirectional push → pull sync cycle if signed in and configured.

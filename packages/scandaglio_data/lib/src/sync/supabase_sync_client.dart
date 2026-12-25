@@ -14,7 +14,8 @@ final class SupabaseSyncClient implements CloudAuthGateway, RemoteSyncGateway {
     required SyncConfig config,
     required AuthSessionStore sessionStore,
     SupabaseClient? client,
-  }) : _sessionStore = sessionStore,
+  }) : _config = config,
+       _sessionStore = sessionStore,
        _client =
            client ??
            SupabaseClient(
@@ -32,6 +33,7 @@ final class SupabaseSyncClient implements CloudAuthGateway, RemoteSyncGateway {
     );
   }
 
+  final SyncConfig _config;
   final SupabaseClient _client;
   final AuthSessionStore _sessionStore;
   final _userController = StreamController<CloudUser?>.broadcast();
@@ -167,6 +169,7 @@ final class SupabaseSyncClient implements CloudAuthGateway, RemoteSyncGateway {
   @override
   Future<void> signOut() async {
     _cachedUser = null;
+    _cachedAccessToken = null;
     await _sessionStore.clear();
     try {
       await _client.auth.signOut();
@@ -174,6 +177,57 @@ final class SupabaseSyncClient implements CloudAuthGateway, RemoteSyncGateway {
       // Local session is already cleared even when signing out offline.
     }
     _emitUser(null);
+  }
+
+  @override
+  Future<AuthFailureCode?> deleteAccount() async {
+    if (!_config.isConfigured) return AuthFailureCode.notConfigured;
+    final token = currentAccessToken?.trim() ?? '';
+    if (token.isEmpty) return AuthFailureCode.invalidCredentials;
+
+    final base = _config.url.trim().replaceAll(RegExp(r'/+$'), '');
+    final uri = Uri.tryParse('$base/functions/v1/delete-account');
+    if (uri == null) return AuthFailureCode.notConfigured;
+
+    const timeout = Duration(seconds: 20);
+    final http = HttpClient()..connectionTimeout = timeout;
+    try {
+      final req = await http.postUrl(uri).timeout(timeout);
+      req.headers
+        ..contentType = ContentType.json
+        ..set(HttpHeaders.acceptHeader, 'application/json')
+        ..set('apikey', _config.publishableKey)
+        ..set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      req.write('{}');
+
+      final res = await req.close().timeout(timeout);
+      await res.drain<void>().timeout(timeout);
+
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        _cachedUser = null;
+        _cachedAccessToken = null;
+        await _sessionStore.clear();
+        try {
+          await _client.auth.signOut();
+        } on Object {
+          // Local cache is already cleared.
+        }
+        _emitUser(null);
+        return null;
+      }
+      if (res.statusCode == HttpStatus.unauthorized ||
+          res.statusCode == HttpStatus.forbidden) {
+        return AuthFailureCode.invalidCredentials;
+      }
+      return AuthFailureCode.unknown;
+    } on SocketException {
+      return AuthFailureCode.network;
+    } on Object catch (e) {
+      if (_isNetworkError(e)) return AuthFailureCode.network;
+      return AuthFailureCode.unknown;
+    } finally {
+      http.close(force: true);
+    }
   }
 
   @override

@@ -1579,4 +1579,77 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get aiErrorServerError =>
       'Il provider AI ha restituito un errore. Riprova tra poco o cambia modello nelle Impostazioni.';
+
+  @override
+  String get dataDangerCardTitle => 'Dati e account';
+
+  @override
+  String get dataResetLocalTitle => 'Azzera database locale';
+
+  @override
+  String get dataResetLocalDescription =>
+      'Cancella tutte le ricette, gli acquisti e gli ingredienti salvati su questo dispositivo e riparte da una cucina vuota. Non elimina il tuo account cloud.';
+
+  @override
+  String get dataResetLocalButton => 'Azzera database locale';
+
+  @override
+  String get dataResetLocalDialogTitle => 'Azzerare il database locale?';
+
+  @override
+  String get dataResetLocalDialogBody =>
+      'Tutte le ricette, gli acquisti e gli ingredienti salvati su questo dispositivo verranno eliminati definitivamente e verrai disconnesso localmente. Il tuo account cloud rimane intatto.';
+
+  @override
+  String get dataResetLocalConfirmButton => 'Azzera dati locali';
+
+  @override
+  String get dataResetLocalDoneSnack => 'Database locale azzerato.';
+
+  @override
+  String get dataDeleteAccountTitle => 'Elimina account cloud';
+
+  @override
+  String dataDeleteAccountDescription(String email) {
+    return 'Elimina definitivamente il tuo account Scandaglio ($email) e tutti i dati sincronizzati nel cloud. L\'azione è irreversibile.';
+  }
+
+  @override
+  String get dataDeleteAccountButton => 'Elimina account';
+
+  @override
+  String get dataDeleteAccountDialogTitle =>
+      'Eliminare l\'account definitivamente?';
+
+  @override
+  String dataDeleteAccountDialogBody(String email) {
+    return 'Verranno eliminati definitivamente $email e tutti i workspace cloud di tua proprietà. Scrivi la tua email qui sotto per confermare.';
+  }
+
+  @override
+  String get dataDeleteAccountConfirmEmailLabel =>
+      'Scrivi la tua email per confermare';
+
+  @override
+  String get dataDeleteAccountAlsoWipeLocal =>
+      'Azzera anche il database locale su questo dispositivo';
+
+  @override
+  String get dataDeleteAccountConfirmButton => 'Elimina definitivamente';
+
+  @override
+  String get dataDeleteAccountDoneSnack =>
+      'Account cloud eliminato. La copia locale resta su questo dispositivo.';
+
+  @override
+  String get dataDeleteAccountAndLocalDoneSnack =>
+      'Account cloud e database locale eliminati.';
+
+  @override
+  String get dataDeleteAccountReauthError =>
+      'La sessione è scaduta. Esci e accedi di nuovo, poi riprova a eliminare l\'account.';
+
+  @override
+  String get dataDeleteAccountFailedError =>
+      'Impossibile eliminare l\'account ora. I dati locali non sono stati toccati — riprova.';
 }

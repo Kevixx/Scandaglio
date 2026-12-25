@@ -139,6 +139,7 @@ final class SyncStatus {
     this.lastSyncedAt,
     this.failureCode,
     this.failureDetail,
+    this.localResetEpoch = 0,
   });
 
   final bool isConfigured;
@@ -148,6 +149,10 @@ final class SyncStatus {
   final DateTime? lastSyncedAt;
   final SyncFailureCode? failureCode;
   final String? failureDetail;
+
+  /// Incremented whenever local SQLite data is wiped so downstream workspace
+  /// providers re-seed cleanly without circular Riverpod invalidation.
+  final int localResetEpoch;
 
   bool get isSignedIn => user != null;
 
@@ -163,6 +168,7 @@ final class SyncStatus {
     SyncFailureCode? failureCode,
     bool clearFailure = false,
     String? failureDetail,
+    int? localResetEpoch,
   }) => SyncStatus(
     isConfigured: isConfigured ?? this.isConfigured,
     user: clearUser ? null : (user ?? this.user),
@@ -175,5 +181,6 @@ final class SyncStatus {
         : (lastSyncedAt ?? this.lastSyncedAt),
     failureCode: clearFailure ? null : (failureCode ?? this.failureCode),
     failureDetail: clearFailure ? null : (failureDetail ?? this.failureDetail),
+    localResetEpoch: localResetEpoch ?? this.localResetEpoch,
   );
 }

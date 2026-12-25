@@ -2057,5 +2057,95 @@
   "aiErrorServerError": "The AI provider returned an error. Try again in a moment or switch models in Settings.",
   "@aiErrorServerError": {
     "description": "Fallback error for 5xx or unexpected upstream failures."
+  },
+  "dataDangerCardTitle": "Data & account",
+  "@dataDangerCardTitle": {
+    "description": "Settings section card title for resetting local data and deleting the cloud account."
+  },
+  "dataResetLocalTitle": "Reset local database",
+  "@dataResetLocalTitle": {
+    "description": "Subsection heading for wiping local SQLite data on this device."
+  },
+  "dataResetLocalDescription": "Clears all recipes, purchases, and ingredients stored on this device and starts with an empty kitchen. Does not delete your cloud account.",
+  "@dataResetLocalDescription": {
+    "description": "Explanation of what resetting the local database does."
+  },
+  "dataResetLocalButton": "Reset local database",
+  "@dataResetLocalButton": {
+    "description": "Button opening the confirmation dialog to wipe the local SQLite database."
+  },
+  "dataResetLocalDialogTitle": "Reset local database?",
+  "@dataResetLocalDialogTitle": {
+    "description": "Confirmation dialog title before wiping local SQLite data."
+  },
+  "dataResetLocalDialogBody": "All recipes, purchases, and ingredients saved on this device will be permanently removed, and you will be signed out locally if connected. Your cloud account stays untouched.",
+  "@dataResetLocalDialogBody": {
+    "description": "Confirmation dialog body warning before wiping local data."
+  },
+  "dataResetLocalConfirmButton": "Reset local data",
+  "@dataResetLocalConfirmButton": {
+    "description": "Destructive confirm button inside the local database reset dialog."
+  },
+  "dataResetLocalDoneSnack": "Local database cleared.",
+  "@dataResetLocalDoneSnack": {
+    "description": "Snackbar shown after wiping the local database."
+  },
+  "dataDeleteAccountTitle": "Delete cloud account",
+  "@dataDeleteAccountTitle": {
+    "description": "Subsection heading for permanent Supabase account deletion."
+  },
+  "dataDeleteAccountDescription": "Permanently deletes your Scandaglio account ({email}) and all synced cloud data. This cannot be undone.",
+  "@dataDeleteAccountDescription": {
+    "description": "Explanation of permanent cloud account deletion.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "dataDeleteAccountButton": "Delete account",
+  "@dataDeleteAccountButton": {
+    "description": "Button opening the permanent account deletion confirmation dialog."
+  },
+  "dataDeleteAccountDialogTitle": "Delete account permanently?",
+  "@dataDeleteAccountDialogTitle": {
+    "description": "Confirmation dialog title for permanent cloud account deletion."
+  },
+  "dataDeleteAccountDialogBody": "This permanently deletes {email} and all cloud workspaces owned by this account. Type your email address below to confirm.",
+  "@dataDeleteAccountDialogBody": {
+    "description": "Confirmation dialog body requiring email entry before account deletion.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "dataDeleteAccountConfirmEmailLabel": "Type your email to confirm",
+  "@dataDeleteAccountConfirmEmailLabel": {
+    "description": "Input field label where the user types their email to unlock account deletion."
+  },
+  "dataDeleteAccountAlsoWipeLocal": "Also clear local database on this device",
+  "@dataDeleteAccountAlsoWipeLocal": {
+    "description": "Checkbox label allowing the user to also wipe local SQLite data when deleting their cloud account."
+  },
+  "dataDeleteAccountConfirmButton": "Delete permanently",
+  "@dataDeleteAccountConfirmButton": {
+    "description": "Destructive confirm button that permanently deletes the cloud account."
+  },
+  "dataDeleteAccountDoneSnack": "Cloud account deleted. Your local copy stays on this device.",
+  "@dataDeleteAccountDoneSnack": {
+    "description": "Snackbar shown when the cloud account is deleted while keeping local data."
+  },
+  "dataDeleteAccountAndLocalDoneSnack": "Cloud account and local database deleted.",
+  "@dataDeleteAccountAndLocalDoneSnack": {
+    "description": "Snackbar shown when both the cloud account and local database are deleted."
+  },
+  "dataDeleteAccountReauthError": "Your session expired. Sign out and sign back in, then try deleting your account again.",
+  "@dataDeleteAccountReauthError": {
+    "description": "Error shown if the server rejects the user's JWT during account deletion."
+  },
+  "dataDeleteAccountFailedError": "Could not delete your account right now. Your local data was not touched — please try again.",
+  "@dataDeleteAccountFailedError": {
+    "description": "Fallback error shown when account deletion fails."
   }
 }

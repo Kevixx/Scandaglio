@@ -46,8 +46,10 @@ final ensureWorkspaceProvider = Provider<EnsureWorkspace>(
 );
 
 final activeWorkspaceIdProvider = FutureProvider<String>((ref) async {
-  final syncedId = ref.watch(
-    cloudSyncProvider.select((status) => status.activeWorkspaceId),
+  final (syncedId, _) = ref.watch(
+    cloudSyncProvider.select(
+      (status) => (status.activeWorkspaceId, status.localResetEpoch),
+    ),
   );
   if (syncedId != null) return syncedId;
   final workspace = await ref.watch(ensureWorkspaceProvider)(

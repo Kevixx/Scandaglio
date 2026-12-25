@@ -2684,6 +2684,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The AI provider returned an error. Try again in a moment or switch models in Settings.'**
   String get aiErrorServerError;
+
+  /// Settings section card title for resetting local data and deleting the cloud account.
+  ///
+  /// In en, this message translates to:
+  /// **'Data & account'**
+  String get dataDangerCardTitle;
+
+  /// Subsection heading for wiping local SQLite data on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset local database'**
+  String get dataResetLocalTitle;
+
+  /// Explanation of what resetting the local database does.
+  ///
+  /// In en, this message translates to:
+  /// **'Clears all recipes, purchases, and ingredients stored on this device and starts with an empty kitchen. Does not delete your cloud account.'**
+  String get dataResetLocalDescription;
+
+  /// Button opening the confirmation dialog to wipe the local SQLite database.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset local database'**
+  String get dataResetLocalButton;
+
+  /// Confirmation dialog title before wiping local SQLite data.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset local database?'**
+  String get dataResetLocalDialogTitle;
+
+  /// Confirmation dialog body warning before wiping local data.
+  ///
+  /// In en, this message translates to:
+  /// **'All recipes, purchases, and ingredients saved on this device will be permanently removed, and you will be signed out locally if connected. Your cloud account stays untouched.'**
+  String get dataResetLocalDialogBody;
+
+  /// Destructive confirm button inside the local database reset dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset local data'**
+  String get dataResetLocalConfirmButton;
+
+  /// Snackbar shown after wiping the local database.
+  ///
+  /// In en, this message translates to:
+  /// **'Local database cleared.'**
+  String get dataResetLocalDoneSnack;
+
+  /// Subsection heading for permanent Supabase account deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete cloud account'**
+  String get dataDeleteAccountTitle;
+
+  /// Explanation of permanent cloud account deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently deletes your Scandaglio account ({email}) and all synced cloud data. This cannot be undone.'**
+  String dataDeleteAccountDescription(String email);
+
+  /// Button opening the permanent account deletion confirmation dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get dataDeleteAccountButton;
+
+  /// Confirmation dialog title for permanent cloud account deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account permanently?'**
+  String get dataDeleteAccountDialogTitle;
+
+  /// Confirmation dialog body requiring email entry before account deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes {email} and all cloud workspaces owned by this account. Type your email address below to confirm.'**
+  String dataDeleteAccountDialogBody(String email);
+
+  /// Input field label where the user types their email to unlock account deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your email to confirm'**
+  String get dataDeleteAccountConfirmEmailLabel;
+
+  /// Checkbox label allowing the user to also wipe local SQLite data when deleting their cloud account.
+  ///
+  /// In en, this message translates to:
+  /// **'Also clear local database on this device'**
+  String get dataDeleteAccountAlsoWipeLocal;
+
+  /// Destructive confirm button that permanently deletes the cloud account.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get dataDeleteAccountConfirmButton;
+
+  /// Snackbar shown when the cloud account is deleted while keeping local data.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud account deleted. Your local copy stays on this device.'**
+  String get dataDeleteAccountDoneSnack;
+
+  /// Snackbar shown when both the cloud account and local database are deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud account and local database deleted.'**
+  String get dataDeleteAccountAndLocalDoneSnack;
+
+  /// Error shown if the server rejects the user's JWT during account deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session expired. Sign out and sign back in, then try deleting your account again.'**
+  String get dataDeleteAccountReauthError;
+
+  /// Fallback error shown when account deletion fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete your account right now. Your local data was not touched — please try again.'**
+  String get dataDeleteAccountFailedError;
 }
 
 class _AppLocalizationsDelegate

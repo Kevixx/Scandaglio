@@ -21,7 +21,7 @@ Persona: **Chef/Owner** — runs a restaurant kitchen, buys groceries, writes re
 | E5 Stock & production planning | 6       | 2    |
 | E6 Menu & reports              | 5       | 0    |
 | E7 Settings & localization     | 6       | 6    |
-| E8 Sync & multi-device         | 5       | 2    |
+| E8 Sync & multi-device         | 6       | 3    |
 | E9 Platforms & distribution    | 6       | 3    |
 
 ---
@@ -137,6 +137,7 @@ Persona: **Chef/Owner** — runs a restaurant kitchen, buys groceries, writes re
 | US-803 | As a chef, I want the app to work fully offline (local Drift SQLite) and automatically sync changes with Supabase when back online.                  | NEXT     | ✅     |
 | US-804 | As an owner, I want to invite staff with roles (owner, chef, viewer).                                                                                | LATER    | ⬜     |
 | US-805 | As an owner, I want multiple workspaces (several restaurants).                                                                                       | LATER    | ⬜     |
+| US-806 | As a user, I want to safely reset my local device database and/or permanently delete my Supabase cloud account and cloud workspaces from Settings.   | NEXT     | ✅     |
 
 ## E9 — Platforms & distribution
 

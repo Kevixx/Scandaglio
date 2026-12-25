@@ -31,7 +31,7 @@ Restaurant-grade **food costing** built around a fast, direct **dish food cost c
 | Sync between devices (Supabase Postgres + Auth + local-first Drift sync) | ✅ Done (`US-802` / `US-803`, ADR 0002) |
 | AI recipe assistant (switchable OpenAI-compatible + Supabase Edge Function) | ✅ Done (`US-308`, [`docs/AI_PROVIDERS.md`](docs/AI_PROVIDERS.md)) |
 
-Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (38/63 stories done — all MVP stories + Italian + theme switcher + font size multiplier + E1 unit conversions & filtering + per-recipe target food cost % + automated macOS/iOS CI releases + discreet in-app update check + AI recipe assistant + Supabase local-first multi-device sync complete).
+Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (39/64 stories done — all MVP stories + Italian + theme switcher + font size multiplier + E1 unit conversions & filtering + per-recipe target food cost % + automated macOS/iOS CI releases + discreet in-app update check + AI recipe assistant + Supabase local-first multi-device sync & account/local-DB deletion complete).
 
 ## Features
 
@@ -117,6 +117,9 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 ## Changelog
 
 ### 2026-12-25
+- **Delete cloud account & reset local database (`US-806`):**
+  - Created and deployed [`supabase/functions/delete-account/index.ts`](supabase/functions/delete-account/index.ts) (`verify_jwt: true`, `withSupabase({ auth: 'user' })`) to clean owned workspaces in reverse foreign-key order (respecting `ON DELETE RESTRICT` on line items), remove memberships, and permanently delete the calling user from `auth.users`.
+  - Added `SyncDao.wipeAllLocalData()` (atomic reverse-FK Drift wipe) and `CloudAuthGateway.deleteAccount()` in `scandaglio_data`, plus `DataPrivacyCard` in **Settings** (EN + IT) offering **Reset local database** (with confirmation dialog) and **Delete cloud account** (email-match confirmation guard + optional local database wipe checkbox).
 - **AI recipe assistant & switchable provider endpoint (`US-308`, [`docs/AI_PROVIDERS.md`](docs/AI_PROVIDERS.md)):**
   - Added pure-Dart AI recipe draft entities, prompt builder, and resilient JSON/unit parser (`<think>` stripping, Markdown fence unwrapping, unit alias normalization, exact `Decimal` quantities/prices) in `scandaglio_core`.
   - Added switchable `OpenAiCompatibleRecipeGateway` + `AiProviderPreset` + local `FileAiEndpointConfigStore` in `scandaglio_data` supporting **Google Gemini**, **Groq**, **OpenRouter**, **Featherless.ai**, **Hugging Face Router**, **local/Tailscale Ollama**, **Custom OpenAI-compatible**, and **Supabase Edge Endpoint** (zero new third-party packages).

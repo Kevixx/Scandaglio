@@ -59,6 +59,18 @@ class SyncDao extends DatabaseAccessor<ScandaglioDatabase> with _$SyncDaoMixin {
     syncStateTable,
   )..where((t) => t.key.equals(defaultSyncStateKey))).go();
 
+  /// Permanently wipes all local business tables and sync state in strict
+  /// reverse foreign-key order (safe with `PRAGMA foreign_keys = ON`).
+  Future<void> wipeAllLocalData() => transaction(() async {
+    await delete(recipeLinesTable).go();
+    await delete(purchaseLinesTable).go();
+    await delete(recipesTable).go();
+    await delete(purchasesTable).go();
+    await delete(ingredientsTable).go();
+    await delete(workspacesTable).go();
+    await delete(syncStateTable).go();
+  });
+
   /// Exports all rows (including soft-deleted tombstones) in [workspaceId]
   /// modified strictly after [updatedAfter], or all rows when `null`.
   Future<SyncPayload> exportDelta(

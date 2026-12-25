@@ -130,6 +130,11 @@ abstract interface class CloudAuthGateway {
   /// Signs out locally and revokes the active session if reachable.
   Future<void> signOut();
 
+  /// Permanently deletes the signed-in cloud account (and its owned cloud
+  /// workspaces) via the server-side `delete-account` Edge Function, returning
+  /// `null` on success or an [AuthFailureCode] on failure.
+  Future<AuthFailureCode?> deleteAccount();
+
   /// Releases underlying resources.
   Future<void> dispose();
 }

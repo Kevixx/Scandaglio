@@ -1565,4 +1565,75 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiErrorServerError =>
       'The AI provider returned an error. Try again in a moment or switch models in Settings.';
+
+  @override
+  String get dataDangerCardTitle => 'Data & account';
+
+  @override
+  String get dataResetLocalTitle => 'Reset local database';
+
+  @override
+  String get dataResetLocalDescription =>
+      'Clears all recipes, purchases, and ingredients stored on this device and starts with an empty kitchen. Does not delete your cloud account.';
+
+  @override
+  String get dataResetLocalButton => 'Reset local database';
+
+  @override
+  String get dataResetLocalDialogTitle => 'Reset local database?';
+
+  @override
+  String get dataResetLocalDialogBody =>
+      'All recipes, purchases, and ingredients saved on this device will be permanently removed, and you will be signed out locally if connected. Your cloud account stays untouched.';
+
+  @override
+  String get dataResetLocalConfirmButton => 'Reset local data';
+
+  @override
+  String get dataResetLocalDoneSnack => 'Local database cleared.';
+
+  @override
+  String get dataDeleteAccountTitle => 'Delete cloud account';
+
+  @override
+  String dataDeleteAccountDescription(String email) {
+    return 'Permanently deletes your Scandaglio account ($email) and all synced cloud data. This cannot be undone.';
+  }
+
+  @override
+  String get dataDeleteAccountButton => 'Delete account';
+
+  @override
+  String get dataDeleteAccountDialogTitle => 'Delete account permanently?';
+
+  @override
+  String dataDeleteAccountDialogBody(String email) {
+    return 'This permanently deletes $email and all cloud workspaces owned by this account. Type your email address below to confirm.';
+  }
+
+  @override
+  String get dataDeleteAccountConfirmEmailLabel => 'Type your email to confirm';
+
+  @override
+  String get dataDeleteAccountAlsoWipeLocal =>
+      'Also clear local database on this device';
+
+  @override
+  String get dataDeleteAccountConfirmButton => 'Delete permanently';
+
+  @override
+  String get dataDeleteAccountDoneSnack =>
+      'Cloud account deleted. Your local copy stays on this device.';
+
+  @override
+  String get dataDeleteAccountAndLocalDoneSnack =>
+      'Cloud account and local database deleted.';
+
+  @override
+  String get dataDeleteAccountReauthError =>
+      'Your session expired. Sign out and sign back in, then try deleting your account again.';
+
+  @override
+  String get dataDeleteAccountFailedError =>
+      'Could not delete your account right now. Your local data was not touched — please try again.';
 }

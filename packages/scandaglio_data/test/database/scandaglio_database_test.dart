@@ -259,6 +259,14 @@ void main() {
         );
         final syncState = await db.syncDao.readState();
         expect(syncState?.activeWorkspaceId, 'ws-1');
+
+        // Verify wipeAllLocalData clears all tables cleanly under FK pragma.
+        final wsRepo = DriftWorkspaceRepository(db.workspaceDao);
+        await db.syncDao.wipeAllLocalData();
+        expect(await db.syncDao.readState(), isNull);
+        expect(await ingRepo.findById('ing-1'), isNull);
+        expect(await recRepo.findById('rec-1'), isNull);
+        expect(await wsRepo.findById('ws-1'), isNull);
       },
     );
 

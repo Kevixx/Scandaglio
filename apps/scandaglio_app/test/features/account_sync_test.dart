@@ -24,6 +24,8 @@ final class _FakeGateway implements CloudAuthGateway, RemoteSyncGateway {
 
   bool requireEmailConfirmation;
   bool offline = false;
+  AuthFailureCode? deleteAccountError;
+  int deleteAccountCalls = 0;
   final List<Map<String, Object?>> cloudWorkspaces;
   final SyncPayload pullPayload;
   final List<SyncPayload> pushedPayloads = [];
@@ -72,6 +74,15 @@ final class _FakeGateway implements CloudAuthGateway, RemoteSyncGateway {
   Future<void> signOut() async {
     _user = null;
     _authController.add(null);
+  }
+
+  @override
+  Future<AuthFailureCode?> deleteAccount() async {
+    deleteAccountCalls++;
+    if (deleteAccountError != null) return deleteAccountError;
+    _user = null;
+    _authController.add(null);
+    return null;
   }
 
   @override
@@ -283,6 +294,12 @@ void main() {
         await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
         await tester.pumpAndSettle();
 
+        await tester.scrollUntilVisible(
+          find.text('Signed in as chef@osteria.it'),
+          -200,
+          scrollable: settingsScrollable,
+        );
+        await tester.pumpAndSettle();
         expect(find.text('Signed in as chef@osteria.it'), findsOneWidget);
         expect(find.text('Synced'), findsOneWidget);
 
@@ -429,6 +446,240 @@ void main() {
           find.textContaining('Account creato per nuovo@osteria.it'),
           findsOneWidget,
         );
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        await db.close();
+      },
+    );
+
+    testWidgets(
+      'resets local database and permanently deletes cloud account with email '
+      'confirmation guard (US-806)',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final db = ScandaglioDatabase(
+          DatabaseConnection(
+            NativeDatabase.memory(),
+            closeStreamsSynchronously: true,
+          ),
+        );
+
+        const iso = '2026-12-24T10:00:00.000Z';
+        final cloudWs = <String, Object?>{
+          'id': 'ws-cloud-del',
+          'name': 'Trattoria Delete Test',
+          'currency': 'EUR',
+          'vat_rate': '0.1',
+          'target_food_cost': '0.28',
+          'default_q_factor': '0.03',
+          'costing_method': 'lastPrice',
+          'created_at': iso,
+          'updated_at': iso,
+          'deleted_at': null,
+          'server_updated_at': iso,
+        };
+        final gateway = _FakeGateway(
+          cloudWorkspaces: [cloudWs],
+          pullPayload: SyncPayload(
+            workspaces: [cloudWs],
+            ingredients: const [
+              {
+                'id': 'ing-del-1',
+                'workspace_id': 'ws-cloud-del',
+                'name': 'Saffron',
+                'category': 'Spices',
+                'dimension': 'mass',
+                'yield_fraction': '1',
+                'default_unit_cost_amount': '5',
+                'default_unit_cost_currency': 'EUR',
+                'density_g_per_ml': null,
+                'grams_per_piece': null,
+                'created_at': iso,
+                'updated_at': iso,
+                'deleted_at': null,
+                'server_updated_at': iso,
+              },
+            ],
+            recipes: const [
+              {
+                'id': 'rec-del-1',
+                'workspace_id': 'ws-cloud-del',
+                'name': 'Risotto alla Milanese',
+                'portions': '1',
+                'q_factor_fraction': null,
+                'target_food_cost_fraction': null,
+                'menu_price_amount': '18',
+                'menu_price_currency': 'EUR',
+                'notes': '',
+                'created_at': iso,
+                'updated_at': iso,
+                'deleted_at': null,
+                'server_updated_at': iso,
+              },
+            ],
+            recipeLines: const [
+              {
+                'id': 'rl-del-1',
+                'workspace_id': 'ws-cloud-del',
+                'recipe_id': 'rec-del-1',
+                'ingredient_id': 'ing-del-1',
+                'position': 0,
+                'quantity_amount': '1',
+                'quantity_unit': 'g',
+                'created_at': iso,
+                'updated_at': iso,
+                'deleted_at': null,
+                'server_updated_at': iso,
+              },
+            ],
+            maxServerUpdatedAt: DateTime.utc(2026, 12, 24, 10),
+          ),
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              databaseProvider.overrideWithValue(db),
+              syncDatabaseProvider.overrideWithValue(db),
+              clockProvider.overrideWithValue(
+                FakeClock(DateTime.utc(2026, 12, 25, 18)),
+              ),
+              idGeneratorProvider.overrideWithValue(
+                SequentialIdGenerator(prefix: 'del'),
+              ),
+              initialPreferencesProvider.overrideWithValue(
+                const AppPreferences(locale: Locale('en')),
+              ),
+              initialSyncConfigProvider.overrideWithValue(
+                const SyncConfig(
+                  url: 'https://demo.supabase.co',
+                  publishableKey: 'sb_publishable_demo',
+                ),
+              ),
+              syncClientFactoryProvider.overrideWithValue(
+                (_, _) => (auth: gateway, remote: gateway),
+              ),
+              releaseFeedReaderProvider.overrideWithValue(
+                FakeReleaseFeedReader(),
+              ),
+            ],
+            child: const ScandaglioApp(initialLocation: '/settings'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final settingsScrollable = find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first;
+
+        // Sign in to populate local DB from cloud.
+        await tester.scrollUntilVisible(
+          find.widgetWithText(FilledButton, 'Sign in'),
+          300,
+          scrollable: settingsScrollable,
+        );
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Email'),
+          'owner@trattoria.it',
+        );
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Password'),
+          'secret123',
+        );
+        await tester.ensureVisible(
+          find.widgetWithText(FilledButton, 'Sign in'),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+        await tester.pumpAndSettle();
+
+        // Scroll to Data & account card and test Delete account email guard.
+        await tester.scrollUntilVisible(
+          find.widgetWithText(OutlinedButton, 'Delete account'),
+          300,
+          scrollable: settingsScrollable,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(OutlinedButton, 'Delete account'));
+        await tester.pumpAndSettle();
+
+        // Confirm button disabled until exact email is typed.
+        final confirmBtnFinder = find.widgetWithText(
+          FilledButton,
+          'Delete permanently',
+        );
+        expect(
+          tester.widget<FilledButton>(confirmBtnFinder).onPressed,
+          isNull,
+        );
+
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Type your email to confirm'),
+          'owner@trattoria.it',
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<FilledButton>(confirmBtnFinder).onPressed,
+          isNotNull,
+        );
+
+        // Simulate offline error first: local data must NOT be wiped.
+        gateway.deleteAccountError = AuthFailureCode.network;
+        await tester.tap(confirmBtnFinder);
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('Cannot reach Supabase'),
+          findsOneWidget,
+        );
+
+        // Now allow deletion (with Also clear local database checked).
+        gateway.deleteAccountError = null;
+        await tester.tap(confirmBtnFinder);
+        await tester.pumpAndSettle();
+        expect(gateway.deleteAccountCalls, 2);
+        expect(
+          find.text('Cloud account and local database deleted.'),
+          findsOneWidget,
+        );
+
+        // Recipes list is now completely empty (fresh local workspace).
+        await tester.tap(find.text('Recipes').first);
+        await tester.pumpAndSettle();
+        expect(find.text('No recipes yet'), findsOneWidget);
+        expect(find.text('Risotto alla Milanese'), findsNothing);
+
+        // Also verify standalone Reset local database works when signed out.
+        await tester.tap(find.text('Settings').first);
+        await tester.pumpAndSettle();
+        final settingsScrollable2 = find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        await tester.scrollUntilVisible(
+          find.widgetWithText(OutlinedButton, 'Reset local database'),
+          300,
+          scrollable: settingsScrollable2,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.widgetWithText(OutlinedButton, 'Reset local database'),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.widgetWithText(FilledButton, 'Reset local data'),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Local database cleared.'), findsOneWidget);
 
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();

@@ -5,6 +5,7 @@ import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/features/ai/presentation/ai_settings_card.dart';
 import 'package:scandaglio_app/features/settings/presentation/text_scale_selector.dart';
 import 'package:scandaglio_app/features/sync/presentation/account_sync_card.dart';
+import 'package:scandaglio_app/features/sync/presentation/data_privacy_card.dart';
 import 'package:scandaglio_app/features/updates/presentation/app_update_card.dart';
 import 'package:scandaglio_app/features/updates/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
@@ -208,6 +209,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const AccountSyncCard(),
             const SizedBox(height: 16),
             const AiSettingsCard(),
+            const SizedBox(height: 16),
+            const DataPrivacyCard(),
             if (!hasUpdate) ...[
               const SizedBox(height: 16),
               const AppUpdateCard(),
