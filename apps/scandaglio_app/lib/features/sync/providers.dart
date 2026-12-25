@@ -67,6 +67,9 @@ final class CloudSyncController extends Notifier<SyncStatus> {
   /// Active Supabase connection config (empty when unconfigured).
   SyncConfig get activeConfig => _config;
 
+  /// Active Supabase session access token for authenticated Edge Functions.
+  String? get activeAccessToken => _auth?.currentAccessToken;
+
   @override
   SyncStatus build() {
     ref.onDispose(_disposeResources);

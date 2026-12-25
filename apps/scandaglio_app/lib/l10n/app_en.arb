@@ -1699,5 +1699,363 @@
   "settingsTextSizePreviewSubtitle": "Cost per plate €2.04 · Menu €12.00 · 18.7% food cost",
   "@settingsTextSizePreviewSubtitle": {
     "description": "Sample cost summary line shown inside the live text size preview box."
+  },
+  "updateSidebarPill": "{version} available",
+  "@updateSidebarPill": {
+    "description": "Discreet single-line pill shown in the desktop sidebar when a newer GitHub release exists.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDismissTooltip": "Dismiss update notice",
+  "@updateDismissTooltip": {
+    "description": "Tooltip and semantics label for dismissing the discreet sidebar update indicator."
+  },
+  "updateBadgeSemanticLabel": "Update {version} available",
+  "@updateBadgeSemanticLabel": {
+    "description": "Accessibility label for the discreet update dot badge on the Settings navigation item.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCardTitle": "App & updates",
+  "@updateCardTitle": {
+    "description": "Section card heading in Settings for version info and update actions."
+  },
+  "updateCurrentVersionLabel": "Installed version {version}",
+  "@updateCurrentVersionLabel": {
+    "description": "Displays the currently running version tag inside Settings.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateStatusChecking": "Checking…",
+  "@updateStatusChecking": {
+    "description": "Status pill while checking GitHub Releases for updates."
+  },
+  "updateStatusUpToDate": "Up to date",
+  "@updateStatusUpToDate": {
+    "description": "Status pill when the running version matches or exceeds the latest release."
+  },
+  "updateStatusAvailable": "{version} available",
+  "@updateStatusAvailable": {
+    "description": "Status pill shown when a newer GitHub release is available.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckNowButton": "Check now",
+  "@updateCheckNowButton": {
+    "description": "Button label to manually check GitHub Releases for a newer version."
+  },
+  "updateCheckFailedNotice": "Couldn't reach GitHub right now. Try again when online.",
+  "@updateCheckFailedNotice": {
+    "description": "Calm inline error shown only after a manual update check fails."
+  },
+  "updateAvailableHeadline": "Scandaglio {version} is ready",
+  "@updateAvailableHeadline": {
+    "description": "Short headline inside the Settings update card when a newer version is found.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateActionMacos": "Update now",
+  "@updateActionMacos": {
+    "description": "Primary button on macOS that runs update-scandaglio."
+  },
+  "updateActionIos": "Open SideStore",
+  "@updateActionIos": {
+    "description": "Primary button on iOS that opens SideStore to update the app."
+  },
+  "updateActionOpenRelease": "Open release",
+  "@updateActionOpenRelease": {
+    "description": "Primary button on Linux/other platforms that opens the GitHub release page."
+  },
+  "updateReleaseNotesButton": "Release notes",
+  "@updateReleaseNotesButton": {
+    "description": "Secondary button to open the GitHub release page in the browser."
+  },
+  "updateHintMacos": "Runs update-scandaglio in the background and reopens Scandaglio without touching your local data.",
+  "@updateHintMacos": {
+    "description": "Short platform hint shown in Settings on macOS."
+  },
+  "updateHintIos": "Opens SideStore — pull down to refresh your source and tap Update on Scandaglio.",
+  "@updateHintIos": {
+    "description": "Short platform hint shown in Settings on iOS."
+  },
+  "updateHintLinux": "Open the release notes or run the command below inside your Scandaglio folder to rebuild and update.",
+  "@updateHintLinux": {
+    "description": "Short platform hint shown in Settings on Linux."
+  },
+  "updateHintGeneric": "Download the latest release from GitHub.",
+  "@updateHintGeneric": {
+    "description": "Fallback platform hint shown in Settings on other platforms."
+  },
+  "updateMacosStartedSnack": "Updating Scandaglio — the app will reopen once finished.",
+  "@updateMacosStartedSnack": {
+    "description": "Snackbar shown on macOS after spawning update-scandaglio."
+  },
+  "updateMacosFallbackSnack": "update-scandaglio wasn't found — opened the GitHub release page instead.",
+  "@updateMacosFallbackSnack": {
+    "description": "Snackbar shown on macOS when update-scandaglio is not installed and the browser fallback opens."
+  },
+  "updateIosFallbackSnack": "Couldn't open SideStore directly — opened the GitHub release page instead.",
+  "@updateIosFallbackSnack": {
+    "description": "Snackbar shown on iOS when sidestore:// couldn't open and Safari fallback opened."
+  },
+  "updateLaunchFailedSnack": "Couldn't launch the updater or browser on this device.",
+  "@updateLaunchFailedSnack": {
+    "description": "Snackbar shown when neither the platform updater nor browser could open."
+  },
+  "updateCopyCommandTooltip": "Copy command",
+  "@updateCopyCommandTooltip": {
+    "description": "Tooltip for the copy button beside the Linux update command."
+  },
+  "updateCommandCopiedSnack": "Update command copied to clipboard.",
+  "@updateCommandCopiedSnack": {
+    "description": "Snackbar shown after copying the Linux update command."
+  },
+  "recipesAiDraftButton": "AI draft",
+  "@recipesAiDraftButton": {
+    "description": "Button on the Recipes screen that opens the AI recipe draft assistant."
+  },
+  "aiSettingsTitle": "AI recipe assistant",
+  "@aiSettingsTitle": {
+    "description": "Settings card title for configuring the AI recipe assistant endpoint."
+  },
+  "aiSettingsSubtitle": "Switch between free cloud models, Featherless.ai, Hugging Face, local Ollama, or your shared Supabase endpoint to draft editable recipes.",
+  "@aiSettingsSubtitle": {
+    "description": "Helper description inside the AI recipe assistant settings card."
+  },
+  "aiSettingsProviderLabel": "Provider",
+  "@aiSettingsProviderLabel": {
+    "description": "Dropdown label for choosing an AI provider preset."
+  },
+  "aiSettingsBaseUrlLabel": "OpenAI-compatible base URL",
+  "@aiSettingsBaseUrlLabel": {
+    "description": "Text field label for the OpenAI-compatible API base URL."
+  },
+  "aiSettingsModelLabel": "Model ID",
+  "@aiSettingsModelLabel": {
+    "description": "Text field label for the AI model identifier."
+  },
+  "aiSettingsModelOptionalLabel": "Model override (optional — blank uses Supabase AI_MODEL)",
+  "@aiSettingsModelOptionalLabel": {
+    "description": "Text field label when using the Supabase Edge Function endpoint."
+  },
+  "aiSettingsApiKeyLabel": "API key (stored on this device only)",
+  "@aiSettingsApiKeyLabel": {
+    "description": "Text field label for a required provider API key."
+  },
+  "aiSettingsApiKeyOptionalLabel": "API key (optional)",
+  "@aiSettingsApiKeyOptionalLabel": {
+    "description": "Text field label for an optional API key on custom endpoints."
+  },
+  "aiSettingsShowKeyTooltip": "Show API key",
+  "@aiSettingsShowKeyTooltip": {
+    "description": "Tooltip for revealing the API key input."
+  },
+  "aiSettingsHideKeyTooltip": "Hide API key",
+  "@aiSettingsHideKeyTooltip": {
+    "description": "Tooltip for obscuring the API key input."
+  },
+  "aiSettingsSaveButton": "Save endpoint",
+  "@aiSettingsSaveButton": {
+    "description": "Button to persist AI endpoint settings locally."
+  },
+  "aiSettingsTestButton": "Test connection",
+  "@aiSettingsTestButton": {
+    "description": "Button to test the configured AI endpoint."
+  },
+  "aiSettingsTestOk": "Connection succeeded — model responded and endpoint saved.",
+  "@aiSettingsTestOk": {
+    "description": "Confirmation message shown when the AI connection test succeeds."
+  },
+  "aiSettingsSavedSnack": "AI endpoint settings saved on this device.",
+  "@aiSettingsSavedSnack": {
+    "description": "Snackbar shown after saving AI endpoint settings."
+  },
+  "aiStatusReady": "Ready",
+  "@aiStatusReady": {
+    "description": "Status pill when an AI endpoint is configured."
+  },
+  "aiStatusConnected": "Connected",
+  "@aiStatusConnected": {
+    "description": "Status pill after a successful connection test."
+  },
+  "aiStatusNotConfigured": "Not set up",
+  "@aiStatusNotConfigured": {
+    "description": "Status pill when the AI endpoint still needs a key or URL."
+  },
+  "aiProviderSupabase": "Supabase Edge Endpoint (shared)",
+  "@aiProviderSupabase": {
+    "description": "Preset label for Scandaglio's hosted Supabase Edge Function proxy."
+  },
+  "aiProviderGemini": "Google Gemini (free tier)",
+  "@aiProviderGemini": {
+    "description": "Preset label for Google AI Studio OpenAI-compatible endpoint."
+  },
+  "aiProviderGroq": "Groq (fast free tier)",
+  "@aiProviderGroq": {
+    "description": "Preset label for Groq OpenAI-compatible endpoint."
+  },
+  "aiProviderOpenRouter": "OpenRouter (:free models)",
+  "@aiProviderOpenRouter": {
+    "description": "Preset label for OpenRouter unified API."
+  },
+  "aiProviderFeatherless": "Featherless.ai",
+  "@aiProviderFeatherless": {
+    "description": "Preset label for Featherless.ai serverless HF catalog."
+  },
+  "aiProviderHuggingFace": "Hugging Face Router",
+  "@aiProviderHuggingFace": {
+    "description": "Preset label for Hugging Face Inference Providers router."
+  },
+  "aiProviderOllama": "Ollama (local / Tailscale)",
+  "@aiProviderOllama": {
+    "description": "Preset label for local or Tailscale Ollama."
+  },
+  "aiProviderCustom": "Custom OpenAI-compatible",
+  "@aiProviderCustom": {
+    "description": "Preset label for any arbitrary OpenAI-compatible base URL."
+  },
+  "aiHintSupabase": "Uses your signed-in Scandaglio account and server-side AI_BASE_URL / AI_API_KEY / AI_MODEL secrets in Supabase — no key needed on iPhone or Mac.",
+  "@aiHintSupabase": {
+    "description": "Helper hint for the Supabase Edge Endpoint preset."
+  },
+  "aiHintGemini": "Generous free tier via Google AI Studio (aistudio.google.com). Strong Italian & English recipes.",
+  "@aiHintGemini": {
+    "description": "Helper hint for the Google Gemini preset."
+  },
+  "aiHintGroq": "Very fast free tier at console.groq.com — great for quick recipe iteration.",
+  "@aiHintGroq": {
+    "description": "Helper hint for the Groq preset."
+  },
+  "aiHintOpenRouter": "Test dozens of models with one key (openrouter.ai). Models ending in :free cost nothing.",
+  "@aiHintOpenRouter": {
+    "description": "Helper hint for the OpenRouter preset."
+  },
+  "aiHintFeatherless": "Access 50,000+ Hugging Face checkpoints via api.featherless.ai/v1 — paste any HF model ID.",
+  "@aiHintFeatherless": {
+    "description": "Helper hint for the Featherless.ai preset."
+  },
+  "aiHintHuggingFace": "Use your HF token with :fastest or :cheapest suffix on router.huggingface.co/v1.",
+  "@aiHintHuggingFace": {
+    "description": "Helper hint for the Hugging Face Router preset."
+  },
+  "aiHintOllama": "100% free & private, no API key needed. Use http://127.0.0.1:11434/v1 locally or your Omarchy Tailscale IP from iPhone/Mac.",
+  "@aiHintOllama": {
+    "description": "Helper hint for the Ollama preset."
+  },
+  "aiHintCustom": "Works with Cerebras, Mistral, LM Studio, DeepSeek, or any OpenAI /chat/completions endpoint.",
+  "@aiHintCustom": {
+    "description": "Helper hint for the Custom preset."
+  },
+  "aiChatTitle": "AI recipe assistant",
+  "@aiChatTitle": {
+    "description": "Title of the AI recipe drafting chat dialog."
+  },
+  "aiChatClearTooltip": "Start new chat",
+  "@aiChatClearTooltip": {
+    "description": "Tooltip to clear the AI recipe chat conversation."
+  },
+  "aiChatConfigureTooltip": "Switch provider or model",
+  "@aiChatConfigureTooltip": {
+    "description": "Tooltip to open Settings and switch AI provider/model."
+  },
+  "aiChatSetupBanner": "Choose a free model or local Ollama in Settings to start drafting recipes.",
+  "@aiChatSetupBanner": {
+    "description": "Notice shown inside the AI chat dialog when no endpoint is configured yet."
+  },
+  "aiChatOpenSettingsButton": "Configure",
+  "@aiChatOpenSettingsButton": {
+    "description": "Button opening Settings from the AI chat setup banner."
+  },
+  "aiChatEmptyBody": "Describe a dish, number of portions, or dietary tweak. Every AI draft opens in the normal Recipe Editor so you can fix quantities, swap prices, and save.",
+  "@aiChatEmptyBody": {
+    "description": "Intro text shown in the AI recipe assistant before the first message."
+  },
+  "aiChatExamplesHeading": "Try a prompt",
+  "@aiChatExamplesHeading": {
+    "description": "Label above quick starter prompt chips."
+  },
+  "aiChatStarterTiramisu": "Classic Tiramisu for 8 portions",
+  "@aiChatStarterTiramisu": {
+    "description": "Quick starter prompt chip for Tiramisu."
+  },
+  "aiChatStarterRisotto": "Porcini mushroom risotto for 1 portion",
+  "@aiChatStarterRisotto": {
+    "description": "Quick starter prompt chip for Risotto."
+  },
+  "aiChatStarterBurger": "Smash burger with fries for 1 portion",
+  "@aiChatStarterBurger": {
+    "description": "Quick starter prompt chip for Smash burger."
+  },
+  "aiChatInputHint": "Describe a dish or ask for a change…",
+  "@aiChatInputHint": {
+    "description": "Input hint for the AI recipe chat prompt field."
+  },
+  "aiChatSendButton": "Send",
+  "@aiChatSendButton": {
+    "description": "Send button inside the AI recipe assistant."
+  },
+  "aiChatThinking": "Drafting recipe…",
+  "@aiChatThinking": {
+    "description": "Status indicator while waiting for the AI model response."
+  },
+  "aiDraftPortionsBadge": "{portions} port.",
+  "@aiDraftPortionsBadge": {
+    "description": "Compact portion count badge on an AI recipe preview card.",
+    "placeholders": {
+      "portions": {
+        "type": "String"
+      }
+    }
+  },
+  "aiDraftEditAndSaveButton": "Edit & save recipe",
+  "@aiDraftEditAndSaveButton": {
+    "description": "Button that opens an AI recipe draft pre-filled inside the editable Recipe Editor."
+  },
+  "aiErrorNotConfigured": "Configure an AI provider, model, and API key (or Ollama) in Settings first.",
+  "@aiErrorNotConfigured": {
+    "description": "Error when trying to use AI before configuring an endpoint."
+  },
+  "aiErrorAuthRequired": "Sign in under Account & cloud sync to use the Supabase AI endpoint.",
+  "@aiErrorAuthRequired": {
+    "description": "Error when Supabase Edge Endpoint is chosen while signed out."
+  },
+  "aiErrorInvalidApiKey": "The provider rejected the API key (HTTP 401/403). Double-check your key in Settings.",
+  "@aiErrorInvalidApiKey": {
+    "description": "Error when the AI provider returns 401 or 403."
+  },
+  "aiErrorRateLimited": "Free-tier rate limit reached (HTTP 429). Wait a moment or switch to another model in Settings.",
+  "@aiErrorRateLimited": {
+    "description": "Error when the AI provider returns 429."
+  },
+  "aiErrorModelNotFound": "Model or endpoint URL not found (HTTP 404). Check the Model ID and base URL in Settings.",
+  "@aiErrorModelNotFound": {
+    "description": "Error when the AI provider returns 404."
+  },
+  "aiErrorNetworkError": "Couldn't reach the AI endpoint. Check your internet connection or make sure Ollama is running.",
+  "@aiErrorNetworkError": {
+    "description": "Error on network timeout or refused connection."
+  },
+  "aiErrorInvalidResponse": "The model returned an unexpected reply. Try again or switch to another model.",
+  "@aiErrorInvalidResponse": {
+    "description": "Error when the completion payload has no readable text."
+  },
+  "aiErrorServerError": "The AI provider returned an error. Try again in a moment or switch models in Settings.",
+  "@aiErrorServerError": {
+    "description": "Fallback error for 5xx or unexpected upstream failures."
   }
 }

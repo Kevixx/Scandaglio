@@ -1289,4 +1289,294 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settingsTextSizePreviewSubtitle =>
       'Costo piatto 2,04 € · Menu 12,00 € · 18,7% food cost';
+
+  @override
+  String updateSidebarPill(String version) {
+    return '$version disponibile';
+  }
+
+  @override
+  String get updateDismissTooltip => 'Nascondi avviso aggiornamento';
+
+  @override
+  String updateBadgeSemanticLabel(String version) {
+    return 'Aggiornamento $version disponibile';
+  }
+
+  @override
+  String get updateCardTitle => 'App e aggiornamenti';
+
+  @override
+  String updateCurrentVersionLabel(String version) {
+    return 'Versione installata $version';
+  }
+
+  @override
+  String get updateStatusChecking => 'Verifica…';
+
+  @override
+  String get updateStatusUpToDate => 'Aggiornata';
+
+  @override
+  String updateStatusAvailable(String version) {
+    return '$version disponibile';
+  }
+
+  @override
+  String get updateCheckNowButton => 'Controlla ora';
+
+  @override
+  String get updateCheckFailedNotice =>
+      'Impossibile contattare GitHub ora. Riprova quando sei online.';
+
+  @override
+  String updateAvailableHeadline(String version) {
+    return 'Scandaglio $version è pronto';
+  }
+
+  @override
+  String get updateActionMacos => 'Aggiorna ora';
+
+  @override
+  String get updateActionIos => 'Apri SideStore';
+
+  @override
+  String get updateActionOpenRelease => 'Apri release';
+
+  @override
+  String get updateReleaseNotesButton => 'Note di rilascio';
+
+  @override
+  String get updateHintMacos =>
+      'Avvia update-scandaglio in background e riapre Scandaglio senza toccare i dati locali.';
+
+  @override
+  String get updateHintIos =>
+      'Apre SideStore — trascina verso il basso per aggiornare la sorgente e tocca Aggiorna su Scandaglio.';
+
+  @override
+  String get updateHintLinux =>
+      'Apri le note di rilascio oppure esegui il comando qui sotto nella cartella di Scandaglio per aggiornare.';
+
+  @override
+  String get updateHintGeneric => 'Scarica l\'ultima versione da GitHub.';
+
+  @override
+  String get updateMacosStartedSnack =>
+      'Aggiornamento di Scandaglio avviato — l\'app si riaprirà al termine.';
+
+  @override
+  String get updateMacosFallbackSnack =>
+      'update-scandaglio non trovato — aperta la pagina GitHub della release.';
+
+  @override
+  String get updateIosFallbackSnack =>
+      'Impossibile aprire SideStore direttamente — aperta la pagina GitHub della release.';
+
+  @override
+  String get updateLaunchFailedSnack =>
+      'Impossibile avviare l\'aggiornamento o il browser su questo dispositivo.';
+
+  @override
+  String get updateCopyCommandTooltip => 'Copia comando';
+
+  @override
+  String get updateCommandCopiedSnack =>
+      'Comando di aggiornamento copiato negli appunti.';
+
+  @override
+  String get recipesAiDraftButton => 'Bozza AI';
+
+  @override
+  String get aiSettingsTitle => 'Assistente ricette AI';
+
+  @override
+  String get aiSettingsSubtitle =>
+      'Passa tra modelli cloud gratuiti, Featherless.ai, Hugging Face, Ollama locale o il tuo endpoint Supabase per creare bozze di ricette modificabili.';
+
+  @override
+  String get aiSettingsProviderLabel => 'Provider';
+
+  @override
+  String get aiSettingsBaseUrlLabel => 'URL base compatibile OpenAI';
+
+  @override
+  String get aiSettingsModelLabel => 'ID modello';
+
+  @override
+  String get aiSettingsModelOptionalLabel =>
+      'Modello personalizzato (opzionale — vuoto usa AI_MODEL su Supabase)';
+
+  @override
+  String get aiSettingsApiKeyLabel =>
+      'Chiave API (salvata solo su questo dispositivo)';
+
+  @override
+  String get aiSettingsApiKeyOptionalLabel => 'Chiave API (opzionale)';
+
+  @override
+  String get aiSettingsShowKeyTooltip => 'Mostra chiave API';
+
+  @override
+  String get aiSettingsHideKeyTooltip => 'Nascondi chiave API';
+
+  @override
+  String get aiSettingsSaveButton => 'Salva endpoint';
+
+  @override
+  String get aiSettingsTestButton => 'Testa connessione';
+
+  @override
+  String get aiSettingsTestOk =>
+      'Connessione riuscita — il modello ha risposto e l\'endpoint è stato salvato.';
+
+  @override
+  String get aiSettingsSavedSnack =>
+      'Impostazioni endpoint AI salvate su questo dispositivo.';
+
+  @override
+  String get aiStatusReady => 'Pronto';
+
+  @override
+  String get aiStatusConnected => 'Connesso';
+
+  @override
+  String get aiStatusNotConfigured => 'Non configurato';
+
+  @override
+  String get aiProviderSupabase => 'Endpoint Edge Supabase (condiviso)';
+
+  @override
+  String get aiProviderGemini => 'Google Gemini (piano gratuito)';
+
+  @override
+  String get aiProviderGroq => 'Groq (veloce, gratuito)';
+
+  @override
+  String get aiProviderOpenRouter => 'OpenRouter (modelli :free)';
+
+  @override
+  String get aiProviderFeatherless => 'Featherless.ai';
+
+  @override
+  String get aiProviderHuggingFace => 'Hugging Face Router';
+
+  @override
+  String get aiProviderOllama => 'Ollama (locale / Tailscale)';
+
+  @override
+  String get aiProviderCustom => 'Personalizzato compatibile OpenAI';
+
+  @override
+  String get aiHintSupabase =>
+      'Usa il tuo account Scandaglio e i secret AI_BASE_URL / AI_API_KEY / AI_MODEL su Supabase — nessuna chiave necessaria su iPhone o Mac.';
+
+  @override
+  String get aiHintGemini =>
+      'Ottimo piano gratuito su Google AI Studio (aistudio.google.com). Ricette accurate in italiano e inglese.';
+
+  @override
+  String get aiHintGroq =>
+      'Piano gratuito velocissimo su console.groq.com — ideale per testare bozze al volo.';
+
+  @override
+  String get aiHintOpenRouter =>
+      'Testa decine di modelli con una sola chiave (openrouter.ai). I modelli con :free sono gratuiti.';
+
+  @override
+  String get aiHintFeatherless =>
+      'Oltre 50.000 modelli Hugging Face su api.featherless.ai/v1 — incolla qualsiasi ID modello HF.';
+
+  @override
+  String get aiHintHuggingFace =>
+      'Usa il tuo token HF con suffisso :fastest o :cheapest su router.huggingface.co/v1.';
+
+  @override
+  String get aiHintOllama =>
+      '100% gratuito e privato, senza chiave API. Usa http://127.0.0.1:11434/v1 in locale o l\'IP Tailscale di Omarchy da iPhone/Mac.';
+
+  @override
+  String get aiHintCustom =>
+      'Compatibile con Cerebras, Mistral, LM Studio, DeepSeek o qualsiasi endpoint /chat/completions.';
+
+  @override
+  String get aiChatTitle => 'Assistente ricette AI';
+
+  @override
+  String get aiChatClearTooltip => 'Nuova chat';
+
+  @override
+  String get aiChatConfigureTooltip => 'Cambia provider o modello';
+
+  @override
+  String get aiChatSetupBanner =>
+      'Scegli un modello gratuito o Ollama locale nelle Impostazioni per iniziare.';
+
+  @override
+  String get aiChatOpenSettingsButton => 'Configura';
+
+  @override
+  String get aiChatEmptyBody =>
+      'Descrivi un piatto, il numero di porzioni o una modifica. Ogni bozza AI si apre nel normale Editor Ricette così puoi correggere dosi, prezzi e salvare.';
+
+  @override
+  String get aiChatExamplesHeading => 'Prova un esempio';
+
+  @override
+  String get aiChatStarterTiramisu => 'Tiramisù classico per 8 porzioni';
+
+  @override
+  String get aiChatStarterRisotto => 'Risotto ai funghi porcini per 1 porzione';
+
+  @override
+  String get aiChatStarterBurger => 'Smash burger con patatine per 1 porzione';
+
+  @override
+  String get aiChatInputHint => 'Descrivi un piatto o chiedi una modifica…';
+
+  @override
+  String get aiChatSendButton => 'Invia';
+
+  @override
+  String get aiChatThinking => 'Creo la bozza…';
+
+  @override
+  String aiDraftPortionsBadge(String portions) {
+    return '$portions porz.';
+  }
+
+  @override
+  String get aiDraftEditAndSaveButton => 'Modifica e salva ricetta';
+
+  @override
+  String get aiErrorNotConfigured =>
+      'Configura prima un provider AI, un modello e una chiave API (o Ollama) nelle Impostazioni.';
+
+  @override
+  String get aiErrorAuthRequired =>
+      'Accedi in Account e sincronizzazione cloud per usare l\'endpoint AI su Supabase.';
+
+  @override
+  String get aiErrorInvalidApiKey =>
+      'Il provider ha rifiutato la chiave API (HTTP 401/403). Controlla la chiave nelle Impostazioni.';
+
+  @override
+  String get aiErrorRateLimited =>
+      'Limite del piano gratuito raggiunto (HTTP 429). Attendi un attimo o cambia modello nelle Impostazioni.';
+
+  @override
+  String get aiErrorModelNotFound =>
+      'Modello o URL endpoint non trovati (HTTP 404). Controlla ID modello e URL base nelle Impostazioni.';
+
+  @override
+  String get aiErrorNetworkError =>
+      'Impossibile contattare l\'endpoint AI. Controlla la connessione o verifica che Ollama sia attivo.';
+
+  @override
+  String get aiErrorInvalidResponse =>
+      'Il modello ha restituito una risposta non leggibile. Riprova o cambia modello.';
+
+  @override
+  String get aiErrorServerError =>
+      'Il provider AI ha restituito un errore. Riprova tra poco o cambia modello nelle Impostazioni.';
 }

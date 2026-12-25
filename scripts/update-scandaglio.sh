@@ -13,11 +13,19 @@ set -euo pipefail
 #   chmod +x ~/.local/bin/update-scandaglio
 #
 # Usage:
-#   update-scandaglio          # install latest release
-#   update-scandaglio v0.2.0   # install a specific tag
+#   update-scandaglio              # install latest release
+#   update-scandaglio v0.2.0       # install a specific tag
+#   update-scandaglio --relaunch   # install latest and reopen Scandaglio
 
 REPO="${SCANDAGLIO_REPO:-Kevixx/Scandaglio}"
-TAG="${1:-}"
+TAG=""
+RELAUNCH=false
+for arg in "$@"; do
+  case "$arg" in
+    --relaunch) RELAUNCH=true ;;
+    *) TAG="$arg" ;;
+  esac
+done
 
 TMPDIR=$(mktemp -d)
 cleanup() {
@@ -66,3 +74,7 @@ ditto "$APP_SRC" "$INSTALL_DIR/$APP_NAME"
 xattr -dr com.apple.quarantine "$INSTALL_DIR/$APP_NAME" 2>/dev/null || true
 
 echo "Installed $INSTALL_DIR/$APP_NAME (your local database in Application Support is untouched)."
+
+if [[ "$RELAUNCH" == true ]]; then
+  open "$INSTALL_DIR/$APP_NAME"
+fi

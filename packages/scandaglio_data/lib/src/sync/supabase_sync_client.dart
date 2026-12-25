@@ -37,6 +37,7 @@ final class SupabaseSyncClient implements CloudAuthGateway, RemoteSyncGateway {
   final _userController = StreamController<CloudUser?>.broadcast();
   StreamSubscription<AuthState>? _authSub;
   CloudUser? _cachedUser;
+  String? _cachedAccessToken;
   bool _disposed = false;
 
   @override
@@ -49,6 +50,10 @@ final class SupabaseSyncClient implements CloudAuthGateway, RemoteSyncGateway {
   }
 
   @override
+  String? get currentAccessToken =>
+      _client.auth.currentSession?.accessToken ?? _cachedAccessToken;
+
+  @override
   Stream<CloudUser?> get authStateChanges => _userController.stream;
 
   @override
@@ -59,6 +64,7 @@ final class SupabaseSyncClient implements CloudAuthGateway, RemoteSyncGateway {
     // Immediately expose cached user so the UI knows an account is linked
     // even if the device boots completely offline.
     _cachedUser = stored.user;
+    _cachedAccessToken = stored.accessToken;
     _emitUser(_cachedUser);
 
     try {

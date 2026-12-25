@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/app/scandaglio_app.dart';
+import 'package:scandaglio_app/features/ai/providers.dart';
 import 'package:scandaglio_app/features/sync/providers.dart';
 import 'package:scandaglio_data/scandaglio_data.dart';
 
@@ -33,11 +34,16 @@ Future<void> main() async {
   final authSessionStore = FileAuthSessionStore(
     File(p.join(dir.path, 'scandaglio_auth.json')),
   );
+  final aiConfigStore = FileAiEndpointConfigStore(
+    File(p.join(baseDir.path, 'scandaglio_ai_config.json')),
+  );
   final initialSyncConfig = envSyncConfig.isOfflineOnly
       ? envSyncConfig
       : envSyncConfig.isConfigured
       ? envSyncConfig
       : (await syncConfigStore.load() ?? SyncConfig.empty);
+  final initialAiConfig =
+      await aiConfigStore.load() ?? AiEndpointConfig.fromEnvironment();
   final initialPrefs = await prefsStore.load();
   final database = ScandaglioDatabase(
     NativeDatabase.createInBackground(dbFile),
@@ -53,6 +59,8 @@ Future<void> main() async {
         syncConfigStoreProvider.overrideWithValue(syncConfigStore),
         authSessionStoreProvider.overrideWithValue(authSessionStore),
         initialSyncConfigProvider.overrideWithValue(initialSyncConfig),
+        aiConfigStoreProvider.overrideWithValue(aiConfigStore),
+        initialAiConfigProvider.overrideWithValue(initialAiConfig),
       ],
       child: const ScandaglioApp(),
     ),

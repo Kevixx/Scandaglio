@@ -12,6 +12,7 @@ final class AppPreferences {
     this.themeMode = ThemeMode.system,
     this.locale,
     this.textScaleFactor = defaultTextScale,
+    this.dismissedUpdateTag,
   });
 
   factory AppPreferences.fromJson(Map<String, Object?> json) {
@@ -29,10 +30,16 @@ final class AppPreferences {
     final parsedScale = rawScale is num
         ? clampTextScale(rawScale.toDouble())
         : defaultTextScale;
+    final rawDismissed = json['dismissedUpdateTag'];
+    final dismissedUpdateTag =
+        rawDismissed is String && rawDismissed.trim().isNotEmpty
+        ? rawDismissed.trim()
+        : null;
     return AppPreferences(
       themeMode: mode,
       locale: locale,
       textScaleFactor: parsedScale,
+      dismissedUpdateTag: dismissedUpdateTag,
     );
   }
 
@@ -62,23 +69,32 @@ final class AppPreferences {
   /// Multiplier applied on top of the OS accessibility text scaler (US-706).
   final double textScaleFactor;
 
+  /// Release tag whose discreet update indicator was dismissed by the user.
+  final String? dismissedUpdateTag;
+
   AppPreferences copyWith({
     ThemeMode? themeMode,
     Locale? locale,
     bool clearLocale = false,
     double? textScaleFactor,
+    String? dismissedUpdateTag,
+    bool clearDismissedUpdateTag = false,
   }) => AppPreferences(
     themeMode: themeMode ?? this.themeMode,
     locale: clearLocale ? null : (locale ?? this.locale),
     textScaleFactor: textScaleFactor != null
         ? clampTextScale(textScaleFactor)
         : this.textScaleFactor,
+    dismissedUpdateTag: clearDismissedUpdateTag
+        ? null
+        : (dismissedUpdateTag ?? this.dismissedUpdateTag),
   );
 
   Map<String, Object?> toJson() => {
     'themeMode': themeMode.name,
     'localeCode': locale?.languageCode,
     'textScaleFactor': textScaleFactor,
+    'dismissedUpdateTag': dismissedUpdateTag,
   };
 
   @override
@@ -86,10 +102,12 @@ final class AppPreferences {
       other is AppPreferences &&
       other.themeMode == themeMode &&
       other.locale == locale &&
-      other.textScaleFactor == textScaleFactor;
+      other.textScaleFactor == textScaleFactor &&
+      other.dismissedUpdateTag == dismissedUpdateTag;
 
   @override
-  int get hashCode => Object.hash(themeMode, locale, textScaleFactor);
+  int get hashCode =>
+      Object.hash(themeMode, locale, textScaleFactor, dismissedUpdateTag);
 }
 
 /// Persistence port for [AppPreferences].
@@ -160,6 +178,14 @@ final class AppPreferencesNotifier extends Notifier<AppPreferences> {
 
   Future<void> setTextScaleFactor(double factor) async {
     final next = state.copyWith(textScaleFactor: factor);
+    state = next;
+    await ref.read(preferencesStoreProvider).save(next);
+  }
+
+  Future<void> setDismissedUpdateTag(String? tag) async {
+    final next = tag == null
+        ? state.copyWith(clearDismissedUpdateTag: true)
+        : state.copyWith(dismissedUpdateTag: tag);
     state = next;
     await ref.read(preferencesStoreProvider).save(next);
   }

@@ -109,6 +109,9 @@ abstract interface class CloudAuthGateway {
   /// Currently signed-in user, or `null`.
   CloudUser? get currentUser;
 
+  /// Current bearer JWT access token for authenticated Edge Function calls.
+  String? get currentAccessToken;
+
   /// Broadcast stream of signed-in user changes.
   Stream<CloudUser?> get authStateChanges;
 

@@ -16,6 +16,8 @@ final class NavDestination {
     this.count,
     this.sectionHeader,
     this.dividerBefore = false,
+    this.hasBadge = false,
+    this.badgeSemanticLabel,
   });
 
   final String label;
@@ -25,6 +27,8 @@ final class NavDestination {
   final int? count;
   final String? sectionHeader;
   final bool dividerBefore;
+  final bool hasBadge;
+  final String? badgeSemanticLabel;
 
   /// Concise single-line label for tight phone bottom navigation tabs.
   String get compactLabel => shortLabel ?? label;
@@ -39,6 +43,9 @@ class DesktopSidebar extends ConsumerWidget {
     required this.destinations,
     required this.selectedIndex,
     required this.onSelect,
+    this.availableUpdateTag,
+    this.onTapUpdate,
+    this.onDismissUpdate,
     super.key,
   });
 
@@ -47,6 +54,9 @@ class DesktopSidebar extends ConsumerWidget {
   final List<NavDestination> destinations;
   final int selectedIndex;
   final ValueChanged<int> onSelect;
+  final String? availableUpdateTag;
+  final VoidCallback? onTapUpdate;
+  final VoidCallback? onDismissUpdate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -108,6 +118,16 @@ class DesktopSidebar extends ConsumerWidget {
                 ],
               ),
             ),
+            if (extended && availableUpdateTag != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(10, 0, 10, 8),
+                child: _DiscreetUpdatePill(
+                  label: l10n.updateSidebarPill(availableUpdateTag!),
+                  dismissTooltip: l10n.updateDismissTooltip,
+                  onTap: onTapUpdate,
+                  onDismiss: onDismissUpdate,
+                ),
+              ),
             Divider(color: p.border),
             Padding(
               padding: const EdgeInsetsDirectional.all(10),
@@ -207,10 +227,11 @@ class _SidebarItem extends StatelessWidget {
                 ? MainAxisAlignment.start
                 : MainAxisAlignment.center,
             children: [
-              Icon(
-                selected ? destination.selectedIcon : destination.icon,
-                size: 19,
+              _BadgedNavIcon(
+                icon: selected ? destination.selectedIcon : destination.icon,
                 color: fg,
+                showBadge: destination.hasBadge && !extended,
+                ringColor: selected ? p.accentSoft : p.sidebar,
               ),
               if (extended) ...[
                 const SizedBox(width: 12),
@@ -226,7 +247,16 @@ class _SidebarItem extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (destination.count != null)
+                if (destination.hasBadge)
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: p.accent,
+                      shape: BoxShape.circle,
+                    ),
+                  )
+                else if (destination.count != null)
                   Container(
                     padding: const EdgeInsetsDirectional.symmetric(
                       horizontal: 7,
@@ -255,9 +285,129 @@ class _SidebarItem extends StatelessWidget {
       ),
     );
 
+    final tooltipText = destination.badgeSemanticLabel != null
+        ? '${destination.label} · ${destination.badgeSemanticLabel}'
+        : destination.label;
+
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(vertical: 2),
-      child: extended ? tile : Tooltip(message: destination.label, child: tile),
+      child: extended ? tile : Tooltip(message: tooltipText, child: tile),
+    );
+  }
+}
+
+class _BadgedNavIcon extends StatelessWidget {
+  const _BadgedNavIcon({
+    required this.icon,
+    required this.color,
+    required this.showBadge,
+    required this.ringColor,
+  });
+
+  final IconData icon;
+  final Color color;
+  final bool showBadge;
+  final Color ringColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final glyph = Icon(icon, size: 19, color: color);
+    if (!showBadge) return glyph;
+    final p = AppPalette.of(context);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        glyph,
+        PositionedDirectional(
+          top: -3,
+          end: -3,
+          child: Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: p.accent,
+              shape: BoxShape.circle,
+              border: Border.all(color: ringColor, width: 1.5),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Quiet, single-line update chip placed unobtrusively at the bottom of the
+/// extended desktop sidebar (US-906).
+class _DiscreetUpdatePill extends StatelessWidget {
+  const _DiscreetUpdatePill({
+    required this.label,
+    required this.dismissTooltip,
+    required this.onTap,
+    required this.onDismiss,
+  });
+
+  final String label;
+  final String dismissTooltip;
+  final VoidCallback? onTap;
+  final VoidCallback? onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+    return Material(
+      color: p.accentSoft,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: p.accent.withValues(alpha: 0.25)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(10, 9, 4, 9),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: p.accent,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: p.accent,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Tooltip(
+            message: dismissTooltip,
+            child: InkWell(
+              onTap: onDismiss,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.all(8),
+                child: Icon(Icons.close_rounded, size: 15, color: p.inkMuted),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

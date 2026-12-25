@@ -21,12 +21,17 @@ void main() {
           themeMode: ThemeMode.dark,
           locale: Locale('it'),
           textScaleFactor: 1.35,
+          dismissedUpdateTag: 'v0.3.0',
         );
         await store.save(saved);
         final loaded = await store.load();
         expect(loaded, saved);
         expect(loaded.hashCode, saved.hashCode);
         expect(loaded.copyWith(clearLocale: true).locale, isNull);
+        expect(
+          loaded.copyWith(clearDismissedUpdateTag: true).dismissedUpdateTag,
+          isNull,
+        );
         expect(
           loaded.copyWith(textScaleFactor: 5).textScaleFactor,
           AppPreferences.maxTextScale,

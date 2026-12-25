@@ -12,22 +12,26 @@ import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
 import 'package:scandaglio_app/shared/widgets/validation_banner.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
-/// Opens the direct Recipe / Food Cost Calculator dialog.
+/// Opens the direct Recipe / Food Cost Calculator dialog, optionally pre-filled
+/// from an existing [initial] recipe or an [aiDraft] proposed by the AI
+/// assistant (US-308).
 Future<Recipe?> showRecipeFormDialog(
   BuildContext context, {
   Recipe? initial,
+  AiRecipeDraft? aiDraft,
 }) => showDialog<Recipe>(
   context: context,
-  builder: (_) => RecipeFormDialog(initial: initial),
+  builder: (_) => RecipeFormDialog(initial: initial, aiDraft: aiDraft),
 );
 
 /// Direct food-cost calculator editor: enter dish name, portions, optional
 /// menu price & target food cost %, and inline ingredients with prices.
 /// Any newly typed ingredient is automatically saved to the pantry.
 class RecipeFormDialog extends ConsumerStatefulWidget {
-  const RecipeFormDialog({this.initial, super.key});
+  const RecipeFormDialog({this.initial, this.aiDraft, super.key});
 
   final Recipe? initial;
+  final AiRecipeDraft? aiDraft;
 
   @override
   ConsumerState<RecipeFormDialog> createState() => _RecipeFormDialogState();
@@ -49,35 +53,36 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
   void initState() {
     super.initState();
     final initial = widget.initial;
+    final aiDraft = initial == null ? widget.aiDraft : null;
     final ingredientsById =
         ref.read(allIngredientsMapProvider).asData?.value ?? const {};
     final apUnitCosts = ref.read(apUnitCostsProvider);
 
-    _nameController = TextEditingController(text: initial?.name ?? '');
+    _nameController = TextEditingController(
+      text: initial?.name ?? aiDraft?.name ?? '',
+    );
     _portionsController = TextEditingController(
-      text: initial?.portions.toString() ?? '1',
+      text: initial?.portions.toString() ?? aiDraft?.portions.toString() ?? '1',
     );
+    final seedQFactor = initial?.qFactor ?? aiDraft?.qFactor;
     _qFactorController = TextEditingController(
-      text: initial?.qFactor == null
+      text: seedQFactor == null
           ? ''
-          : const PercentageFormatter('en').formatEditable(
-              initial!.qFactor!, // Checked non-null in condition.
-            ),
+          : const PercentageFormatter('en').formatEditable(seedQFactor),
     );
+    final seedTargetFc = initial?.targetFoodCost ?? aiDraft?.targetFoodCost;
     _targetFoodCostController = TextEditingController(
-      text: initial?.targetFoodCost == null
+      text: seedTargetFc == null
           ? ''
-          : const PercentageFormatter('en').formatEditable(
-              initial!.targetFoodCost!, // Checked non-null in condition.
-            ),
+          : const PercentageFormatter('en').formatEditable(seedTargetFc),
     );
+    final seedMenuPrice = initial?.menuPrice ?? aiDraft?.suggestedMenuPrice;
     _menuPriceController = TextEditingController(
-      text: initial?.menuPrice?.amount.toString() ?? '',
+      text: seedMenuPrice?.amount.toString() ?? '',
     );
-    _notesController = TextEditingController(text: initial?.notes ?? '');
-    _moreOptionsExpanded =
-        initial != null &&
-        (initial.qFactor != null || initial.notes.isNotEmpty);
+    final seedNotes = initial?.notes ?? aiDraft?.notes ?? '';
+    _notesController = TextEditingController(text: seedNotes);
+    _moreOptionsExpanded = seedQFactor != null || seedNotes.isNotEmpty;
 
     if (initial != null && initial.lines.isNotEmpty) {
       for (final line in initial.lines) {
@@ -97,6 +102,40 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
             unitPrice: knownCost == null
                 ? ''
                 : RecipeLineDraft.formatUnitPrice(knownCost, priceUnit),
+          ),
+        );
+      }
+    } else if (aiDraft != null && aiDraft.lines.isNotEmpty) {
+      final byLowerName = <String, Ingredient>{
+        for (final ing in ingredientsById.values)
+          if (!ing.isDeleted) ing.name.trim().toLowerCase(): ing,
+      };
+      for (final line in aiDraft.lines) {
+        final matched = byLowerName[line.ingredientName.trim().toLowerCase()];
+        final knownCost = matched == null ? null : apUnitCosts[matched.id];
+        final priceUnit =
+            line.priceUnit ??
+            RecipeLineDraft.defaultPriceUnitFor(line.quantity.dimension);
+        final unitPriceText = knownCost != null && matched != null
+            ? RecipeLineDraft.formatUnitPrice(
+                knownCost,
+                priceUnit.dimension == matched.dimension
+                    ? priceUnit
+                    : RecipeLineDraft.defaultPriceUnitFor(matched.dimension),
+              )
+            : (line.unitPrice?.amount.toString() ?? '');
+        _drafts.add(
+          RecipeLineDraft(
+            ingredientId: matched?.id,
+            ingredientName: matched?.name ?? line.ingredientName,
+            quantity: line.quantity.amount.toString(),
+            unit: line.quantity.unit,
+            priceUnit: knownCost != null && matched != null
+                ? (priceUnit.dimension == matched.dimension
+                      ? priceUnit
+                      : RecipeLineDraft.defaultPriceUnitFor(matched.dimension))
+                : priceUnit,
+            unitPrice: unitPriceText,
           ),
         );
       }

@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/app/desktop_sidebar.dart';
 import 'package:scandaglio_app/app/mobile_bottom_nav_bar.dart';
 import 'package:scandaglio_app/app/providers.dart';
+import 'package:scandaglio_app/features/updates/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 
 /// Adaptive navigation shell: custom desktop/tablet sidebar with 1-click theme
@@ -21,6 +23,11 @@ class AppShell extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.
     final width = MediaQuery.sizeOf(context).width;
     final workspaceName = ref.watch(workspaceProvider).asData?.value.name;
+    final updateStatus = ref.watch(appUpdateProvider);
+    final dismissedTag = ref.watch(appPreferencesProvider).dismissedUpdateTag;
+    final latestTag = updateStatus.latestRelease?.tagName;
+    final showDiscreetUpdate = latestTag != null && dismissedTag != latestTag;
+
     final counts = [
       ref.watch(recipesProvider).asData?.value.length,
       ref.watch(purchasesProvider).asData?.value.length,
@@ -28,7 +35,11 @@ class AppShell extends ConsumerWidget {
       null,
       null,
     ];
-    final destinations = _destinations(l10n, counts);
+    final destinations = _destinations(
+      l10n,
+      counts,
+      updateTag: showDiscreetUpdate ? latestTag : null,
+    );
 
     if (width < _tabletBreakpoint) {
       return Scaffold(
@@ -50,6 +61,10 @@ class AppShell extends ConsumerWidget {
             destinations: destinations,
             selectedIndex: navigationShell.currentIndex,
             onSelect: _onSelect,
+            availableUpdateTag: showDiscreetUpdate ? latestTag : null,
+            onTapUpdate: () => _onSelect(4),
+            onDismissUpdate: () =>
+                ref.read(appUpdateProvider.notifier).dismissIndicator(),
           ),
           Expanded(
             child: ScaffoldMessenger(
@@ -70,8 +85,9 @@ class AppShell extends ConsumerWidget {
 
   List<NavDestination> _destinations(
     AppLocalizations l10n,
-    List<int?> counts,
-  ) => [
+    List<int?> counts, {
+    String? updateTag,
+  }) => [
     NavDestination(
       label: l10n.navRecipes,
       icon: Icons.calculate_outlined,
@@ -104,6 +120,10 @@ class AppShell extends ConsumerWidget {
       label: l10n.navSettings,
       icon: Icons.tune_outlined,
       selectedIcon: Icons.tune,
+      hasBadge: updateTag != null,
+      badgeSemanticLabel: updateTag != null
+          ? l10n.updateBadgeSemanticLabel(updateTag)
+          : null,
     ),
   ];
 }

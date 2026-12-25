@@ -2192,6 +2192,498 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cost per plate €2.04 · Menu €12.00 · 18.7% food cost'**
   String get settingsTextSizePreviewSubtitle;
+
+  /// Discreet single-line pill shown in the desktop sidebar when a newer GitHub release exists.
+  ///
+  /// In en, this message translates to:
+  /// **'{version} available'**
+  String updateSidebarPill(String version);
+
+  /// Tooltip and semantics label for dismissing the discreet sidebar update indicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss update notice'**
+  String get updateDismissTooltip;
+
+  /// Accessibility label for the discreet update dot badge on the Settings navigation item.
+  ///
+  /// In en, this message translates to:
+  /// **'Update {version} available'**
+  String updateBadgeSemanticLabel(String version);
+
+  /// Section card heading in Settings for version info and update actions.
+  ///
+  /// In en, this message translates to:
+  /// **'App & updates'**
+  String get updateCardTitle;
+
+  /// Displays the currently running version tag inside Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed version {version}'**
+  String updateCurrentVersionLabel(String version);
+
+  /// Status pill while checking GitHub Releases for updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get updateStatusChecking;
+
+  /// Status pill when the running version matches or exceeds the latest release.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get updateStatusUpToDate;
+
+  /// Status pill shown when a newer GitHub release is available.
+  ///
+  /// In en, this message translates to:
+  /// **'{version} available'**
+  String updateStatusAvailable(String version);
+
+  /// Button label to manually check GitHub Releases for a newer version.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get updateCheckNowButton;
+
+  /// Calm inline error shown only after a manual update check fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach GitHub right now. Try again when online.'**
+  String get updateCheckFailedNotice;
+
+  /// Short headline inside the Settings update card when a newer version is found.
+  ///
+  /// In en, this message translates to:
+  /// **'Scandaglio {version} is ready'**
+  String updateAvailableHeadline(String version);
+
+  /// Primary button on macOS that runs update-scandaglio.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updateActionMacos;
+
+  /// Primary button on iOS that opens SideStore to update the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Open SideStore'**
+  String get updateActionIos;
+
+  /// Primary button on Linux/other platforms that opens the GitHub release page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open release'**
+  String get updateActionOpenRelease;
+
+  /// Secondary button to open the GitHub release page in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Release notes'**
+  String get updateReleaseNotesButton;
+
+  /// Short platform hint shown in Settings on macOS.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs update-scandaglio in the background and reopens Scandaglio without touching your local data.'**
+  String get updateHintMacos;
+
+  /// Short platform hint shown in Settings on iOS.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens SideStore — pull down to refresh your source and tap Update on Scandaglio.'**
+  String get updateHintIos;
+
+  /// Short platform hint shown in Settings on Linux.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the release notes or run the command below inside your Scandaglio folder to rebuild and update.'**
+  String get updateHintLinux;
+
+  /// Fallback platform hint shown in Settings on other platforms.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the latest release from GitHub.'**
+  String get updateHintGeneric;
+
+  /// Snackbar shown on macOS after spawning update-scandaglio.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating Scandaglio — the app will reopen once finished.'**
+  String get updateMacosStartedSnack;
+
+  /// Snackbar shown on macOS when update-scandaglio is not installed and the browser fallback opens.
+  ///
+  /// In en, this message translates to:
+  /// **'update-scandaglio wasn\'t found — opened the GitHub release page instead.'**
+  String get updateMacosFallbackSnack;
+
+  /// Snackbar shown on iOS when sidestore:// couldn't open and Safari fallback opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open SideStore directly — opened the GitHub release page instead.'**
+  String get updateIosFallbackSnack;
+
+  /// Snackbar shown when neither the platform updater nor browser could open.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t launch the updater or browser on this device.'**
+  String get updateLaunchFailedSnack;
+
+  /// Tooltip for the copy button beside the Linux update command.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy command'**
+  String get updateCopyCommandTooltip;
+
+  /// Snackbar shown after copying the Linux update command.
+  ///
+  /// In en, this message translates to:
+  /// **'Update command copied to clipboard.'**
+  String get updateCommandCopiedSnack;
+
+  /// Button on the Recipes screen that opens the AI recipe draft assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'AI draft'**
+  String get recipesAiDraftButton;
+
+  /// Settings card title for configuring the AI recipe assistant endpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'AI recipe assistant'**
+  String get aiSettingsTitle;
+
+  /// Helper description inside the AI recipe assistant settings card.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between free cloud models, Featherless.ai, Hugging Face, local Ollama, or your shared Supabase endpoint to draft editable recipes.'**
+  String get aiSettingsSubtitle;
+
+  /// Dropdown label for choosing an AI provider preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get aiSettingsProviderLabel;
+
+  /// Text field label for the OpenAI-compatible API base URL.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenAI-compatible base URL'**
+  String get aiSettingsBaseUrlLabel;
+
+  /// Text field label for the AI model identifier.
+  ///
+  /// In en, this message translates to:
+  /// **'Model ID'**
+  String get aiSettingsModelLabel;
+
+  /// Text field label when using the Supabase Edge Function endpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Model override (optional — blank uses Supabase AI_MODEL)'**
+  String get aiSettingsModelOptionalLabel;
+
+  /// Text field label for a required provider API key.
+  ///
+  /// In en, this message translates to:
+  /// **'API key (stored on this device only)'**
+  String get aiSettingsApiKeyLabel;
+
+  /// Text field label for an optional API key on custom endpoints.
+  ///
+  /// In en, this message translates to:
+  /// **'API key (optional)'**
+  String get aiSettingsApiKeyOptionalLabel;
+
+  /// Tooltip for revealing the API key input.
+  ///
+  /// In en, this message translates to:
+  /// **'Show API key'**
+  String get aiSettingsShowKeyTooltip;
+
+  /// Tooltip for obscuring the API key input.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide API key'**
+  String get aiSettingsHideKeyTooltip;
+
+  /// Button to persist AI endpoint settings locally.
+  ///
+  /// In en, this message translates to:
+  /// **'Save endpoint'**
+  String get aiSettingsSaveButton;
+
+  /// Button to test the configured AI endpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Test connection'**
+  String get aiSettingsTestButton;
+
+  /// Confirmation message shown when the AI connection test succeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection succeeded — model responded and endpoint saved.'**
+  String get aiSettingsTestOk;
+
+  /// Snackbar shown after saving AI endpoint settings.
+  ///
+  /// In en, this message translates to:
+  /// **'AI endpoint settings saved on this device.'**
+  String get aiSettingsSavedSnack;
+
+  /// Status pill when an AI endpoint is configured.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get aiStatusReady;
+
+  /// Status pill after a successful connection test.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get aiStatusConnected;
+
+  /// Status pill when the AI endpoint still needs a key or URL.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up'**
+  String get aiStatusNotConfigured;
+
+  /// Preset label for Scandaglio's hosted Supabase Edge Function proxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Supabase Edge Endpoint (shared)'**
+  String get aiProviderSupabase;
+
+  /// Preset label for Google AI Studio OpenAI-compatible endpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Gemini (free tier)'**
+  String get aiProviderGemini;
+
+  /// Preset label for Groq OpenAI-compatible endpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Groq (fast free tier)'**
+  String get aiProviderGroq;
+
+  /// Preset label for OpenRouter unified API.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenRouter (:free models)'**
+  String get aiProviderOpenRouter;
+
+  /// Preset label for Featherless.ai serverless HF catalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Featherless.ai'**
+  String get aiProviderFeatherless;
+
+  /// Preset label for Hugging Face Inference Providers router.
+  ///
+  /// In en, this message translates to:
+  /// **'Hugging Face Router'**
+  String get aiProviderHuggingFace;
+
+  /// Preset label for local or Tailscale Ollama.
+  ///
+  /// In en, this message translates to:
+  /// **'Ollama (local / Tailscale)'**
+  String get aiProviderOllama;
+
+  /// Preset label for any arbitrary OpenAI-compatible base URL.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom OpenAI-compatible'**
+  String get aiProviderCustom;
+
+  /// Helper hint for the Supabase Edge Endpoint preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses your signed-in Scandaglio account and server-side AI_BASE_URL / AI_API_KEY / AI_MODEL secrets in Supabase — no key needed on iPhone or Mac.'**
+  String get aiHintSupabase;
+
+  /// Helper hint for the Google Gemini preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Generous free tier via Google AI Studio (aistudio.google.com). Strong Italian & English recipes.'**
+  String get aiHintGemini;
+
+  /// Helper hint for the Groq preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Very fast free tier at console.groq.com — great for quick recipe iteration.'**
+  String get aiHintGroq;
+
+  /// Helper hint for the OpenRouter preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Test dozens of models with one key (openrouter.ai). Models ending in :free cost nothing.'**
+  String get aiHintOpenRouter;
+
+  /// Helper hint for the Featherless.ai preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Access 50,000+ Hugging Face checkpoints via api.featherless.ai/v1 — paste any HF model ID.'**
+  String get aiHintFeatherless;
+
+  /// Helper hint for the Hugging Face Router preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your HF token with :fastest or :cheapest suffix on router.huggingface.co/v1.'**
+  String get aiHintHuggingFace;
+
+  /// Helper hint for the Ollama preset.
+  ///
+  /// In en, this message translates to:
+  /// **'100% free & private, no API key needed. Use http://127.0.0.1:11434/v1 locally or your Omarchy Tailscale IP from iPhone/Mac.'**
+  String get aiHintOllama;
+
+  /// Helper hint for the Custom preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Works with Cerebras, Mistral, LM Studio, DeepSeek, or any OpenAI /chat/completions endpoint.'**
+  String get aiHintCustom;
+
+  /// Title of the AI recipe drafting chat dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'AI recipe assistant'**
+  String get aiChatTitle;
+
+  /// Tooltip to clear the AI recipe chat conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Start new chat'**
+  String get aiChatClearTooltip;
+
+  /// Tooltip to open Settings and switch AI provider/model.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch provider or model'**
+  String get aiChatConfigureTooltip;
+
+  /// Notice shown inside the AI chat dialog when no endpoint is configured yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a free model or local Ollama in Settings to start drafting recipes.'**
+  String get aiChatSetupBanner;
+
+  /// Button opening Settings from the AI chat setup banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure'**
+  String get aiChatOpenSettingsButton;
+
+  /// Intro text shown in the AI recipe assistant before the first message.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe a dish, number of portions, or dietary tweak. Every AI draft opens in the normal Recipe Editor so you can fix quantities, swap prices, and save.'**
+  String get aiChatEmptyBody;
+
+  /// Label above quick starter prompt chips.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a prompt'**
+  String get aiChatExamplesHeading;
+
+  /// Quick starter prompt chip for Tiramisu.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic Tiramisu for 8 portions'**
+  String get aiChatStarterTiramisu;
+
+  /// Quick starter prompt chip for Risotto.
+  ///
+  /// In en, this message translates to:
+  /// **'Porcini mushroom risotto for 1 portion'**
+  String get aiChatStarterRisotto;
+
+  /// Quick starter prompt chip for Smash burger.
+  ///
+  /// In en, this message translates to:
+  /// **'Smash burger with fries for 1 portion'**
+  String get aiChatStarterBurger;
+
+  /// Input hint for the AI recipe chat prompt field.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe a dish or ask for a change…'**
+  String get aiChatInputHint;
+
+  /// Send button inside the AI recipe assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get aiChatSendButton;
+
+  /// Status indicator while waiting for the AI model response.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafting recipe…'**
+  String get aiChatThinking;
+
+  /// Compact portion count badge on an AI recipe preview card.
+  ///
+  /// In en, this message translates to:
+  /// **'{portions} port.'**
+  String aiDraftPortionsBadge(String portions);
+
+  /// Button that opens an AI recipe draft pre-filled inside the editable Recipe Editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit & save recipe'**
+  String get aiDraftEditAndSaveButton;
+
+  /// Error when trying to use AI before configuring an endpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure an AI provider, model, and API key (or Ollama) in Settings first.'**
+  String get aiErrorNotConfigured;
+
+  /// Error when Supabase Edge Endpoint is chosen while signed out.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in under Account & cloud sync to use the Supabase AI endpoint.'**
+  String get aiErrorAuthRequired;
+
+  /// Error when the AI provider returns 401 or 403.
+  ///
+  /// In en, this message translates to:
+  /// **'The provider rejected the API key (HTTP 401/403). Double-check your key in Settings.'**
+  String get aiErrorInvalidApiKey;
+
+  /// Error when the AI provider returns 429.
+  ///
+  /// In en, this message translates to:
+  /// **'Free-tier rate limit reached (HTTP 429). Wait a moment or switch to another model in Settings.'**
+  String get aiErrorRateLimited;
+
+  /// Error when the AI provider returns 404.
+  ///
+  /// In en, this message translates to:
+  /// **'Model or endpoint URL not found (HTTP 404). Check the Model ID and base URL in Settings.'**
+  String get aiErrorModelNotFound;
+
+  /// Error on network timeout or refused connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the AI endpoint. Check your internet connection or make sure Ollama is running.'**
+  String get aiErrorNetworkError;
+
+  /// Error when the completion payload has no readable text.
+  ///
+  /// In en, this message translates to:
+  /// **'The model returned an unexpected reply. Try again or switch to another model.'**
+  String get aiErrorInvalidResponse;
+
+  /// Fallback error for 5xx or unexpected upstream failures.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI provider returned an error. Try again in a moment or switch models in Settings.'**
+  String get aiErrorServerError;
 }
 
 class _AppLocalizationsDelegate

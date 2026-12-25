@@ -7,6 +7,7 @@ import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/app/app_router.dart';
 import 'package:scandaglio_app/app/app_theme.dart';
 import 'package:scandaglio_app/features/sync/providers.dart';
+import 'package:scandaglio_app/features/updates/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 
 /// Root Flutter widget configuring localization (EN/IT), Light/Dark themes,
@@ -29,11 +30,16 @@ class _ScandaglioAppState extends ConsumerState<ScandaglioApp> {
   @override
   void initState() {
     super.initState();
-    // Eagerly bootstrap cloud sync controller so persisted sessions restore
-    // and sync automatically on app startup even before opening Settings.
-    ref.read(cloudSyncProvider);
+    // Eagerly bootstrap cloud sync and silent background update check so both
+    // run cleanly on app startup without blocking the UI.
+    ref
+      ..read(cloudSyncProvider)
+      ..read(appUpdateProvider);
     _lifecycleListener = AppLifecycleListener(
-      onResume: () => unawaited(ref.read(cloudSyncProvider.notifier).syncNow()),
+      onResume: () {
+        unawaited(ref.read(cloudSyncProvider.notifier).syncNow());
+        unawaited(ref.read(appUpdateProvider.notifier).checkIfStale());
+      },
     );
   }
 

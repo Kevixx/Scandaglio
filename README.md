@@ -27,10 +27,11 @@ Restaurant-grade **food costing** built around a fast, direct **dish food cost c
 | Local database (`scandaglio_data` — Drift SQLite, Liskov contracts) | ✅ Done |
 | Flutter UI (`scandaglio_app` — redesigned Light/Dark culinary theme, EN + IT) | ✅ Done |
 | Italian localization (`app_it.arb`, runtime EN/IT switcher) | ✅ Done |
-| macOS / iOS builds (GitHub Actions `.dmg` + SideStore `.ipa`) | ✅ Automated (`v0.1.0`) |
+| macOS / iOS builds (GitHub Actions `.dmg` + SideStore `.ipa`) | ✅ Automated + in-app update check (`US-906`) |
 | Sync between devices (Supabase Postgres + Auth + local-first Drift sync) | ✅ Done (`US-802` / `US-803`, ADR 0002) |
+| AI recipe assistant (switchable OpenAI-compatible + Supabase Edge Function) | ✅ Done (`US-308`, [`docs/AI_PROVIDERS.md`](docs/AI_PROVIDERS.md)) |
 
-Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (36/63 stories done — all MVP stories + Italian + theme switcher + font size multiplier + E1 unit conversions & filtering + per-recipe target food cost % + automated macOS/iOS CI releases + Supabase local-first multi-device sync complete).
+Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (38/63 stories done — all MVP stories + Italian + theme switcher + font size multiplier + E1 unit conversions & filtering + per-recipe target food cost % + automated macOS/iOS CI releases + discreet in-app update check + AI recipe assistant + Supabase local-first multi-device sync complete).
 
 ## Features
 
@@ -78,7 +79,8 @@ flowchart LR
 ```bash
 mise install                                   # install pinned Flutter 3.50.3
 flutter pub get                                # resolve the whole pub workspace
-cd apps/scandaglio_app && flutter run -d linux # launch on Omarchy
+cd apps/scandaglio_app && flutter run -d linux # launch on Omarchy (debug)
+./scripts/install-linux.sh                     # build & install native app on Omarchy
 ```
 
 Run tests & checks:
@@ -101,7 +103,8 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 | [`docs/USER_STORIES.md`](docs/USER_STORIES.md) | Backlog and progress |
 | [`docs/DOMAIN.md`](docs/DOMAIN.md) | Glossary, formulas, worked example |
 | [`docs/adr/`](docs/adr/) | Architecture decisions |
-| [`docs/RELEASING.md`](docs/RELEASING.md) | Zero-cost macOS + iOS release pipeline (GitHub Actions, `update-scandaglio`, SideStore + Tailscale) |
+| [`docs/RELEASING.md`](docs/RELEASING.md) | Zero-cost macOS + iOS + Linux release & install guide |
+| [`docs/AI_PROVIDERS.md`](docs/AI_PROVIDERS.md) | Recommended free & local AI providers (Gemini, Groq, OpenRouter, Featherless, Hugging Face, Ollama, Supabase Edge Endpoint) |
 
 ## Roadmap
 
@@ -112,6 +115,21 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 5. **Beyond** — Android/Windows releases, menu engineering, invoice scanning.
 
 ## Changelog
+
+### 2026-12-25
+- **AI recipe assistant & switchable provider endpoint (`US-308`, [`docs/AI_PROVIDERS.md`](docs/AI_PROVIDERS.md)):**
+  - Added pure-Dart AI recipe draft entities, prompt builder, and resilient JSON/unit parser (`<think>` stripping, Markdown fence unwrapping, unit alias normalization, exact `Decimal` quantities/prices) in `scandaglio_core`.
+  - Added switchable `OpenAiCompatibleRecipeGateway` + `AiProviderPreset` + local `FileAiEndpointConfigStore` in `scandaglio_data` supporting **Google Gemini**, **Groq**, **OpenRouter**, **Featherless.ai**, **Hugging Face Router**, **local/Tailscale Ollama**, **Custom OpenAI-compatible**, and **Supabase Edge Endpoint** (zero new third-party packages).
+  - Created and deployed [`supabase/functions/recipe-assistant/index.ts`](supabase/functions/recipe-assistant/index.ts) (`withSupabase({ auth: 'user' })`) so iPhone, MacBook, and Linux can share one server-side AI provider key (`AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` secrets).
+  - Added **Settings → AI recipe assistant** (provider presets, 1-tap model chips, Base URL/Model/API Key fields, **Test connection**), **AI draft** conversational dialog on **Recipes**, and seamless handoff into the pre-filled **Recipe Editor** to fix/modify any quantity or price before saving (auto-creating missing ingredients).
+  - Added [`docs/AI_PROVIDERS.md`](docs/AI_PROVIDERS.md) comparing free cloud tiers, Featherless.ai, Hugging Face, local/Tailscale Ollama, and Supabase Edge Function setup.
+- **Discreet in-app version check & platform update button (`US-906`):**
+  - Added pure-Dart `SemanticVersion`, `ReleaseInfo`, `UpdateCheckResult`, `ReleaseFeedReader`, and `CheckForUpdate` in `scandaglio_core` with full SemVer 2.0.0 comparison tests, plus `GithubReleaseFeedReader` (pure `dart:io` `HttpClient`, zero new dependencies) with loopback `HttpServer` tests in `scandaglio_data`.
+  - Wired build-time `APP_VERSION` across [`.github/workflows/release.yml`](.github/workflows/release.yml), [`scripts/install-linux.sh`](scripts/install-linux.sh), [`scripts/run-dev.sh`](scripts/run-dev.sh), and `pubspec.yaml`, plus `--relaunch` in [`scripts/update-scandaglio.sh`](scripts/update-scandaglio.sh) and a native Swift `com.scandaglio/launcher` channel in `ios/Runner/AppDelegate.swift` (`sidestore://`).
+  - Added silent background GitHub release checking (startup + 6h resume throttle, offline-silent) with a discreet badge dot on **Settings** (phone & collapsed sidebar), a subtle dismissible `vX.Y.Z available` pill in the desktop sidebar (dismissal persisted per tag in `AppPreferences`), and an **App & updates** card in Settings (EN + IT) running `update-scandaglio --relaunch` on macOS, opening SideStore on iOS, or opening the GitHub release + copyable rebuild command on Linux.
+- **Native Omarchy / Linux installer (`scripts/install-linux.sh`):**
+  - Added [`scripts/install-linux.sh`](scripts/install-linux.sh) to build a Linux release bundle (reading `.env`, defaulting to `prod`, with `local`/`offline`/`--uninstall` options) and install the app bundle, icons, `~/.local/bin/scandaglio` symlink, and `com.scandaglio.scandaglio_app.desktop` launcher entry under `~/.local/`.
+  - Updated Linux GTK window title in `apps/scandaglio_app/linux/runner/my_application.cc` from `scandaglio_app` to `Scandaglio`.
 
 ### 2026-12-24
 - **Email confirmation landing page (`site/index.html` + GitHub Pages):**

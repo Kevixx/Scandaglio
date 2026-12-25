@@ -1,7 +1,7 @@
 name: scandaglio_app
 description: Restaurant-grade food costing and production planning.
 publish_to: none
-version: 0.1.0+1
+version: 0.2.2+1
 
 resolution: workspace
 

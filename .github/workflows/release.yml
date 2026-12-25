@@ -52,6 +52,7 @@ jobs:
           flutter build macos --release \
             --build-name="${{ steps.ver.outputs.version }}" \
             --build-number="${{ github.run_number }}" \
+            --dart-define=APP_VERSION="${{ steps.ver.outputs.version }}" \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
 
@@ -79,6 +80,7 @@ jobs:
           flutter build ios --release --no-codesign \
             --build-name="${{ steps.ver.outputs.version }}" \
             --build-number="${{ github.run_number }}" \
+            --dart-define=APP_VERSION="${{ steps.ver.outputs.version }}" \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
 

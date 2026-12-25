@@ -16,13 +16,13 @@ Persona: **Chef/Owner** — runs a restaurant kitchen, buys groceries, writes re
 | E0 Project foundation          | 6       | 6    |
 | E1 Ingredients & units         | 6       | 5    |
 | E2 Purchases / shopping list   | 6       | 3    |
-| E3 Recipes                     | 8       | 3    |
+| E3 Recipes                     | 8       | 4    |
 | E4 Costing & pricing           | 9       | 7    |
 | E5 Stock & production planning | 6       | 2    |
 | E6 Menu & reports              | 5       | 0    |
 | E7 Settings & localization     | 6       | 6    |
 | E8 Sync & multi-device         | 5       | 2    |
-| E9 Platforms & distribution    | 6       | 2    |
+| E9 Platforms & distribution    | 6       | 3    |
 
 ---
 
@@ -74,7 +74,7 @@ Persona: **Chef/Owner** — runs a restaurant kitchen, buys groceries, writes re
 | US-305 | As a chef, I want to add method steps, photos and notes to a recipe.                                                                                                                  | LATER    | ⬜     |
 | US-306 | As a chef, I want to duplicate a recipe to create a variant.                                                                                                                          | NEXT     | ⬜     |
 | US-307 | As a chef, I want recipe allergens computed from ingredients.                                                                                                                         | LATER    | ⬜     |
-| US-308 | As a chef, I want an AI chatbot assistant that drafts a recipe from a natural-language prompt and automatically creates any missing ingredients (with units and prices) in my pantry. | NEXT     | ⬜     |
+| US-308 | As a chef, I want an AI chatbot assistant that drafts a recipe from a natural-language prompt and automatically creates any missing ingredients (with units and prices) in my pantry. | NEXT     | ✅     |
 
 **Acceptance (US-302):** portions ≥ 1 (decimals allowed for batches); cost per portion = recipe cost ÷ portions.
 
@@ -147,4 +147,4 @@ Persona: **Chef/Owner** — runs a restaurant kitchen, buys groceries, writes re
 | US-903 | As an owner, I want an **iOS** app (iPhone + iPad layouts) via TestFlight.                                                                                           | LATER    | ⬜     |
 | US-904 | As a user, I want Android and Windows builds.                                                                                                                        | LATER    | ⬜     |
 | US-905 | As a developer, I want automated release builds per platform in CI.                                                                                                  | LATER    | ✅     |
-| US-906 | As a user, I want an in-app update button that checks GitHub Releases for a newer version and runs `update-scandaglio` on macOS or opens SideStore on iOS to update. | NEXT     | ⬜     |
+| US-906 | As a user, I want an in-app update button that checks GitHub Releases for a newer version and runs `update-scandaglio` on macOS or opens SideStore on iOS to update. | NEXT     | ✅     |

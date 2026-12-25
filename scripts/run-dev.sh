@@ -18,9 +18,13 @@ if [[ ! -f "$ENV_FILE" ]]; then
   exit 1
 fi
 
+APP_VERSION="$(git -C "$ROOT_DIR" describe --tags --abbrev=0 2>/dev/null | sed 's/^v//' || true)"
 ARGS=(--dart-define-from-file="$ENV_FILE")
 if [[ -n "$MODE" ]]; then
   ARGS+=(--dart-define="SCANDAGLIO_ENV=$MODE")
+fi
+if [[ -n "$APP_VERSION" ]]; then
+  ARGS+=(--dart-define="APP_VERSION=$APP_VERSION")
 fi
 
 cd "$ROOT_DIR/apps/scandaglio_app"

@@ -9,8 +9,11 @@ import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/app/scandaglio_app.dart';
 import 'package:scandaglio_app/features/sync/providers.dart';
+import 'package:scandaglio_app/features/updates/providers.dart';
 import 'package:scandaglio_core/testing.dart';
 import 'package:scandaglio_data/scandaglio_data.dart';
+
+import '../helpers/test_app_harness.dart';
 
 final class _FakeGateway implements CloudAuthGateway, RemoteSyncGateway {
   _FakeGateway({
@@ -31,6 +34,9 @@ final class _FakeGateway implements CloudAuthGateway, RemoteSyncGateway {
 
   @override
   CloudUser? get currentUser => _user;
+
+  @override
+  String? get currentAccessToken => _user == null ? null : 'fake-jwt-token';
 
   @override
   Stream<CloudUser?> get authStateChanges => _authController.stream;
@@ -216,6 +222,9 @@ void main() {
               syncClientFactoryProvider.overrideWithValue(
                 (_, _) => (auth: gateway, remote: gateway),
               ),
+              releaseFeedReaderProvider.overrideWithValue(
+                FakeReleaseFeedReader(),
+              ),
             ],
             child: const ScandaglioApp(initialLocation: '/settings'),
           ),
@@ -223,17 +232,27 @@ void main() {
         await tester.pumpAndSettle();
 
         // Scroll Settings ListView down to Account & cloud sync.
-        await tester.drag(find.byType(ListView).last, const Offset(0, -900));
-        await tester.pumpAndSettle();
-        await tester.ensureVisible(find.text('Account & cloud sync'));
+        final settingsScrollable = find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        await tester.scrollUntilVisible(
+          find.text('Account & cloud sync'),
+          300,
+          scrollable: settingsScrollable,
+        );
         await tester.pumpAndSettle();
 
         expect(find.text('Account & cloud sync'), findsOneWidget);
         expect(find.text('Local only'), findsOneWidget);
 
         // Wrong password shows localized auth failure.
-        await tester.ensureVisible(
+        await tester.scrollUntilVisible(
           find.widgetWithText(FilledButton, 'Sign in'),
+          200,
+          scrollable: settingsScrollable,
         );
         await tester.pumpAndSettle();
         await tester.enterText(
@@ -244,6 +263,10 @@ void main() {
           find.widgetWithText(TextField, 'Password'),
           'wrong',
         );
+        await tester.ensureVisible(
+          find.widgetWithText(FilledButton, 'Sign in'),
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
         await tester.pumpAndSettle();
         expect(find.text('Incorrect email or password.'), findsOneWidget);
@@ -253,6 +276,10 @@ void main() {
           find.widgetWithText(TextField, 'Password'),
           'secret123',
         );
+        await tester.ensureVisible(
+          find.widgetWithText(FilledButton, 'Sign in'),
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
         await tester.pumpAndSettle();
 
@@ -316,6 +343,9 @@ void main() {
                 const AppPreferences(locale: Locale('it')),
               ),
               initialSyncConfigProvider.overrideWithValue(SyncConfig.empty),
+              releaseFeedReaderProvider.overrideWithValue(
+                FakeReleaseFeedReader(),
+              ),
             ],
             child: const ScandaglioApp(initialLocation: '/settings'),
           ),
@@ -362,6 +392,9 @@ void main() {
               ),
               syncClientFactoryProvider.overrideWithValue(
                 (_, _) => (auth: gateway, remote: gateway),
+              ),
+              releaseFeedReaderProvider.overrideWithValue(
+                FakeReleaseFeedReader(),
               ),
             ],
             child: const ScandaglioApp(initialLocation: '/settings'),

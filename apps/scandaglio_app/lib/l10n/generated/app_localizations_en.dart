@@ -1277,4 +1277,292 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsTextSizePreviewSubtitle =>
       'Cost per plate €2.04 · Menu €12.00 · 18.7% food cost';
+
+  @override
+  String updateSidebarPill(String version) {
+    return '$version available';
+  }
+
+  @override
+  String get updateDismissTooltip => 'Dismiss update notice';
+
+  @override
+  String updateBadgeSemanticLabel(String version) {
+    return 'Update $version available';
+  }
+
+  @override
+  String get updateCardTitle => 'App & updates';
+
+  @override
+  String updateCurrentVersionLabel(String version) {
+    return 'Installed version $version';
+  }
+
+  @override
+  String get updateStatusChecking => 'Checking…';
+
+  @override
+  String get updateStatusUpToDate => 'Up to date';
+
+  @override
+  String updateStatusAvailable(String version) {
+    return '$version available';
+  }
+
+  @override
+  String get updateCheckNowButton => 'Check now';
+
+  @override
+  String get updateCheckFailedNotice =>
+      'Couldn\'t reach GitHub right now. Try again when online.';
+
+  @override
+  String updateAvailableHeadline(String version) {
+    return 'Scandaglio $version is ready';
+  }
+
+  @override
+  String get updateActionMacos => 'Update now';
+
+  @override
+  String get updateActionIos => 'Open SideStore';
+
+  @override
+  String get updateActionOpenRelease => 'Open release';
+
+  @override
+  String get updateReleaseNotesButton => 'Release notes';
+
+  @override
+  String get updateHintMacos =>
+      'Runs update-scandaglio in the background and reopens Scandaglio without touching your local data.';
+
+  @override
+  String get updateHintIos =>
+      'Opens SideStore — pull down to refresh your source and tap Update on Scandaglio.';
+
+  @override
+  String get updateHintLinux =>
+      'Open the release notes or run the command below inside your Scandaglio folder to rebuild and update.';
+
+  @override
+  String get updateHintGeneric => 'Download the latest release from GitHub.';
+
+  @override
+  String get updateMacosStartedSnack =>
+      'Updating Scandaglio — the app will reopen once finished.';
+
+  @override
+  String get updateMacosFallbackSnack =>
+      'update-scandaglio wasn\'t found — opened the GitHub release page instead.';
+
+  @override
+  String get updateIosFallbackSnack =>
+      'Couldn\'t open SideStore directly — opened the GitHub release page instead.';
+
+  @override
+  String get updateLaunchFailedSnack =>
+      'Couldn\'t launch the updater or browser on this device.';
+
+  @override
+  String get updateCopyCommandTooltip => 'Copy command';
+
+  @override
+  String get updateCommandCopiedSnack => 'Update command copied to clipboard.';
+
+  @override
+  String get recipesAiDraftButton => 'AI draft';
+
+  @override
+  String get aiSettingsTitle => 'AI recipe assistant';
+
+  @override
+  String get aiSettingsSubtitle =>
+      'Switch between free cloud models, Featherless.ai, Hugging Face, local Ollama, or your shared Supabase endpoint to draft editable recipes.';
+
+  @override
+  String get aiSettingsProviderLabel => 'Provider';
+
+  @override
+  String get aiSettingsBaseUrlLabel => 'OpenAI-compatible base URL';
+
+  @override
+  String get aiSettingsModelLabel => 'Model ID';
+
+  @override
+  String get aiSettingsModelOptionalLabel =>
+      'Model override (optional — blank uses Supabase AI_MODEL)';
+
+  @override
+  String get aiSettingsApiKeyLabel => 'API key (stored on this device only)';
+
+  @override
+  String get aiSettingsApiKeyOptionalLabel => 'API key (optional)';
+
+  @override
+  String get aiSettingsShowKeyTooltip => 'Show API key';
+
+  @override
+  String get aiSettingsHideKeyTooltip => 'Hide API key';
+
+  @override
+  String get aiSettingsSaveButton => 'Save endpoint';
+
+  @override
+  String get aiSettingsTestButton => 'Test connection';
+
+  @override
+  String get aiSettingsTestOk =>
+      'Connection succeeded — model responded and endpoint saved.';
+
+  @override
+  String get aiSettingsSavedSnack =>
+      'AI endpoint settings saved on this device.';
+
+  @override
+  String get aiStatusReady => 'Ready';
+
+  @override
+  String get aiStatusConnected => 'Connected';
+
+  @override
+  String get aiStatusNotConfigured => 'Not set up';
+
+  @override
+  String get aiProviderSupabase => 'Supabase Edge Endpoint (shared)';
+
+  @override
+  String get aiProviderGemini => 'Google Gemini (free tier)';
+
+  @override
+  String get aiProviderGroq => 'Groq (fast free tier)';
+
+  @override
+  String get aiProviderOpenRouter => 'OpenRouter (:free models)';
+
+  @override
+  String get aiProviderFeatherless => 'Featherless.ai';
+
+  @override
+  String get aiProviderHuggingFace => 'Hugging Face Router';
+
+  @override
+  String get aiProviderOllama => 'Ollama (local / Tailscale)';
+
+  @override
+  String get aiProviderCustom => 'Custom OpenAI-compatible';
+
+  @override
+  String get aiHintSupabase =>
+      'Uses your signed-in Scandaglio account and server-side AI_BASE_URL / AI_API_KEY / AI_MODEL secrets in Supabase — no key needed on iPhone or Mac.';
+
+  @override
+  String get aiHintGemini =>
+      'Generous free tier via Google AI Studio (aistudio.google.com). Strong Italian & English recipes.';
+
+  @override
+  String get aiHintGroq =>
+      'Very fast free tier at console.groq.com — great for quick recipe iteration.';
+
+  @override
+  String get aiHintOpenRouter =>
+      'Test dozens of models with one key (openrouter.ai). Models ending in :free cost nothing.';
+
+  @override
+  String get aiHintFeatherless =>
+      'Access 50,000+ Hugging Face checkpoints via api.featherless.ai/v1 — paste any HF model ID.';
+
+  @override
+  String get aiHintHuggingFace =>
+      'Use your HF token with :fastest or :cheapest suffix on router.huggingface.co/v1.';
+
+  @override
+  String get aiHintOllama =>
+      '100% free & private, no API key needed. Use http://127.0.0.1:11434/v1 locally or your Omarchy Tailscale IP from iPhone/Mac.';
+
+  @override
+  String get aiHintCustom =>
+      'Works with Cerebras, Mistral, LM Studio, DeepSeek, or any OpenAI /chat/completions endpoint.';
+
+  @override
+  String get aiChatTitle => 'AI recipe assistant';
+
+  @override
+  String get aiChatClearTooltip => 'Start new chat';
+
+  @override
+  String get aiChatConfigureTooltip => 'Switch provider or model';
+
+  @override
+  String get aiChatSetupBanner =>
+      'Choose a free model or local Ollama in Settings to start drafting recipes.';
+
+  @override
+  String get aiChatOpenSettingsButton => 'Configure';
+
+  @override
+  String get aiChatEmptyBody =>
+      'Describe a dish, number of portions, or dietary tweak. Every AI draft opens in the normal Recipe Editor so you can fix quantities, swap prices, and save.';
+
+  @override
+  String get aiChatExamplesHeading => 'Try a prompt';
+
+  @override
+  String get aiChatStarterTiramisu => 'Classic Tiramisu for 8 portions';
+
+  @override
+  String get aiChatStarterRisotto => 'Porcini mushroom risotto for 1 portion';
+
+  @override
+  String get aiChatStarterBurger => 'Smash burger with fries for 1 portion';
+
+  @override
+  String get aiChatInputHint => 'Describe a dish or ask for a change…';
+
+  @override
+  String get aiChatSendButton => 'Send';
+
+  @override
+  String get aiChatThinking => 'Drafting recipe…';
+
+  @override
+  String aiDraftPortionsBadge(String portions) {
+    return '$portions port.';
+  }
+
+  @override
+  String get aiDraftEditAndSaveButton => 'Edit & save recipe';
+
+  @override
+  String get aiErrorNotConfigured =>
+      'Configure an AI provider, model, and API key (or Ollama) in Settings first.';
+
+  @override
+  String get aiErrorAuthRequired =>
+      'Sign in under Account & cloud sync to use the Supabase AI endpoint.';
+
+  @override
+  String get aiErrorInvalidApiKey =>
+      'The provider rejected the API key (HTTP 401/403). Double-check your key in Settings.';
+
+  @override
+  String get aiErrorRateLimited =>
+      'Free-tier rate limit reached (HTTP 429). Wait a moment or switch to another model in Settings.';
+
+  @override
+  String get aiErrorModelNotFound =>
+      'Model or endpoint URL not found (HTTP 404). Check the Model ID and base URL in Settings.';
+
+  @override
+  String get aiErrorNetworkError =>
+      'Couldn\'t reach the AI endpoint. Check your internet connection or make sure Ollama is running.';
+
+  @override
+  String get aiErrorInvalidResponse =>
+      'The model returned an unexpected reply. Try again or switch to another model.';
+
+  @override
+  String get aiErrorServerError =>
+      'The AI provider returned an error. Try again in a moment or switch models in Settings.';
 }

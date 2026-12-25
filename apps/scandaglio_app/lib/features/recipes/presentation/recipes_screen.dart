@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/app/sample_data_seeder.dart';
+import 'package:scandaglio_app/features/ai/presentation/ai_recipe_assistant_dialog.dart';
 import 'package:scandaglio_app/features/recipes/presentation/recipe_form_dialog.dart';
 import 'package:scandaglio_app/features/recipes/presentation/recipe_list_card.dart';
 import 'package:scandaglio_app/features/recipes/providers.dart';
@@ -25,10 +26,26 @@ class RecipesScreen extends ConsumerWidget {
       ..watch(allIngredientsMapProvider)
       ..watch(purchasesProvider);
 
+    final isCompact = MediaQuery.sizeOf(context).width < 560;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.recipesTitle),
         actions: [
+          if (isCompact)
+            IconButton(
+              tooltip: l10n.recipesAiDraftButton,
+              onPressed: () => _draftWithAi(context),
+              icon: const Icon(Icons.auto_awesome_outlined),
+            )
+          else
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              child: OutlinedButton.icon(
+                onPressed: () => _draftWithAi(context),
+                icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                label: Text(l10n.recipesAiDraftButton),
+              ),
+            ),
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 12),
             child: FilledButton.icon(
@@ -86,6 +103,15 @@ class RecipesScreen extends ConsumerWidget {
 
   Future<void> _createRecipe(BuildContext context) async {
     final created = await showRecipeFormDialog(context);
+    if (created != null && context.mounted) {
+      context.go('/recipes/${created.id}');
+    }
+  }
+
+  Future<void> _draftWithAi(BuildContext context) async {
+    final draft = await showAiRecipeAssistantDialog(context);
+    if (draft == null || !context.mounted) return;
+    final created = await showRecipeFormDialog(context, aiDraft: draft);
     if (created != null && context.mounted) {
       context.go('/recipes/${created.id}');
     }

@@ -149,6 +149,9 @@ final class _FakeAuthGateway implements CloudAuthGateway {
   CloudUser? get currentUser => _user;
 
   @override
+  String? get currentAccessToken => _user == null ? null : 'fake-jwt';
+
+  @override
   Stream<CloudUser?> get authStateChanges => _controller.stream;
 
   @override

@@ -1,0 +1,261 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:scandaglio_app/app/app_palette.dart';
+import 'package:scandaglio_app/features/updates/app_update_launcher.dart';
+import 'package:scandaglio_app/features/updates/providers.dart';
+import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
+import 'package:scandaglio_app/shared/widgets/section_card.dart';
+import 'package:scandaglio_app/shared/widgets/status_pill.dart';
+
+/// Compact card inside Settings showing the installed version, discreet update
+/// status, and a platform-specific update action (US-906).
+class AppUpdateCard extends ConsumerWidget {
+  const AppUpdateCard({super.key});
+
+  static const String _linuxUpdateCommand =
+      'git pull && ./scripts/install-linux.sh';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!; // App always installs l10n.
+    final p = AppPalette.of(context);
+    final status = ref.watch(appUpdateProvider);
+    final platform = ref.watch(appUpdateLauncherProvider).platform;
+    final release = status.latestRelease;
+
+    return SectionCard(
+      title: l10n.updateCardTitle,
+      trailing: _buildStatusPill(l10n, status),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              Text(
+                l10n.updateCurrentVersionLabel(status.currentVersion.toTag()),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: p.inkMuted,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              TextButton.icon(
+                onPressed: status.isChecking
+                    ? null
+                    : () => ref
+                          .read(appUpdateProvider.notifier)
+                          .checkNow(userInitiated: true),
+                icon: status.isChecking
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.refresh, size: 18),
+                label: Text(l10n.updateCheckNowButton),
+              ),
+            ],
+          ),
+          if (status.checkFailed) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.updateCheckFailedNotice,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: p.warning),
+            ),
+          ],
+          if (release != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsetsDirectional.all(14),
+              decoration: BoxDecoration(
+                color: p.accentSoft,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: p.accent.withValues(alpha: 0.28)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l10n.updateAvailableHeadline(release.tagName),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: p.ink,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _platformHint(l10n, platform),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: p.inkMuted),
+                  ),
+                  if (platform == UpdatePlatformKind.linux) ...[
+                    const SizedBox(height: 10),
+                    _LinuxCommandChip(
+                      command: _linuxUpdateCommand,
+                      copyTooltip: l10n.updateCopyCommandTooltip,
+                      copiedMessage: l10n.updateCommandCopiedSnack,
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: () =>
+                            _handleUpdateTap(context, ref, l10n, platform),
+                        icon: Icon(_platformIcon(platform), size: 18),
+                        label: Text(_platformButtonLabel(l10n, platform)),
+                      ),
+                      if (platform == UpdatePlatformKind.macos ||
+                          platform == UpdatePlatformKind.ios)
+                        OutlinedButton.icon(
+                          onPressed: () => ref
+                              .read(appUpdateProvider.notifier)
+                              .openReleasePage(),
+                          icon: const Icon(Icons.open_in_new, size: 16),
+                          label: Text(l10n.updateReleaseNotesButton),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatusPill(AppLocalizations l10n, AppUpdateStatus status) {
+    if (status.hasUpdate) {
+      return StatusPill(
+        label: l10n.updateStatusAvailable(status.latestRelease!.tagName),
+        tone: PillTone.accent,
+        icon: Icons.arrow_upward_rounded,
+      );
+    }
+    if (status.isChecking) {
+      return StatusPill(
+        label: l10n.updateStatusChecking,
+      );
+    }
+    if (status.upToDate) {
+      return StatusPill(
+        label: l10n.updateStatusUpToDate,
+        tone: PillTone.positive,
+        icon: Icons.check_rounded,
+      );
+    }
+    return StatusPill(
+      label: status.currentVersion.toTag(),
+    );
+  }
+
+  IconData _platformIcon(UpdatePlatformKind platform) => switch (platform) {
+    UpdatePlatformKind.macos => Icons.system_update_alt_rounded,
+    UpdatePlatformKind.ios => Icons.open_in_new_rounded,
+    UpdatePlatformKind.linux ||
+    UpdatePlatformKind.other => Icons.open_in_new_rounded,
+  };
+
+  String _platformButtonLabel(
+    AppLocalizations l10n,
+    UpdatePlatformKind platform,
+  ) => switch (platform) {
+    UpdatePlatformKind.macos => l10n.updateActionMacos,
+    UpdatePlatformKind.ios => l10n.updateActionIos,
+    UpdatePlatformKind.linux ||
+    UpdatePlatformKind.other => l10n.updateActionOpenRelease,
+  };
+
+  String _platformHint(AppLocalizations l10n, UpdatePlatformKind platform) =>
+      switch (platform) {
+        UpdatePlatformKind.macos => l10n.updateHintMacos,
+        UpdatePlatformKind.ios => l10n.updateHintIos,
+        UpdatePlatformKind.linux => l10n.updateHintLinux,
+        UpdatePlatformKind.other => l10n.updateHintGeneric,
+      };
+
+  Future<void> _handleUpdateTap(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    UpdatePlatformKind platform,
+  ) async {
+    final outcome = await ref.read(appUpdateProvider.notifier).triggerUpdate();
+    if (!context.mounted) return;
+
+    final message = switch ((platform, outcome)) {
+      (UpdatePlatformKind.macos, UpdateLaunchOutcome.launched) =>
+        l10n.updateMacosStartedSnack,
+      (UpdatePlatformKind.macos, UpdateLaunchOutcome.openedFallbackPage) =>
+        l10n.updateMacosFallbackSnack,
+      (UpdatePlatformKind.ios, UpdateLaunchOutcome.openedFallbackPage) =>
+        l10n.updateIosFallbackSnack,
+      (_, UpdateLaunchOutcome.failed) => l10n.updateLaunchFailedSnack,
+      _ => null,
+    };
+    if (message == null) return;
+
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+}
+
+class _LinuxCommandChip extends StatelessWidget {
+  const _LinuxCommandChip({
+    required this.command,
+    required this.copyTooltip,
+    required this.copiedMessage,
+  });
+
+  final String command;
+  final String copyTooltip;
+  final String copiedMessage;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+    return Container(
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: p.border),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              command,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontFamily: 'JetBrainsMono',
+                color: p.ink,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: copyTooltip,
+            icon: Icon(Icons.copy_rounded, size: 17, color: p.inkMuted),
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: command));
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context)
+                ..clearSnackBars()
+                ..showSnackBar(SnackBar(content: Text(copiedMessage)));
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}

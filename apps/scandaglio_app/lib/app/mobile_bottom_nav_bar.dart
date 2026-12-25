@@ -70,10 +70,15 @@ class _NavTabItem extends StatelessWidget {
     final p = AppPalette.of(context);
     final color = selected ? p.accent : p.inkMuted;
 
+    final semanticLabel = destination.badgeSemanticLabel != null
+        ? '${destination.label}, ${destination.badgeSemanticLabel}'
+        : destination.label;
+
     return Semantics(
       button: true,
       selected: selected,
-      label: destination.label,
+      excludeSemantics: true,
+      label: semanticLabel,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
@@ -97,10 +102,32 @@ class _NavTabItem extends StatelessWidget {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 alignment: Alignment.center,
-                child: Icon(
-                  selected ? destination.selectedIcon : destination.icon,
-                  size: 21,
-                  color: color,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Icon(
+                      selected ? destination.selectedIcon : destination.icon,
+                      size: 21,
+                      color: color,
+                    ),
+                    if (destination.hasBadge)
+                      PositionedDirectional(
+                        top: -2,
+                        end: -4,
+                        child: Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: p.accent,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: selected ? p.accentSoft : p.surface,
+                              width: 1.5,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
               const SizedBox(height: 4),

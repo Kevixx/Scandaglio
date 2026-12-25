@@ -1,4 +1,4 @@
-# Releasing & Installing Scandaglio (macOS & iOS — Zero Cost)
+# Releasing & Installing Scandaglio (macOS, iOS & Linux — Zero Cost)
 
 One Git tag on Omarchy triggers [`.github/workflows/release.yml`](../.github/workflows/release.yml) on `macos-latest` to build and publish:
 
@@ -115,7 +115,73 @@ Connect Tailscale on iPhone → open **SideStore** → pull down to refresh → 
 
 ---
 
-## 4. Regenerating App Icons
+## 4. Install & update on Linux (Omarchy)
+
+Build a native Linux release and install the bundle, icons, terminal command (`scandaglio`), and app launcher entry (`Super + Space`) under `~/.local/`:
+
+```bash
+./scripts/install-linux.sh          # prod release (reads .env)
+./scripts/install-linux.sh local    # local-env release
+./scripts/install-linux.sh offline  # offline-only release
+./scripts/install-linux.sh --uninstall
+```
+
+Your local SQLite database lives in `~/.local/share/com.scandaglio.scandaglio_app/` (outside `~/.local/opt/scandaglio/`), so re-running `./scripts/install-linux.sh` preserves all data.
+
+---
+
+## 5. Uninstall / Remove Scandaglio
+
+### Linux (Omarchy)
+
+Remove the installed app, terminal symlink, icons, and launcher entry (keeps your local SQLite database and preferences):
+
+```bash
+./scripts/install-linux.sh --uninstall
+```
+
+If you no longer have the repo cloned, remove the files manually:
+
+```bash
+rm -rf ~/.local/opt/scandaglio \
+  ~/.local/bin/scandaglio \
+  ~/.local/share/applications/com.scandaglio.scandaglio_app.desktop \
+  ~/.local/share/icons/hicolor/512x512/apps/scandaglio.png \
+  ~/.local/share/icons/hicolor/scalable/apps/scandaglio.svg
+update-desktop-database ~/.local/share/applications 2>/dev/null || true
+```
+
+To **also delete** all local SQLite data and preferences on this machine:
+
+```bash
+rm -rf ~/.local/share/com.scandaglio.scandaglio_app
+```
+
+### macOS (MacBook)
+
+Remove the app and updater script (keeps your local SQLite database and preferences):
+
+```bash
+rm -rf /Applications/Scandaglio.app ~/Applications/Scandaglio.app ~/.local/bin/update-scandaglio
+```
+
+To **also delete** all local SQLite data and preferences on this Mac:
+
+```bash
+rm -rf ~/Library/Application\ Support/com.scandaglio.scandaglioApp
+```
+
+### iOS (iPhone)
+
+1. Long-press **Scandaglio** on the Home Screen → **Remove App → Delete App** (deletes both the app and its local SQLite database; any cloud-synced data remains in your Supabase account).
+2. *(Optional)* Remove the Scandaglio feed under **SideStore → Sources**, and if you no longer use SideStore on Omarchy, remove the proxy container:
+   ```bash
+   sudo docker rm -f tailrpproxy
+   ```
+
+---
+
+## 6. Regenerating App Icons
 
 If you edit `apps/scandaglio_app/assets/images/scandaglio_logo.svg`, regenerate all macOS, iOS, and SideStore PNG icons with:
 

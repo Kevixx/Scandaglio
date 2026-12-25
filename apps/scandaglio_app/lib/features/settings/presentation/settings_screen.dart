@@ -2,8 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/app/providers.dart';
+import 'package:scandaglio_app/features/ai/presentation/ai_settings_card.dart';
 import 'package:scandaglio_app/features/settings/presentation/text_scale_selector.dart';
 import 'package:scandaglio_app/features/sync/presentation/account_sync_card.dart';
+import 'package:scandaglio_app/features/updates/presentation/app_update_card.dart';
+import 'package:scandaglio_app/features/updates/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
@@ -82,6 +85,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   ) {
     final localizer = DomainLocalizer(l10n);
     final prefs = ref.watch(appPreferencesProvider);
+    final hasUpdate = ref.watch(appUpdateProvider).hasUpdate;
     final activeLang =
         prefs.locale?.languageCode ??
         Localizations.localeOf(context).languageCode;
@@ -93,6 +97,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         child: ListView(
           padding: const EdgeInsetsDirectional.all(20),
           children: [
+            if (hasUpdate) ...[
+              const AppUpdateCard(),
+              const SizedBox(height: 16),
+            ],
             _buildAppearanceCard(l10n, prefs, activeLang),
             const SizedBox(height: 16),
             InfoBanner(message: l10n.settingsHintBanner),
@@ -198,6 +206,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             const SizedBox(height: 16),
             const AccountSyncCard(),
+            const SizedBox(height: 16),
+            const AiSettingsCard(),
+            if (!hasUpdate) ...[
+              const SizedBox(height: 16),
+              const AppUpdateCard(),
+            ],
           ],
         ),
       ),

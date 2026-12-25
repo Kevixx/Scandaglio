@@ -1,6 +1,14 @@
 /// Pure-Dart food-costing domain for Scandaglio.
 library;
 
+export 'src/ai/ai_chat_message.dart';
+export 'src/ai/ai_draft_request.dart';
+export 'src/ai/ai_draft_response.dart';
+export 'src/ai/ai_recipe_draft.dart';
+export 'src/ai/ai_recipe_line_draft.dart';
+export 'src/ai/recipe_assistant_gateway.dart';
+export 'src/ai/recipe_assistant_parser.dart';
+export 'src/ai/recipe_assistant_prompt_builder.dart';
 export 'src/costing/costing_strategy.dart';
 export 'src/costing/last_price_strategy.dart';
 export 'src/costing/line_cost.dart';
@@ -62,6 +70,11 @@ export 'src/shared/result.dart';
 export 'src/shared/system_clock.dart';
 export 'src/shared/unit.dart';
 export 'src/shared/validation_code.dart';
+export 'src/updates/check_for_update.dart';
+export 'src/updates/release_feed_reader.dart';
+export 'src/updates/release_info.dart';
+export 'src/updates/semantic_version.dart';
+export 'src/updates/update_check_result.dart';
 export 'src/workspace/costing_method.dart';
 export 'src/workspace/ensure_workspace.dart';
 export 'src/workspace/save_workspace_settings.dart';
