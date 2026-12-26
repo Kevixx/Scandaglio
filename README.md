@@ -117,6 +117,11 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 ## Changelog
 
 ### 2026-12-26
+- **Stable top position for App & updates in Settings (`US-906`):**
+  - Anchored `AppUpdateCard` permanently at the top of `SettingsScreen` so tapping **Check now** never causes the card to jump from bottom to top, and automatically hid **Check now** once a newer release is detected.
+- **Multi-entry, live-adjustable workflow graph in How it works:**
+  - Redesigned [`workflow_en.mmd`](apps/scandaglio_app/assets/diagrams/workflow_en.mmd) and [`workflow_it.mmd`](apps/scandaglio_app/assets/diagrams/workflow_it.mmd) around **Recipes** as a central live hub fed by parallel entry points (**AI draft**, **Ingredients**, **Purchases**) with two-way sync (`<-->`) to **Ingredients** and **Pricing & profit** plus live **Stock & leftovers** outputs.
+  - Extended `MermaidFlowchartParser` to support bidirectional (`<-->`, `<-.->`) and dashed (`-.->`) Mermaid edges, and upgraded `MermaidFlowchartView` + `mermaid_flowchart_painters.dart` with `N → 1` fan-in / `1 → N` fan-out connectors, responsive phone stacking (even at enlarged text scales), visual legend chips, and direct tap-to-open navigation in `GuideScreen` (EN + IT).
 - **GitHub Actions Node 24 upgrades:**
   - Upgraded `actions/checkout@v6`, `softprops/action-gh-release@v3`, `actions/upload-artifact@v6`, and `actions/upload-pages-artifact@v5` across [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`.github/workflows/release.yml`](.github/workflows/release.yml), and [`.github/workflows/pages.yml`](.github/workflows/pages.yml) to clear the Node.js 20 deprecation warning.
 - **Refined Scandaglio SVG logo & app icons:**
@@ -124,7 +129,7 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 - **Built-in Scandaglio Cloud AI default (Featherless `google/gemma-4-31B-it`) & Recipes AppBar spacing (`US-308`):**
   - Defaulted `AiEndpointConfig` to **Scandaglio Cloud AI** (`AiProviderPreset.supabaseEndpoint`) whenever Supabase is configured so signed-in users on iPhone, MacBook, and Linux can draft recipes immediately with zero API key setup (while keeping full provider/model switching in Settings and clear EN/IT sign-in prompts when signed out).
   - Updated [`supabase/functions/recipe-assistant/index.ts`](supabase/functions/recipe-assistant/index.ts) to default to Featherless (`https://api.featherless.ai/v1` · `google/gemma-4-31B-it`, live-benchmarked at ~8 s and ~\$0.0005/recipe) with instant server-side override via Supabase `AI_BASE_URL` / `AI_MODEL` / `AI_API_KEY` secrets and zero API key exposure in app binaries.
-  - Added clear spacing between the **AI draft** and **New recipe** buttons on both phone and desktop in `RecipesScreen`, and hardened `RecipeAssistantPromptBuilder` to keep JSON keys strictly in English even when drafting Italian recipes.
+  - Added clear spacing between the **AI draft** and **New recipe** buttons on both phone and desktop in `RecipesScreen`, right-aligned the **Test connection** and **Save endpoint** buttons in `AiSettingsCard`, and hardened `RecipeAssistantPromptBuilder` to keep JSON keys strictly in English even when drafting Italian recipes.
   - Updated Featherless presets and [`docs/AI_PROVIDERS.md`](docs/AI_PROVIDERS.md) with live-verified Featherless models (`google/gemma-4-31B-it`, `deepseek-ai/DeepSeek-V4.1-Flash`, `Qwen/Qwen4-35B-A3B`).
 
 ### 2026-12-25

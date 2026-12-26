@@ -14,18 +14,23 @@ final class MermaidNode {
   final String subtitle;
 }
 
-/// Parsed directed edge from a Mermaid `flowchart` (`.mmd`) definition.
+/// Parsed directed or bidirectional edge from a Mermaid `flowchart` (`.mmd`)
+/// definition.
 @immutable
 final class MermaidEdge {
   const MermaidEdge({
     required this.from,
     required this.to,
     this.label = '',
+    this.bidirectional = false,
+    this.dashed = false,
   });
 
   final String from;
   final String to;
   final String label;
+  final bool bidirectional;
+  final bool dashed;
 }
 
 /// Directed acyclic flowchart parsed from a `.mmd` source string, arranged
@@ -56,7 +61,7 @@ final class MermaidFlowchartParser {
     r'^\s*([A-Za-z0-9_-]+)\s*\["?([^"\]]+)"?\]\s*$',
   );
   static final RegExp _edgePattern = RegExp(
-    r'^\s*([A-Za-z0-9_-]+)\s*-->\s*(?:\|"([^"]*)"\|)?\s*([A-Za-z0-9_-]+)\s*$',
+    r'^\s*([A-Za-z0-9_-]+)\s*(<-->|<-\.->|-\.->|-->)\s*(?:\|"([^"]*)"\|)?\s*([A-Za-z0-9_-]+)\s*$',
   );
 
   MermaidFlowchart parse(String source) {
@@ -74,12 +79,21 @@ final class MermaidFlowchartParser {
       final edgeMatch = _edgePattern.firstMatch(line);
       if (edgeMatch != null) {
         final from = edgeMatch.group(1)!; // Group 1 always matches in regex.
-        final label = edgeMatch.group(2)?.trim() ?? '';
-        final to = edgeMatch.group(3)!; // Group 3 always matches in regex.
+        final arrow = edgeMatch.group(2)!; // Group 2 always matches in regex.
+        final label = edgeMatch.group(3)?.trim() ?? '';
+        final to = edgeMatch.group(4)!; // Group 4 always matches in regex.
         nodes
           ..putIfAbsent(from, () => MermaidNode(id: from, title: from))
           ..putIfAbsent(to, () => MermaidNode(id: to, title: to));
-        edges.add(MermaidEdge(from: from, to: to, label: label));
+        edges.add(
+          MermaidEdge(
+            from: from,
+            to: to,
+            label: label,
+            bidirectional: arrow.startsWith('<'),
+            dashed: arrow.contains('.'),
+          ),
+        );
         continue;
       }
       final nodeMatch = _nodePattern.firstMatch(line);

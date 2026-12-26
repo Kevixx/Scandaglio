@@ -241,13 +241,10 @@ class _AiSettingsCardState extends ConsumerState<AiSettingsCard> {
           ],
           const SizedBox(height: 14),
           Wrap(
+            alignment: WrapAlignment.end,
             spacing: 10,
             runSpacing: 8,
             children: [
-              FilledButton(
-                onPressed: _save,
-                child: Text(l10n.aiSettingsSaveButton),
-              ),
               OutlinedButton.icon(
                 onPressed: _testing ? null : _test,
                 icon: _testing
@@ -258,6 +255,10 @@ class _AiSettingsCardState extends ConsumerState<AiSettingsCard> {
                       )
                     : const Icon(Icons.bolt_outlined, size: 18),
                 label: Text(l10n.aiSettingsTestButton),
+              ),
+              FilledButton(
+                onPressed: _save,
+                child: Text(l10n.aiSettingsSaveButton),
               ),
             ],
           ),

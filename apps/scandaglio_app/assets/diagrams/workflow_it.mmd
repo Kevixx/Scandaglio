@@ -1,11 +1,13 @@
 flowchart TD
-  purchases["Acquisti (Opzionale)<br/>Scontrini per aggiornare prezzi e scorte"]
-  ingredients["Ingredienti (Opzionale)<br/>Dispensa automatica, prezzi diretti e resa %"]
-  recipes["Ricette (Calcolatore principale)<br/>Inserisci piatto, ingredienti e prezzi diretti"]
-  pricing["Prezzo e guadagno<br/>Obiettivo food cost %, IVA, menu e guadagno"]
-  stock["Scorte e avanzi<br/>Piatti max, cosa finisce prima e avanzi"]
+  ai["Bozza AI<br/>Descrivi un piatto per creare una ricetta modificabile"]
+  ingredients["Ingredienti<br/>Dispensa, prezzi diretti, resa % e conversioni"]
+  purchases["Acquisti<br/>Scontrini e forniture aggiornano prezzi e scorte"]
+  recipes["Ricette (Cuore dell'app)<br/>Inizia qui o modifica piatti, dosi e prezzi in ogni momento"]
+  pricing["Prezzo e guadagno<br/>Obiettivo food cost %, IVA, prezzo menu e guadagno"]
+  stock["Scorte e avanzi<br/>Piatti max da scorte, cosa finisce prima e avanzi"]
 
-  purchases -->|"Prezzi pagati e quantità acquistate"| ingredients
-  ingredients -->|"Prodotti salvati e costi unitari"| recipes
-  recipes -->|"Costo / piatto"| pricing
-  recipes -->|"Dose / piatto"| stock
+  ai -.->|"Bozza modificabile"| recipes
+  ingredients <-->|"Salvataggio auto ↔ costi e resa"| recipes
+  purchases -.->|"Prezzi pagati e scorte"| recipes
+  recipes <-->|"Costo piatto ↔ prezzo menu e %"| pricing
+  recipes -->|"Dosi + scorte acquistate"| stock

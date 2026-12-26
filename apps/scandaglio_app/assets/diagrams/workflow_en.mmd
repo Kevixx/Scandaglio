@@ -1,11 +1,13 @@
 flowchart TD
-  purchases["Purchases (Optional)<br/>Receipts update prices & add kitchen stock"]
-  ingredients["Ingredients (Optional)<br/>Auto-saved pantry, direct prices & trim yield %"]
-  recipes["Recipes (Core calculator)<br/>Enter dish, ingredients & direct prices"]
+  ai["AI draft<br/>Describe a dish to generate an editable recipe"]
+  ingredients["Ingredients<br/>Pantry items, direct prices, yield % & conversions"]
+  purchases["Purchases<br/>Receipts & deliveries update prices and stock"]
+  recipes["Recipes (Central hub)<br/>Start here or adjust dishes, doses & direct prices anytime"]
   pricing["Pricing & profit<br/>Target food cost %, VAT, menu price & profit"]
-  stock["Stock & leftovers<br/>Max plates, runs out first & leftovers"]
+  stock["Stock & leftovers<br/>Max plates from stock, what runs out first & leftovers"]
 
-  purchases -->|"Receipt prices & bought qty"| ingredients
-  ingredients -->|"Reusable items & unit costs"| recipes
-  recipes -->|"Plate cost"| pricing
-  recipes -->|"Dose / plate"| stock
+  ai -.->|"Editable dish draft"| recipes
+  ingredients <-->|"Auto-saved ↔ live costs & yield"| recipes
+  purchases -.->|"Receipt prices & kitchen stock"| recipes
+  recipes <-->|"Plate cost ↔ menu price & target %"| pricing
+  recipes -->|"Doses + bought stock"| stock

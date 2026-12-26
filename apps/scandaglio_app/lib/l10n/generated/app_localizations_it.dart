@@ -895,10 +895,29 @@ class AppLocalizationsIt extends AppLocalizations {
   String get guideTitle => 'Come funziona Scandaglio';
 
   @override
-  String get guideWorkflowHeading => 'Passo dopo passo';
+  String get guideWorkflowHeading => 'Come si collegano le sezioni';
 
   @override
   String get guideDiagramTitle => 'Come si collegano i dati';
+
+  @override
+  String get guideDiagramSubtitle =>
+      'Inizia da qualsiasi punto e modifica in ogni momento: ogni cambiamento ricalcola costo piatto, guadagno e scorte in tempo reale. Tocca una scheda per aprirla.';
+
+  @override
+  String get guideDiagramLegendBidirectional =>
+      'Sincronizzazione bidirezionale';
+
+  @override
+  String get guideDiagramLegendOptional => 'Accesso opzionale';
+
+  @override
+  String get guideDiagramLegendInteractive => 'Tocca una scheda per aprire';
+
+  @override
+  String guideDiagramOpenNodeSemantics(String section) {
+    return 'Apri $section';
+  }
 
   @override
   String get guideShowMermaidSource => 'Mostra .mmd';
@@ -923,36 +942,42 @@ class AppLocalizationsIt extends AppLocalizations {
   String get guideChartProfitSegment => 'Guadagno 8,87 € (74%)';
 
   @override
-  String get guideStep1Title =>
-      '1. Ricette — calcolatore food cost diretto (inizia qui)';
+  String get guideStep1Title => 'Ricette — cuore del food cost';
 
   @override
   String get guideStep1Body =>
-      'Crea un piatto e inserisci ingredienti, dosi e prezzi in un\'unica schermata. Ogni nuovo ingrediente viene salvato automaticamente in dispensa, senza dover passare prima da Ingredienti o Acquisti.';
+      'Inizia direttamente da qui o torna in qualsiasi momento per modificare piatti, dosi e prezzi diretti. I nuovi ingredienti vengono salvati automaticamente in dispensa e aggiornano prezzi e scorte.';
+
+  @override
+  String get guideAreaAiTitle =>
+      'Bozza AI — avvia una ricetta in pochi secondi';
+
+  @override
+  String get guideAreaAiBody =>
+      'Descrivi un piatto a parole tue per precompilare ingredienti, dosi e prezzi stimati direttamente nell\'editor Ricette, poi correggi ogni numero prima di salvare.';
 
   @override
   String get guideStep2Title =>
-      '2. Prezzo e guadagno — obiettivo food cost % per piatto';
+      'Prezzo e guadagno — obiettivi e prezzi di menu';
 
   @override
   String get guideStep2Body =>
-      'Imposta un obiettivo food cost % per ogni ricetta (o usa quello predefinito) per ottenere il prezzo di menu IVA inclusa, oppure inserisci il tuo prezzo attuale per vedere food cost % e guadagno a piatto.';
+      'Modifica l\'obiettivo food cost % di una ricetta o applica il prezzo suggerito IVA inclusa in ogni momento per salvarlo sul piatto e vedere il guadagno netto.';
 
   @override
   String get guideStep3Title =>
-      '3. Ingredienti (Opzionale) — dispensa riutilizzabile e scarto';
+      'Ingredienti — dispensa, prezzi diretti e resa %';
 
   @override
   String get guideStep3Body =>
-      'Gli ingredienti creati dalle ricette compaiono qui per riutilizzarli in altri piatti, aggiornare i prezzi diretti o aprire le Opzioni avanzate per resa utile % e conversioni di unità.';
+      'Inizia preparando la dispensa oppure rifinisci i prodotti salvati dalle ricette. Aggiornare prezzo diretto, scarto % o conversioni ricalcola tutte le ricette collegate.';
 
   @override
-  String get guideStep4Title =>
-      '4. Acquisti (Opzionale) — spesa, scorte e avanzi';
+  String get guideStep4Title => 'Acquisti — scontrini, costi reali e scorte';
 
   @override
   String get guideStep4Body =>
-      'Quando vuoi registrare scontrini o forniture, Acquisti aggiorna automaticamente i costi degli ingredienti e attiva il calcolo scorte: porzioni massime, cosa finisce per primo e avanzi.';
+      'Registra scontrini o forniture prima o dopo aver creato le ricette (creando anche nuovi ingredienti al volo). Gli acquisti aggiornano i costi unitari e attivano porzioni massime, cosa finisce prima e avanzi.';
 
   @override
   String get mathTaxSymbol => 'IVA';

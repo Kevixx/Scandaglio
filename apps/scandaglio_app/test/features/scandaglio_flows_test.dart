@@ -146,7 +146,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Come funziona Scandaglio'), findsOneWidget);
     expect(find.byType(MermaidFlowchartView), findsOneWidget);
-    expect(find.text('Prezzi pagati e quantità acquistate'), findsOneWidget);
+    expect(find.text('Salvataggio auto ↔ costi e resa'), findsOneWidget);
+    expect(find.text('Prezzi pagati e scorte'), findsOneWidget);
+    expect(find.text('Bozza AI'), findsOneWidget);
     expect(find.byType(PriceBreakdownChart), findsOneWidget);
     expect(find.text('Mostra .mmd'), findsNothing);
 
@@ -782,6 +784,70 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Penne'), findsOneWidget);
       expect(find.textContaining('€3.00/kg'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'workflow guide graph renders wide multi-entry hub on desktop and jumps '
+    'directly to tapped sections',
+    (tester) async {
+      final harness = TestAppHarness();
+      await harness.pump(tester, initialLocation: '/guide');
+
+      expect(find.text('AI draft'), findsOneWidget);
+      expect(find.text('Recipes (Central hub)'), findsOneWidget);
+      expect(find.text('Auto-saved ↔ live costs & yield'), findsOneWidget);
+      expect(find.text('Plate cost ↔ menu price & target %'), findsOneWidget);
+      expect(find.text('Two-way live sync'), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(MermaidFlowchartView),
+          matching: find.text('Ingredients'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('No ingredients yet'), findsOneWidget);
+
+      await tester.tap(find.text('How it works'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(MermaidFlowchartView),
+          matching: find.text('Purchases'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('No purchases recorded'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'workflow guide graph stacks cleanly on Italian phone at 1.4x font scale '
+    'and navigates on tap',
+    (tester) async {
+      final harness = TestAppHarness(
+        initialPreferences: const AppPreferences(
+          locale: Locale('it'),
+          textScaleFactor: 1.4,
+        ),
+      );
+      await harness.pump(
+        tester,
+        initialLocation: '/guide',
+        surfaceSize: const Size(390, 844),
+      );
+
+      expect(find.text('Bozza AI'), findsOneWidget);
+      expect(find.text("Ricette (Cuore dell'app)"), findsOneWidget);
+      expect(find.text('Salvataggio auto ↔ costi e resa'), findsOneWidget);
+      expect(find.text('Sincronizzazione bidirezionale'), findsOneWidget);
+
+      await tester.ensureVisible(find.text("Ricette (Cuore dell'app)"));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text("Ricette (Cuore dell'app)"));
+      await tester.pumpAndSettle();
+      expect(find.text('Nessuna ricetta'), findsOneWidget);
     },
   );
 }

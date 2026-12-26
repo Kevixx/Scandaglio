@@ -43,6 +43,8 @@ void main() {
         expect(find.text('Installed version v0.2.2'), findsOneWidget);
         expect(find.text('Scandaglio v0.3.0 is ready'), findsOneWidget);
         expect(find.text('Update now'), findsOneWidget);
+        // Check now disappears once an update is already detected.
+        expect(find.text('Check now'), findsNothing);
 
         // Tapping Update now runs macOS updater and shows snackbar.
         await tester.tap(find.text('Update now'));
@@ -84,29 +86,16 @@ void main() {
         );
         await harness.pump(tester, initialLocation: '/settings');
 
-        // Background check failed silently — no warning text shown!
+        // App & updates stays permanently at the top of Settings (no jump).
         expect(find.byTooltip('Dismiss update notice'), findsNothing);
-        final settingsScrollable = find
-            .descendant(
-              of: find.byType(ListView).last,
-              matching: find.byType(Scrollable),
-            )
-            .first;
-        await tester.scrollUntilVisible(
-          find.text('App & updates'),
-          350,
-          scrollable: settingsScrollable,
-        );
-        await tester.pumpAndSettle();
         expect(find.text('App & updates'), findsOneWidget);
+        final topBeforeCheck = tester.getTopLeft(find.text('App & updates')).dy;
         expect(
           find.textContaining("Couldn't reach GitHub"),
           findsNothing,
         );
 
         // User-initiated Check now shows a calm inline notice while offline.
-        await tester.ensureVisible(find.text('Check now'));
-        await tester.pumpAndSettle();
         await tester.tap(find.text('Check now'));
         await tester.pumpAndSettle();
         expect(
@@ -127,7 +116,20 @@ void main() {
         await tester.tap(find.text('Check now'));
         await tester.pumpAndSettle();
         expect(find.text('Up to date'), findsOneWidget);
+        expect(find.text('Check now'), findsOneWidget);
         expect(find.textContaining("Couldn't reach GitHub"), findsNothing);
+
+        // When a newer version is detected via Check now, the card stays in the
+        // exact same top position and Check now disappears.
+        feed.release = v030;
+        await tester.tap(find.text('Check now'));
+        await tester.pumpAndSettle();
+        expect(find.text('Scandaglio v0.3.0 is ready'), findsOneWidget);
+        expect(find.text('Check now'), findsNothing);
+        expect(
+          tester.getTopLeft(find.text('App & updates')).dy,
+          topBeforeCheck,
+        );
       },
     );
 

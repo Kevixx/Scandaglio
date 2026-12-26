@@ -43,21 +43,22 @@ class AppUpdateCard extends ConsumerWidget {
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
-              TextButton.icon(
-                onPressed: status.isChecking
-                    ? null
-                    : () => ref
-                          .read(appUpdateProvider.notifier)
-                          .checkNow(userInitiated: true),
-                icon: status.isChecking
-                    ? const SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.refresh, size: 18),
-                label: Text(l10n.updateCheckNowButton),
-              ),
+              if (release == null)
+                TextButton.icon(
+                  onPressed: status.isChecking
+                      ? null
+                      : () => ref
+                            .read(appUpdateProvider.notifier)
+                            .checkNow(userInitiated: true),
+                  icon: status.isChecking
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.refresh, size: 18),
+                  label: Text(l10n.updateCheckNowButton),
+                ),
             ],
           ),
           if (status.checkFailed) ...[

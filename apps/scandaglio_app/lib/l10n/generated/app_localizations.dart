@@ -1533,6 +1533,36 @@ abstract class AppLocalizations {
   /// **'How data connects'**
   String get guideDiagramTitle;
 
+  /// Helper subtitle above the workflow graph explaining multi-entry and live adjustments.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from any point and adjust anytime — every edit recalculates plate cost, profit, and stock live. Tap any card to jump straight in.'**
+  String get guideDiagramSubtitle;
+
+  /// Legend chip explaining bidirectional arrows in the workflow graph.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-way live sync'**
+  String get guideDiagramLegendBidirectional;
+
+  /// Legend chip explaining dashed optional arrows in the workflow graph.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional entry'**
+  String get guideDiagramLegendOptional;
+
+  /// Legend chip explaining that workflow graph cards can be tapped to navigate.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any card to open'**
+  String get guideDiagramLegendInteractive;
+
+  /// Accessibility label announced for tappable nodes in the workflow graph.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {section}'**
+  String guideDiagramOpenNodeSemantics(String section);
+
   /// Toggle button to display the raw Mermaid (.mmd) diagram source.
   ///
   /// In en, this message translates to:
@@ -1575,52 +1605,64 @@ abstract class AppLocalizations {
   /// **'Profit €8.87 (74%)'**
   String get guideChartProfitSegment;
 
-  /// Workflow step 1 title on Guide screen.
+  /// Workflow area title for Recipes on Guide screen.
   ///
   /// In en, this message translates to:
-  /// **'1. Recipes — instant food cost calculator (start here)'**
+  /// **'Recipes — live food cost hub'**
   String get guideStep1Title;
 
-  /// Workflow step 1 body explaining direct recipe costing.
+  /// Workflow area body explaining Recipes as the central editable hub.
   ///
   /// In en, this message translates to:
-  /// **'Create a dish and type ingredients, quantities, and prices directly in one place. Any new ingredient is saved to your pantry automatically — no need to set up Ingredients or Purchases first.'**
+  /// **'Start straight here or come back anytime to edit dishes, doses, and direct prices. New ingredients are saved to your pantry automatically, and updates flow straight to pricing and stock.'**
   String get guideStep1Body;
 
-  /// Workflow step 2 title on Guide screen.
+  /// Workflow area title for AI recipe drafts on Guide screen.
   ///
   /// In en, this message translates to:
-  /// **'2. Pricing & profit — target food cost % per dish'**
+  /// **'AI draft — jump-start a recipe in seconds'**
+  String get guideAreaAiTitle;
+
+  /// Workflow area body explaining AI draft entry into Recipes.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe a dish in plain words to pre-fill ingredients, quantities, and estimated prices right in the Recipe editor — then adjust every number before saving.'**
+  String get guideAreaAiBody;
+
+  /// Workflow area title for Pricing & profit on Guide screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing & profit — tune targets & menu prices'**
   String get guideStep2Title;
 
-  /// Workflow step 2 body explaining Pricing tab.
+  /// Workflow area body explaining bidirectional Pricing & profit adjustments.
   ///
   /// In en, this message translates to:
-  /// **'Set a target food cost % for each recipe (or use your restaurant default) to get the suggested menu price incl. VAT, or enter your actual menu price to inspect food cost % and profit per plate.'**
+  /// **'Adjust a recipe\'s target food cost % or apply a suggested menu price incl. VAT anytime to save it back to the dish and inspect live profit per plate.'**
   String get guideStep2Body;
 
-  /// Workflow step 3 title on Guide screen.
+  /// Workflow area title for Ingredients catalog on Guide screen.
   ///
   /// In en, this message translates to:
-  /// **'3. Ingredients (Optional) — reusable pantry & trim waste'**
+  /// **'Ingredients — reusable pantry, prices & trim yield'**
   String get guideStep3Title;
 
-  /// Workflow step 3 body explaining optional Ingredients catalog.
+  /// Workflow area body explaining Ingredients entry and live adjustments.
   ///
   /// In en, this message translates to:
-  /// **'Ingredients created from recipes appear here so you can reuse them across dishes, update direct prices, or expand Advanced options for trim waste % and unit conversions.'**
+  /// **'Start by building your pantry or refine items auto-saved from recipes. Updating a direct price, trim waste %, or unit conversion recalculates every recipe that uses it.'**
   String get guideStep3Body;
 
-  /// Workflow step 4 title on Guide screen.
+  /// Workflow area title for Purchases & Stock on Guide screen.
   ///
   /// In en, this message translates to:
-  /// **'4. Purchases (Optional) — shopping lists, stock & leftovers'**
+  /// **'Purchases — receipts, supplier costs & kitchen stock'**
   String get guideStep4Title;
 
-  /// Workflow step 4 body explaining optional Purchases & Stock.
+  /// Workflow area body explaining Purchases entry and live stock updates.
   ///
   /// In en, this message translates to:
-  /// **'Whenever you want to log grocery receipts or supplier deliveries, Purchases automatically update ingredient costs and unlock kitchen stock tracking: max plates possible, what runs out first, and leftovers.'**
+  /// **'Log grocery receipts or supplier deliveries before or after creating recipes (creating missing ingredients inline). Purchases update unit costs and unlock max plates, what runs out first, and leftovers.'**
   String get guideStep4Body;
 
   /// Short tax symbol used inside mathematical formulas (VAT in English, IVA in Italian).

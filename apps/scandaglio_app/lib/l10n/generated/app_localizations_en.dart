@@ -895,6 +895,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guideDiagramTitle => 'How data connects';
 
   @override
+  String get guideDiagramSubtitle =>
+      'Start from any point and adjust anytime — every edit recalculates plate cost, profit, and stock live. Tap any card to jump straight in.';
+
+  @override
+  String get guideDiagramLegendBidirectional => 'Two-way live sync';
+
+  @override
+  String get guideDiagramLegendOptional => 'Optional entry';
+
+  @override
+  String get guideDiagramLegendInteractive => 'Tap any card to open';
+
+  @override
+  String guideDiagramOpenNodeSemantics(String section) {
+    return 'Open $section';
+  }
+
+  @override
   String get guideShowMermaidSource => 'Show .mmd';
 
   @override
@@ -916,36 +934,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guideChartProfitSegment => 'Profit €8.87 (74%)';
 
   @override
-  String get guideStep1Title =>
-      '1. Recipes — instant food cost calculator (start here)';
+  String get guideStep1Title => 'Recipes — live food cost hub';
 
   @override
   String get guideStep1Body =>
-      'Create a dish and type ingredients, quantities, and prices directly in one place. Any new ingredient is saved to your pantry automatically — no need to set up Ingredients or Purchases first.';
+      'Start straight here or come back anytime to edit dishes, doses, and direct prices. New ingredients are saved to your pantry automatically, and updates flow straight to pricing and stock.';
 
   @override
-  String get guideStep2Title =>
-      '2. Pricing & profit — target food cost % per dish';
+  String get guideAreaAiTitle => 'AI draft — jump-start a recipe in seconds';
+
+  @override
+  String get guideAreaAiBody =>
+      'Describe a dish in plain words to pre-fill ingredients, quantities, and estimated prices right in the Recipe editor — then adjust every number before saving.';
+
+  @override
+  String get guideStep2Title => 'Pricing & profit — tune targets & menu prices';
 
   @override
   String get guideStep2Body =>
-      'Set a target food cost % for each recipe (or use your restaurant default) to get the suggested menu price incl. VAT, or enter your actual menu price to inspect food cost % and profit per plate.';
+      'Adjust a recipe\'s target food cost % or apply a suggested menu price incl. VAT anytime to save it back to the dish and inspect live profit per plate.';
 
   @override
   String get guideStep3Title =>
-      '3. Ingredients (Optional) — reusable pantry & trim waste';
+      'Ingredients — reusable pantry, prices & trim yield';
 
   @override
   String get guideStep3Body =>
-      'Ingredients created from recipes appear here so you can reuse them across dishes, update direct prices, or expand Advanced options for trim waste % and unit conversions.';
+      'Start by building your pantry or refine items auto-saved from recipes. Updating a direct price, trim waste %, or unit conversion recalculates every recipe that uses it.';
 
   @override
   String get guideStep4Title =>
-      '4. Purchases (Optional) — shopping lists, stock & leftovers';
+      'Purchases — receipts, supplier costs & kitchen stock';
 
   @override
   String get guideStep4Body =>
-      'Whenever you want to log grocery receipts or supplier deliveries, Purchases automatically update ingredient costs and unlock kitchen stock tracking: max plates possible, what runs out first, and leftovers.';
+      'Log grocery receipts or supplier deliveries before or after creating recipes (creating missing ingredients inline). Purchases update unit costs and unlock max plates, what runs out first, and leftovers.';
 
   @override
   String get mathTaxSymbol => 'VAT';

@@ -1,57 +1,104 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_palette.dart';
+import 'package:scandaglio_app/features/guide/presentation/mermaid_flowchart_painters.dart';
 import 'package:scandaglio_app/features/guide/presentation/mermaid_flowchart_parser.dart';
+import 'package:scandaglio_app/features/guide/presentation/mermaid_node_card.dart';
+
+const double _kColumnGap = 14;
 
 /// Loads a localized Mermaid `.mmd` asset and renders its flowchart natively
-/// with crisp themed cards, directional arrows, and edge-label pills.
+/// with crisp themed cards, fan-in/fan-out connectors, bidirectional arrows,
+/// and responsive phone/desktop layout.
 class MermaidFlowchartView extends StatefulWidget {
-  const MermaidFlowchartView({required this.assetPath, super.key});
+  const MermaidFlowchartView({
+    required this.assetPath,
+    this.onNodeTap,
+    super.key,
+  });
 
   final String assetPath;
+
+  /// Optional callback invoked with a node's Mermaid id when tapped.
+  final ValueChanged<String>? onNodeTap;
 
   @override
   State<MermaidFlowchartView> createState() => _MermaidFlowchartViewState();
 }
 
 class _MermaidFlowchartViewState extends State<MermaidFlowchartView> {
-  late Future<String> _sourceFuture;
+  MermaidFlowchart? _chart;
 
   @override
   void initState() {
     super.initState();
-    _sourceFuture = rootBundle.loadString(widget.assetPath);
+    _loadChart();
   }
 
   @override
   void didUpdateWidget(covariant MermaidFlowchartView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.assetPath != widget.assetPath) {
-      _sourceFuture = rootBundle.loadString(widget.assetPath);
+      _chart = null;
+      _loadChart();
     }
   }
 
+  void _loadChart() {
+    var syncComplete = false;
+    final assetPath = widget.assetPath;
+    unawaited(
+      rootBundle
+          .loadStructuredData<MermaidFlowchart>(
+            assetPath,
+            (source) =>
+                SynchronousFuture(const MermaidFlowchartParser().parse(source)),
+          )
+          .then((chart) {
+            if (!mounted || widget.assetPath != assetPath) return;
+            if (syncComplete) {
+              setState(() => _chart = chart);
+            } else {
+              _chart = chart;
+            }
+          }),
+    );
+    syncComplete = true;
+  }
+
   @override
-  Widget build(BuildContext context) => FutureBuilder<String>(
-    future: _sourceFuture,
-    builder: (context, snapshot) {
-      final source = snapshot.data;
-      if (source == null) {
-        return const SizedBox(
-          height: 160,
-          child: Center(child: CircularProgressIndicator()),
+  Widget build(BuildContext context) {
+    final chart = _chart;
+    if (chart == null) {
+      return const SizedBox(height: 160);
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final textScale = MediaQuery.textScalerOf(context).scale(1);
+        final maxCols = chart.layers.fold(
+          1,
+          (best, layer) => layer.length > best ? layer.length : best,
         );
-      }
-      final chart = const MermaidFlowchartParser().parse(source);
-      return _FlowchartCanvas(chart: chart);
-    },
-  );
+        final minWideWidth = maxCols >= 3 ? 560.0 : 420.0;
+        final useCompact =
+            constraints.maxWidth < minWideWidth ||
+            (textScale >= 1.35 && constraints.maxWidth < minWideWidth + 140);
+        return useCompact
+            ? _CompactFlowchartCanvas(chart: chart, onNodeTap: widget.onNodeTap)
+            : _WideFlowchartCanvas(chart: chart, onNodeTap: widget.onNodeTap);
+      },
+    );
+  }
 }
 
-class _FlowchartCanvas extends StatelessWidget {
-  const _FlowchartCanvas({required this.chart});
+class _WideFlowchartCanvas extends StatelessWidget {
+  const _WideFlowchartCanvas({required this.chart, required this.onNodeTap});
 
   final MermaidFlowchart chart;
+  final ValueChanged<String>? onNodeTap;
 
   @override
   Widget build(BuildContext context) {
@@ -59,20 +106,16 @@ class _FlowchartCanvas extends StatelessWidget {
     return Column(
       children: [
         for (var i = 0; i < chart.layers.length; i++) ...[
-          _LayerRow(
+          _WideLayerRow(
             nodeIds: chart.layers[i],
             nodes: chart.nodes,
+            onNodeTap: onNodeTap,
           ),
           if (i < chart.layers.length - 1)
-            _LayerConnector(
+            _WideLayerConnector(
               fromIds: chart.layers[i],
               toIds: chart.layers[i + 1],
-              edges: [
-                for (final edge in chart.edges)
-                  if (chart.layers[i].contains(edge.from) &&
-                      chart.layers[i + 1].contains(edge.to))
-                    edge,
-              ],
+              edges: _edgesBetween(chart, i, i + 1),
               lineColor: p.border,
               arrowColor: p.accent,
             ),
@@ -82,103 +125,189 @@ class _FlowchartCanvas extends StatelessWidget {
   }
 }
 
-class _LayerRow extends StatelessWidget {
-  const _LayerRow({required this.nodeIds, required this.nodes});
+class _CompactFlowchartCanvas extends StatelessWidget {
+  const _CompactFlowchartCanvas({
+    required this.chart,
+    required this.onNodeTap,
+  });
 
-  final List<String> nodeIds;
-  final Map<String, MermaidNode> nodes;
+  final MermaidFlowchart chart;
+  final ValueChanged<String>? onNodeTap;
 
   @override
   Widget build(BuildContext context) {
-    if (nodeIds.length == 1) {
-      final node = nodes[nodeIds.single];
-      if (node == null) return const SizedBox.shrink();
-      return ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
-        child: _MermaidNodeCard(node: node),
-      );
-    }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final p = AppPalette.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (var i = 0; i < nodeIds.length; i++) ...[
-          if (i > 0) const SizedBox(width: 14),
-          Expanded(
-            child: _MermaidNodeCard(
-              node: nodes[nodeIds[i]]!, // Layer ids come from parsed nodes.
-            ),
+        for (var i = 0; i < chart.layers.length; i++) ...[
+          _CompactLayerGroup(
+            chart: chart,
+            layerIndex: i,
+            onNodeTap: onNodeTap,
           ),
+          if (i < chart.layers.length - 1)
+            _CompactBridgeConnector(
+              edges: _edgesBetween(chart, i, i + 1),
+              showEdgeLabel:
+                  chart.layers[i].length == 1 &&
+                  chart.layers[i + 1].length == 1,
+              lineColor: p.border,
+              arrowColor: p.accent,
+            ),
         ],
       ],
     );
   }
 }
 
-class _MermaidNodeCard extends StatelessWidget {
-  const _MermaidNodeCard({required this.node});
+class _CompactLayerGroup extends StatelessWidget {
+  const _CompactLayerGroup({
+    required this.chart,
+    required this.layerIndex,
+    required this.onNodeTap,
+  });
 
-  final MermaidNode node;
+  final MermaidFlowchart chart;
+  final int layerIndex;
+  final ValueChanged<String>? onNodeTap;
 
   @override
   Widget build(BuildContext context) {
     final p = AppPalette.of(context);
-    final theme = Theme.of(context);
-    final (icon, toneColor, highlighted) = _styleFor(node.id, p);
+    final nodeIds = chart.layers[layerIndex];
+    if (nodeIds.length == 1) {
+      final node = chart.nodes[nodeIds.single];
+      if (node == null) return const SizedBox.shrink();
+      return MermaidNodeCard(node: node, onTap: _tapFor(node.id));
+    }
 
-    return Container(
-      padding: const EdgeInsetsDirectional.all(14),
-      decoration: BoxDecoration(
-        color: highlighted
-            ? p.accentSoft.withValues(alpha: 0.45)
-            : p.surfaceSubtle,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: highlighted ? p.accent.withValues(alpha: 0.45) : p.border,
-        ),
-      ),
-      child: Row(
+    final incomingEdges = layerIndex > 0
+        ? _edgesBetween(chart, layerIndex - 1, layerIndex)
+        : const <MermaidEdge>[];
+    final outgoingEdges = layerIndex < chart.layers.length - 1
+        ? _edgesBetween(chart, layerIndex, layerIndex + 1)
+        : const <MermaidEdge>[];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < nodeIds.length; i++) ...[
+          if (i > 0) const SizedBox(height: 10),
+          MermaidNodeCard(
+            node: chart.nodes[nodeIds[i]]!, // Layer ids come from parsed nodes.
+            onTap: _tapFor(nodeIds[i]),
+            topEdge: incomingEdges.where((e) => e.to == nodeIds[i]).firstOrNull,
+            bottomEdge: outgoingEdges
+                .where((e) => e.from == nodeIds[i])
+                .firstOrNull,
+            palette: p,
+          ),
+        ],
+      ],
+    );
+  }
+
+  VoidCallback? _tapFor(String id) {
+    final callback = onNodeTap;
+    return callback == null ? null : () => callback(id);
+  }
+}
+
+class _CompactBridgeConnector extends StatelessWidget {
+  const _CompactBridgeConnector({
+    required this.edges,
+    required this.showEdgeLabel,
+    required this.lineColor,
+    required this.arrowColor,
+  });
+
+  final List<MermaidEdge> edges;
+  final bool showEdgeLabel;
+  final Color lineColor;
+  final Color arrowColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+    final anyBidi = edges.any((e) => e.bidirectional);
+    final allDashed = edges.isNotEmpty && edges.every((e) => e.dashed);
+    final label = showEdgeLabel && edges.isNotEmpty ? edges.first.label : '';
+    return SizedBox(
+      height: label.isEmpty ? 30 : 50,
+      width: double.infinity,
+      child: Stack(
+        alignment: AlignmentDirectional.center,
         children: [
-          Container(
-            width: 34,
-            height: 34,
-            alignment: AlignmentDirectional.center,
-            decoration: BoxDecoration(
-              color: p.surface,
-              borderRadius: BorderRadius.circular(9),
-              border: Border.all(color: p.border),
-            ),
-            child: Icon(icon, size: 18, color: toneColor),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(node.title, style: theme.textTheme.titleSmall),
-                if (node.subtitle.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(node.subtitle, style: theme.textTheme.bodySmall),
-                ],
-              ],
+          Positioned.fill(
+            child: CustomPaint(
+              painter: VerticalArrowPainter(
+                color: lineColor,
+                head: arrowColor,
+                bidirectional: anyBidi,
+                dashed: allDashed,
+              ),
             ),
           ),
+          if (label.isNotEmpty)
+            FlowchartEdgeLabelPill(
+              label: label,
+              palette: p,
+              bidirectional: anyBidi,
+              dashed: allDashed,
+            ),
         ],
       ),
     );
   }
-
-  (IconData, Color, bool) _styleFor(String id, AppPalette p) => switch (id) {
-    'purchases' => (Icons.shopping_bag_outlined, p.accent, true),
-    'ingredients' => (Icons.kitchen_outlined, p.ink, false),
-    'recipes' => (Icons.menu_book_outlined, p.accent, true),
-    'pricing' => (Icons.sell_outlined, p.positive, false),
-    'stock' => (Icons.inventory_2_outlined, p.warning, false),
-    _ => (Icons.circle_outlined, p.inkMuted, false),
-  };
 }
 
-class _LayerConnector extends StatelessWidget {
-  const _LayerConnector({
+class _WideLayerRow extends StatelessWidget {
+  const _WideLayerRow({
+    required this.nodeIds,
+    required this.nodes,
+    required this.onNodeTap,
+  });
+
+  final List<String> nodeIds;
+  final Map<String, MermaidNode> nodes;
+  final ValueChanged<String>? onNodeTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tap = onNodeTap;
+    if (nodeIds.length == 1) {
+      final node = nodes[nodeIds.single];
+      if (node == null) return const SizedBox.shrink();
+      return ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: MermaidNodeCard(
+          node: node,
+          onTap: tap == null ? null : () => tap(node.id),
+        ),
+      );
+    }
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < nodeIds.length; i++) ...[
+            if (i > 0) const SizedBox(width: _kColumnGap),
+            Expanded(
+              child: MermaidNodeCard(
+                node: nodes[nodeIds[i]]!, // Layer ids come from parsed nodes.
+                onTap: tap == null ? null : () => tap(nodeIds[i]),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _WideLayerConnector extends StatelessWidget {
+  const _WideLayerConnector({
     required this.fromIds,
     required this.toIds,
     required this.edges,
@@ -195,10 +324,11 @@ class _LayerConnector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = AppPalette.of(context);
-    final isSingleDown = fromIds.length == 1 && toIds.length == 1;
 
-    if (isSingleDown) {
-      final label = edges.isEmpty ? '' : edges.first.label;
+    // 1 -> 1 vertical connector.
+    if (fromIds.length == 1 && toIds.length == 1) {
+      final edge = edges.firstOrNull;
+      final label = edge?.label ?? '';
       return SizedBox(
         height: label.isEmpty ? 32 : 52,
         width: double.infinity,
@@ -207,165 +337,143 @@ class _LayerConnector extends StatelessWidget {
           children: [
             Positioned.fill(
               child: CustomPaint(
-                painter: _VerticalArrowPainter(
+                painter: VerticalArrowPainter(
                   color: lineColor,
                   head: arrowColor,
+                  bidirectional: edge?.bidirectional ?? false,
+                  dashed: edge?.dashed ?? false,
                 ),
               ),
             ),
-            if (label.isNotEmpty) _EdgeLabelPill(label: label, palette: p),
+            if (label.isNotEmpty)
+              FlowchartEdgeLabelPill(
+                label: label,
+                palette: p,
+                bidirectional: edge?.bidirectional ?? false,
+                dashed: edge?.dashed ?? false,
+              ),
           ],
         ),
       );
     }
 
-    // Fan-out connector (1 → N) with per-branch label pills.
+    // N -> 1 fan-in connector (multiple entry points converging into a hub).
+    if (fromIds.length > 1 && toIds.length == 1) {
+      final matched = [
+        for (final id in fromIds) edges.where((e) => e.from == id).firstOrNull,
+      ];
+      final styles = _branchStyles(matched);
+      return Column(
+        children: [
+          SizedBox(
+            height: 16,
+            width: double.infinity,
+            child: CustomPaint(
+              painter: FanInTopStemsPainter(
+                branches: styles,
+                gap: _kColumnGap,
+                color: lineColor,
+                head: arrowColor,
+              ),
+            ),
+          ),
+          if (matched.any((e) => (e?.label ?? '').isNotEmpty))
+            _BranchPillRow(matchedEdges: matched, palette: p),
+          SizedBox(
+            height: 28,
+            width: double.infinity,
+            child: CustomPaint(
+              painter: FanInCollectorPainter(
+                branches: styles,
+                gap: _kColumnGap,
+                color: lineColor,
+                head: arrowColor,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    // 1 -> N (or fallback) fan-out connector with per-branch label pills.
+    final matched = [
+      for (final id in toIds) edges.where((e) => e.to == id).firstOrNull,
+    ];
+    final styles = _branchStyles(matched);
     return Column(
       children: [
         SizedBox(
-          height: 30,
+          height: 28,
           width: double.infinity,
           child: CustomPaint(
-            painter: _FanOutPainter(
-              branchCount: toIds.length,
+            painter: FanOutDistributorPainter(
+              branches: styles,
+              gap: _kColumnGap,
               color: lineColor,
               head: arrowColor,
             ),
           ),
         ),
-        if (edges.any((e) => e.label.isNotEmpty))
-          Padding(
-            padding: const EdgeInsetsDirectional.only(bottom: 8),
-            child: Row(
-              children: [
-                for (var i = 0; i < toIds.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 14),
-                  Expanded(
-                    child: Center(
-                      child: _EdgeLabelPill(
-                        label:
-                            edges
-                                .where((e) => e.to == toIds[i])
-                                .map((e) => e.label)
-                                .firstOrNull ??
-                            '',
-                        palette: p,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
+        if (matched.any((e) => (e?.label ?? '').isNotEmpty))
+          _BranchPillRow(matchedEdges: matched, palette: p),
+        SizedBox(
+          height: 16,
+          width: double.infinity,
+          child: CustomPaint(
+            painter: FanOutBottomTipsPainter(
+              branches: styles,
+              gap: _kColumnGap,
+              color: lineColor,
+              head: arrowColor,
             ),
           ),
+        ),
       ],
     );
   }
+
+  List<FlowchartBranchStyle> _branchStyles(List<MermaidEdge?> matched) => [
+    for (final e in matched)
+      FlowchartBranchStyle(
+        bidirectional: e?.bidirectional ?? false,
+        dashed: e?.dashed ?? false,
+      ),
+  ];
 }
 
-class _EdgeLabelPill extends StatelessWidget {
-  const _EdgeLabelPill({required this.label, required this.palette});
+class _BranchPillRow extends StatelessWidget {
+  const _BranchPillRow({required this.matchedEdges, required this.palette});
 
-  final String label;
+  final List<MermaidEdge?> matchedEdges;
   final AppPalette palette;
 
   @override
-  Widget build(BuildContext context) {
-    if (label.isEmpty) return const SizedBox.shrink();
-    return Container(
-      padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: 10,
-        vertical: 3,
-      ),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: palette.border),
-      ),
-      child: Text(
-        label,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 11.5,
-          fontWeight: FontWeight.w600,
-          color: palette.inkMuted,
+  Widget build(BuildContext context) => Row(
+    children: [
+      for (var i = 0; i < matchedEdges.length; i++) ...[
+        if (i > 0) const SizedBox(width: _kColumnGap),
+        Expanded(
+          child: Center(
+            child: FlowchartEdgeLabelPill(
+              label: matchedEdges[i]?.label ?? '',
+              palette: palette,
+              bidirectional: matchedEdges[i]?.bidirectional ?? false,
+              dashed: matchedEdges[i]?.dashed ?? false,
+            ),
+          ),
         ),
-      ),
-    );
-  }
+      ],
+    ],
+  );
 }
 
-final class _VerticalArrowPainter extends CustomPainter {
-  const _VerticalArrowPainter({required this.color, required this.head});
-
-  final Color color;
-  final Color head;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final x = size.width / 2;
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1.6;
-    canvas.drawLine(Offset(x, 0), Offset(x, size.height - 5), paint);
-    _drawArrowHead(canvas, Offset(x, size.height - 1), head);
-  }
-
-  @override
-  bool shouldRepaint(covariant _VerticalArrowPainter old) =>
-      old.color != color || old.head != head;
-}
-
-final class _FanOutPainter extends CustomPainter {
-  const _FanOutPainter({
-    required this.branchCount,
-    required this.color,
-    required this.head,
-  });
-
-  final int branchCount;
-  final Color color;
-  final Color head;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (branchCount <= 0) return;
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1.6
-      ..style = PaintingStyle.stroke;
-    final midX = size.width / 2;
-    final midY = size.height * 0.48;
-    final xs = [
-      for (var i = 0; i < branchCount; i++)
-        size.width * ((i + 0.5) / branchCount),
-    ];
-
-    final path = Path()
-      ..moveTo(midX, 0)
-      ..lineTo(midX, midY)
-      ..moveTo(xs.first, midY)
-      ..lineTo(xs.last, midY);
-    for (final x in xs) {
-      path
-        ..moveTo(x, midY)
-        ..lineTo(x, size.height - 5);
-    }
-    canvas.drawPath(path, paint);
-    for (final x in xs) {
-      _drawArrowHead(canvas, Offset(x, size.height - 1), head);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _FanOutPainter old) =>
-      old.branchCount != branchCount || old.color != color || old.head != head;
-}
-
-void _drawArrowHead(Canvas canvas, Offset tip, Color color) {
-  final arrow = Path()
-    ..moveTo(tip.dx, tip.dy)
-    ..lineTo(tip.dx - 4.5, tip.dy - 6)
-    ..lineTo(tip.dx + 4.5, tip.dy - 6)
-    ..close();
-  canvas.drawPath(arrow, Paint()..color = color);
-}
+List<MermaidEdge> _edgesBetween(
+  MermaidFlowchart chart,
+  int fromLayer,
+  int toLayer,
+) => [
+  for (final edge in chart.edges)
+    if (chart.layers[fromLayer].contains(edge.from) &&
+        chart.layers[toLayer].contains(edge.to))
+      edge,
+];
