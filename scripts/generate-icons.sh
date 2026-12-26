@@ -38,6 +38,8 @@ svg = re.sub(
     '<rect x="0" y="0" width="64" height="64" rx="0"',
     svg,
 )
+# Omit the rounded inner rim on iOS because iOS applies its own squircle mask.
+svg = re.sub(r'\s*<rect data-rim="true"[^>]*/>\n?', '\n', svg)
 open(sys.argv[2], "w").write(svg)
 PY
 

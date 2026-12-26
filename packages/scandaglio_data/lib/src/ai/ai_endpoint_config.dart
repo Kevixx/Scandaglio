@@ -30,8 +30,12 @@ final class AiEndpointConfig {
 
   /// Reads optional build-time defaults from `--dart-define` / `.env`.
   ///
+  /// When no explicit `AI_PROVIDER` or `AI_BASE_URL` is provided and
+  /// [syncConfig] is configured, defaults to Scandaglio's hosted
+  /// [AiProviderPreset.supabaseEndpoint] so signed-in users need no API key.
+  ///
   /// Supported keys: `AI_PROVIDER`, `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY`.
-  factory AiEndpointConfig.fromEnvironment() {
+  factory AiEndpointConfig.fromEnvironment({SyncConfig? syncConfig}) {
     const rawProvider = String.fromEnvironment('AI_PROVIDER');
     const rawBaseUrl = String.fromEnvironment('AI_BASE_URL');
     const rawModel = String.fromEnvironment('AI_MODEL');
@@ -41,6 +45,7 @@ final class AiEndpointConfig {
       rawBaseUrl: rawBaseUrl,
       rawModel: rawModel,
       rawApiKey: rawApiKey,
+      syncConfig: syncConfig,
     );
   }
 
@@ -51,17 +56,23 @@ final class AiEndpointConfig {
     String? rawBaseUrl,
     String? rawModel,
     String? rawApiKey,
+    SyncConfig? syncConfig,
   }) {
     final providerText = rawProvider?.trim() ?? '';
     final baseUrlText = rawBaseUrl?.trim() ?? '';
     final modelText = rawModel?.trim() ?? '';
     final apiKeyText = rawApiKey?.trim() ?? '';
 
-    if (providerText.isEmpty &&
-        baseUrlText.isEmpty &&
-        modelText.isEmpty &&
-        apiKeyText.isEmpty) {
-      return AiEndpointConfig.forPreset(AiProviderPreset.gemini);
+    if (providerText.isEmpty && baseUrlText.isEmpty) {
+      if (syncConfig != null && syncConfig.isConfigured) {
+        return AiEndpointConfig(
+          preset: AiProviderPreset.supabaseEndpoint,
+          model: modelText,
+        );
+      }
+      if (modelText.isEmpty && apiKeyText.isEmpty) {
+        return AiEndpointConfig.forPreset(AiProviderPreset.gemini);
+      }
     }
     final preset = providerText.isNotEmpty
         ? AiProviderPreset.fromId(providerText)
@@ -72,7 +83,7 @@ final class AiEndpointConfig {
       preset: preset,
       baseUrl: baseUrlText.isNotEmpty ? baseUrlText : preset.defaultBaseUrl,
       model: modelText.isNotEmpty ? modelText : preset.defaultModel,
-      apiKey: apiKeyText,
+      apiKey: preset.usesSupabaseAuth ? '' : apiKeyText,
     );
   }
 

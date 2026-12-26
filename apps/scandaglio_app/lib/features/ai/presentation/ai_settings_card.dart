@@ -96,12 +96,22 @@ class _AiSettingsCardState extends ConsumerState<AiSettingsCard> {
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.
     final p = AppPalette.of(context);
     final saved = ref.watch(aiEndpointConfigProvider);
+    final syncStatus = ref.watch(cloudSyncProvider);
     final syncConfig = ref.read(cloudSyncProvider.notifier).activeConfig;
-    final configured = saved.isConfigured(syncConfig: syncConfig);
+    final needsSignIn =
+        saved.preset.usesSupabaseAuth &&
+        syncConfig.isConfigured &&
+        !syncStatus.isSignedIn;
+    final configured =
+        saved.isConfigured(syncConfig: syncConfig) && !needsSignIn;
 
     return SectionCard(
       title: l10n.aiSettingsTitle,
-      trailing: _buildStatusPill(l10n, configured),
+      trailing: _buildStatusPill(
+        l10n,
+        configured: configured,
+        needsSignIn: needsSignIn,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -256,12 +266,23 @@ class _AiSettingsCardState extends ConsumerState<AiSettingsCard> {
     );
   }
 
-  Widget _buildStatusPill(AppLocalizations l10n, bool configured) {
+  Widget _buildStatusPill(
+    AppLocalizations l10n, {
+    required bool configured,
+    required bool needsSignIn,
+  }) {
     if (_testSucceeded ?? false) {
       return StatusPill(
         label: l10n.aiStatusConnected,
         tone: PillTone.positive,
         icon: Icons.check_rounded,
+      );
+    }
+    if (needsSignIn) {
+      return StatusPill(
+        label: l10n.aiStatusSignInRequired,
+        tone: PillTone.warning,
+        icon: Icons.login_rounded,
       );
     }
     if (configured) {

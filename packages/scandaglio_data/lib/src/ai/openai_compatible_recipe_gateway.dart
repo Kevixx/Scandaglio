@@ -81,7 +81,7 @@ final class OpenAiCompatibleRecipeGateway implements RecipeAssistantGateway {
       'messages': const [
         {'role': 'user', 'content': 'Reply with OK.'},
       ],
-      'max_tokens': 16,
+      'max_tokens': 256,
       'temperature': 0,
     };
     final decoded = await _postJson(uri, payload);

@@ -116,6 +116,15 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 
 ## Changelog
 
+### 2026-12-26
+- **Refined Scandaglio SVG logo & app icons:**
+  - Polished [`scandaglio_logo.svg`](apps/scandaglio_app/assets/images/scandaglio_logo.svg) (building on the cleaner tick-free direction) with mathematically concentric parted plate arcs, a hollow top nautical eyelet ring, a sculpted two-tone faceted plumb bob, ceramic terracotta lighting with a hairline inner rim, and subtle grounded shadow; synced [`ScandaglioLogo`](apps/scandaglio_app/lib/shared/widgets/scandaglio_logo.dart), [`site/index.html`](site/index.html), and regenerated all macOS, iOS, SideStore, and Linux app icons via [`scripts/generate-icons.sh`](scripts/generate-icons.sh).
+- **Built-in Scandaglio Cloud AI default (Featherless `google/gemma-4-31B-it`) & Recipes AppBar spacing (`US-308`):**
+  - Defaulted `AiEndpointConfig` to **Scandaglio Cloud AI** (`AiProviderPreset.supabaseEndpoint`) whenever Supabase is configured so signed-in users on iPhone, MacBook, and Linux can draft recipes immediately with zero API key setup (while keeping full provider/model switching in Settings and clear EN/IT sign-in prompts when signed out).
+  - Updated [`supabase/functions/recipe-assistant/index.ts`](supabase/functions/recipe-assistant/index.ts) to default to Featherless (`https://api.featherless.ai/v1` · `google/gemma-4-31B-it`, live-benchmarked at ~8 s and ~\$0.0005/recipe) with instant server-side override via Supabase `AI_BASE_URL` / `AI_MODEL` / `AI_API_KEY` secrets and zero API key exposure in app binaries.
+  - Added clear spacing between the **AI draft** and **New recipe** buttons on both phone and desktop in `RecipesScreen`, and hardened `RecipeAssistantPromptBuilder` to keep JSON keys strictly in English even when drafting Italian recipes.
+  - Updated Featherless presets and [`docs/AI_PROVIDERS.md`](docs/AI_PROVIDERS.md) with live-verified Featherless models (`google/gemma-4-31B-it`, `deepseek-ai/DeepSeek-V4.1-Flash`, `Qwen/Qwen4-35B-A3B`).
+
 ### 2026-12-25
 - **Delete cloud account & reset local database (`US-806`):**
   - Created and deployed [`supabase/functions/delete-account/index.ts`](supabase/functions/delete-account/index.ts) (`verify_jwt: true`, `withSupabase({ auth: 'user' })`) to clean owned workspaces in reverse foreign-key order (respecting `ON DELETE RESTRICT` on line items), remove memberships, and permanently delete the calling user from `auth.users`.

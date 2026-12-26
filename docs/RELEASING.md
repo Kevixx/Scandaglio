@@ -70,26 +70,43 @@ Your local SQLite database lives in `~/Library/Application Support/com.scandagli
 
 ---
 
-## 3. Install & update on iPhone (SideStore + Tailscale)
+## 3. Install & update on iPhone (SideStore + WireGuard or Tailscale)
 
-> **Why SideStore over AltStore?** AltStore requires a Mac/PC running AltServer on the same Wi-Fi network for every update and every 7-day refresh. **SideStore** signs on-device over your Tailscale VPN (`tailrpproxy`), so your iPhone updates and auto-renews from anywhere without needing your MacBook awake.
+> **Why SideStore over AltStore?** AltStore requires a Mac/PC running AltServer on the same Wi-Fi network for every update and every 7-day refresh. **SideStore** signs on-device from any Wi-Fi (using **WireGuard**) or even over 5G (using **Tailscale + `tailrpproxy`**).
 
 ### One-time setup
 
-1. **Install SideStore on iPhone** (once over USB from MacBook or Omarchy via [iloader.app](https://iloader.app)).
-2. **Trust your Apple ID & enable Developer Mode** on iPhone:
-   - **Settings → General → VPN & Device Management** → trust your Apple ID.
+1. **Install SideStore on iPhone** (once over USB from MacBook or Omarchy via [iloader.app](https://iloader.app) using the device owner's free Apple ID).
+2. **Trust Apple ID & enable Developer Mode** on iPhone:
+   - **Settings → General → VPN & Device Management** → trust the Apple ID.
    - **Settings → Privacy & Security → Developer Mode** → On (reboot required).
-3. **Run `tailrpproxy` on Omarchy** so SideStore can refresh over Tailscale without switching VPNs:
-   ```bash
-   docker run -d --name tailrpproxy --restart unless-stopped \
-     -e RPPROXY_TRANSPORT=tsnet \
-     -e TS_AUTHKEY=<your-tailscale-reusable-auth-key> \
-     -v tailrpproxy-state:/var/lib/tailrpproxy \
-     ghcr.io/eseiker/tailrpproxy:latest
-   ```
-   Approve the advertised **`10.7.0.1/32`** subnet route in the Tailscale admin console.
-4. **Add the Scandaglio source in SideStore** (**Sources → `+`**):
+3. **Configure SideStore Anisette & Client Headers** (avoids Apple `503` / `-20970` / `ADI -45063` errors):
+   - **Settings → User Customizations → On-Device Anisette:** **OFF**
+   - **Settings → Anisette Servers:** **`#6 jkcoxson`** (`https://mac-ani.jkcoxson.com`), Auto Rotation **OFF**
+   - **Settings → User Customizations → Anisette Client Configuration → Raw JSON** (camelCase keys, `Mac OS X;` instead of `macOS;`):
+     ```json
+     {
+       "clientInfo": "<Mac15,7> <Mac OS X;27.0;26A5378j> <com.apple.AuthKit/1 (com.apple.akd/1.0)>",
+       "userAgent": "akd/1.0 CFNetwork/808.1.4"
+     }
+     ```
+     Tap **Save Raw JSON**, force-close SideStore, reopen, and sign in with the Apple ID.
+4. **Choose a VPN loopback** (so SideStore reaches `10.7.0.1` without a computer):
+   - **Option A — WireGuard (recommended for friends/testers, works on any Wi-Fi anywhere, zero server needed):**
+     1. Install **WireGuard** from the iOS App Store.
+     2. In **SideStore → Settings → User Customizations → EMProxy & WireGuard**: turn **EMProxy (WireGuard) Server** **ON**, tap **Export WireGuard Config**, and import `SideStore.conf` into **WireGuard**.
+     3. In **SideStore → Settings → Connection Config**: **Use Local VPN = OFF**, **Device IP = `10.7.0.1`**.
+     4. Force-close SideStore, toggle the **SideStore** tunnel **ON** in WireGuard (while on Wi-Fi), and reopen SideStore (`Reachable: Yes`).
+   - **Option B — Tailscale + `tailrpproxy` (for your own devices — works on Wi-Fi and 5G without switching VPNs):**
+     ```bash
+     docker run -d --name tailrpproxy --restart unless-stopped \
+       -e RPPROXY_TRANSPORT=tsnet \
+       -e TS_AUTHKEY=<your-tailscale-reusable-auth-key> \
+       -v tailrpproxy-state:/var/lib/tailrpproxy \
+       ghcr.io/eseiker/tailrpproxy:latest
+     ```
+     Approve the advertised **`10.7.0.1/32`** subnet route in the Tailscale admin console, and in SideStore set **Use Local VPN = OFF**, **EMProxy (WireGuard) Server = OFF**, and **Device IP = `10.7.0.1`**.
+5. **Add the Scandaglio source in SideStore** (**Sources → `+`**):
    - **If `Kevixx/Scandaglio` is public:** add
      ```text
      https://github.com/Kevixx/Scandaglio/releases/latest/download/apps.json
@@ -100,18 +117,17 @@ Your local SQLite database lives in `~/Library/Application Support/com.scandagli
      tailscale serve --bg ~/app-store
      ```
      Then add `https://<your-omarchy>.<your-tailnet>.ts.net/apps.json` in SideStore.
-5. **Install Scandaglio** from your newly added source in SideStore.
+6. **Install Scandaglio** from your newly added source in SideStore.
 
 ### Automatic 7-day certificate renewal (iOS Shortcuts)
 
-1. In iPhone **Shortcuts**, create a shortcut with action **SideStore → Refresh All Apps**.
+1. In iPhone **Shortcuts**, create a shortcut: *(WireGuard users: **Set VPN → Connect SideStore** → **Wait 3s** →)* **SideStore → Refresh All Apps** *(→ **Set VPN → Disconnect SideStore**)*.
 2. Long-press the shortcut → **Details → Privacy** → enable **Allow Running When Locked**.
 3. Go to **Automation → `+` → Time of Day** (e.g., 3:00 AM daily or every 2 days) → **Run Immediately**, turn off **Notify When Run**, and select your shortcut.
-4. If background refreshes fail while SideStore is closed, open **SideStore → Settings → User Customizations** and turn off **On-Device Anisette**.
 
 ### Updating to a new version
 
-Connect Tailscale on iPhone → open **SideStore** → pull down to refresh → tap **Update** on **Scandaglio**. Never uninstall first, or iOS deletes the app's local SQLite database.
+Connect **WireGuard** (on Wi-Fi) or **Tailscale** → open **SideStore** → pull down to refresh → tap **Update** on **Scandaglio**. Never uninstall first, or iOS deletes the app's local SQLite database.
 
 ---
 

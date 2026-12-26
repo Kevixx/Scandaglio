@@ -32,14 +32,17 @@ class RecipesScreen extends ConsumerWidget {
         title: Text(l10n.recipesTitle),
         actions: [
           if (isCompact)
-            IconButton(
-              tooltip: l10n.recipesAiDraftButton,
-              onPressed: () => _draftWithAi(context),
-              icon: const Icon(Icons.auto_awesome_outlined),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 10),
+              child: IconButton(
+                tooltip: l10n.recipesAiDraftButton,
+                onPressed: () => _draftWithAi(context),
+                icon: const Icon(Icons.auto_awesome_outlined),
+              ),
             )
           else
             Padding(
-              padding: const EdgeInsetsDirectional.only(end: 8),
+              padding: const EdgeInsetsDirectional.only(end: 14),
               child: OutlinedButton.icon(
                 onPressed: () => _draftWithAi(context),
                 icon: const Icon(Icons.auto_awesome_outlined, size: 18),

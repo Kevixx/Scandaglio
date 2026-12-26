@@ -56,10 +56,10 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.text('meta-llama/Llama-3.3-70B-Instruct'),
+          find.text('deepseek-ai/DeepSeek-V4.1-Flash'),
           findsOneWidget,
         );
-        await tester.tap(find.text('meta-llama/Llama-3.3-70B-Instruct'));
+        await tester.tap(find.text('deepseek-ai/DeepSeek-V4.1-Flash'));
         await tester.pumpAndSettle();
 
         // Enter API key and click Test connection.
@@ -79,7 +79,7 @@ void main() {
         expect(find.text('Connected'), findsOneWidget);
         final savedConfig = await harness.aiConfigStore.load();
         expect(savedConfig?.preset, AiProviderPreset.featherless);
-        expect(savedConfig?.model, 'meta-llama/Llama-3.3-70B-Instruct');
+        expect(savedConfig?.model, 'deepseek-ai/DeepSeek-V4.1-Flash');
         expect(savedConfig?.apiKey, 'fl_test_key');
 
         // Navigate to Recipes and launch AI draft.
@@ -160,6 +160,39 @@ void main() {
           findsOneWidget,
         );
         expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'prompts signed-out users to sign in when built-in Scandaglio Cloud AI '
+      'is active',
+      (tester) async {
+        const cloudSync = SyncConfig(
+          url: 'https://demo.supabase.co',
+          publishableKey: 'sb_publishable_demo',
+        );
+        final harness = TestAppHarness(
+          initialSyncConfig: cloudSync,
+          initialAiConfig: AiEndpointConfig.forPreset(
+            AiProviderPreset.supabaseEndpoint,
+          ),
+        );
+        await harness.pump(tester, initialLocation: '/settings');
+
+        await tester.drag(find.byType(ListView).last, const Offset(0, -1400));
+        await tester.pumpAndSettle();
+        expect(find.text('Sign in to use'), findsOneWidget);
+
+        await tester.tap(find.text('Recipes').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('AI draft'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.textContaining('Sign in to your Scandaglio account'),
+          findsOneWidget,
+        );
+        expect(find.text('Sign in'), findsOneWidget);
       },
     );
   });

@@ -42,6 +42,7 @@ Always return a single valid JSON object (no markdown fences, no commentary outs
 }
 
 Rules:
+- Keep ALL JSON keys strictly in English as shown above (only translate text values like "message", "name", "notes", and "ingredient_name" into $language).
 - Allowed "unit" and "price_unit" codes ONLY: "g", "kg", "ml", "cl", "dl", "l", "pc", "dz".
 - "unit" and "price_unit" on a line must belong to the same dimension (mass: g/kg, volume: ml/cl/dl/l, count: pc/dz).
 - "portions" must be >= 1. Default to 1 portion unless the chef asks for multiple portions or a batch.

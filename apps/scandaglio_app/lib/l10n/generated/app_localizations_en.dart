@@ -1379,7 +1379,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiSettingsSubtitle =>
-      'Switch between free cloud models, Featherless.ai, Hugging Face, local Ollama, or your shared Supabase endpoint to draft editable recipes.';
+      'Scandaglio Cloud AI works automatically once you sign in (no API key needed). You can also switch to another cloud provider or local Ollama anytime.';
 
   @override
   String get aiSettingsProviderLabel => 'Provider';
@@ -1392,7 +1392,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiSettingsModelOptionalLabel =>
-      'Model override (optional — blank uses Supabase AI_MODEL)';
+      'Model override (optional — blank uses Scandaglio default)';
 
   @override
   String get aiSettingsApiKeyLabel => 'API key (stored on this device only)';
@@ -1427,10 +1427,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiStatusConnected => 'Connected';
 
   @override
+  String get aiStatusSignInRequired => 'Sign in to use';
+
+  @override
   String get aiStatusNotConfigured => 'Not set up';
 
   @override
-  String get aiProviderSupabase => 'Supabase Edge Endpoint (shared)';
+  String get aiProviderSupabase =>
+      'Scandaglio Cloud AI (built-in — no API key)';
 
   @override
   String get aiProviderGemini => 'Google Gemini (free tier)';
@@ -1455,7 +1459,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiHintSupabase =>
-      'Uses your signed-in Scandaglio account and server-side AI_BASE_URL / AI_API_KEY / AI_MODEL secrets in Supabase — no key needed on iPhone or Mac.';
+      'Ready to use with your Scandaglio account — no API key needed on iPhone, Mac, or Linux. Leave Model override blank for the default model.';
 
   @override
   String get aiHintGemini =>
@@ -1493,6 +1497,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiChatConfigureTooltip => 'Switch provider or model';
+
+  @override
+  String get aiChatSignInBanner =>
+      'Sign in to your Scandaglio account in Settings to use built-in Cloud AI (no API key needed), or pick your own provider.';
+
+  @override
+  String get aiChatSignInButton => 'Sign in';
 
   @override
   String get aiChatSetupBanner =>
@@ -1540,7 +1551,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiErrorAuthRequired =>
-      'Sign in under Account & cloud sync to use the Supabase AI endpoint.';
+      'Sign in under Settings → Account & cloud sync to use Scandaglio Cloud AI.';
 
   @override
   String get aiErrorInvalidApiKey =>

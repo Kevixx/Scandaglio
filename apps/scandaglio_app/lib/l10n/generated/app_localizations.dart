@@ -2358,7 +2358,7 @@ abstract class AppLocalizations {
   /// Helper description inside the AI recipe assistant settings card.
   ///
   /// In en, this message translates to:
-  /// **'Switch between free cloud models, Featherless.ai, Hugging Face, local Ollama, or your shared Supabase endpoint to draft editable recipes.'**
+  /// **'Scandaglio Cloud AI works automatically once you sign in (no API key needed). You can also switch to another cloud provider or local Ollama anytime.'**
   String get aiSettingsSubtitle;
 
   /// Dropdown label for choosing an AI provider preset.
@@ -2379,10 +2379,10 @@ abstract class AppLocalizations {
   /// **'Model ID'**
   String get aiSettingsModelLabel;
 
-  /// Text field label when using the Supabase Edge Function endpoint.
+  /// Text field label when using Scandaglio's hosted Cloud AI endpoint.
   ///
   /// In en, this message translates to:
-  /// **'Model override (optional — blank uses Supabase AI_MODEL)'**
+  /// **'Model override (optional — blank uses Scandaglio default)'**
   String get aiSettingsModelOptionalLabel;
 
   /// Text field label for a required provider API key.
@@ -2445,16 +2445,22 @@ abstract class AppLocalizations {
   /// **'Connected'**
   String get aiStatusConnected;
 
+  /// Status pill when built-in Scandaglio Cloud AI is selected while signed out.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to use'**
+  String get aiStatusSignInRequired;
+
   /// Status pill when the AI endpoint still needs a key or URL.
   ///
   /// In en, this message translates to:
   /// **'Not set up'**
   String get aiStatusNotConfigured;
 
-  /// Preset label for Scandaglio's hosted Supabase Edge Function proxy.
+  /// Preset label for Scandaglio's built-in hosted AI endpoint requiring no user API key.
   ///
   /// In en, this message translates to:
-  /// **'Supabase Edge Endpoint (shared)'**
+  /// **'Scandaglio Cloud AI (built-in — no API key)'**
   String get aiProviderSupabase;
 
   /// Preset label for Google AI Studio OpenAI-compatible endpoint.
@@ -2499,10 +2505,10 @@ abstract class AppLocalizations {
   /// **'Custom OpenAI-compatible'**
   String get aiProviderCustom;
 
-  /// Helper hint for the Supabase Edge Endpoint preset.
+  /// Helper hint for Scandaglio's built-in Cloud AI preset.
   ///
   /// In en, this message translates to:
-  /// **'Uses your signed-in Scandaglio account and server-side AI_BASE_URL / AI_API_KEY / AI_MODEL secrets in Supabase — no key needed on iPhone or Mac.'**
+  /// **'Ready to use with your Scandaglio account — no API key needed on iPhone, Mac, or Linux. Leave Model override blank for the default model.'**
   String get aiHintSupabase;
 
   /// Helper hint for the Google Gemini preset.
@@ -2564,6 +2570,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch provider or model'**
   String get aiChatConfigureTooltip;
+
+  /// Notice shown inside the AI chat dialog when built-in Scandaglio Cloud AI is active while signed out.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your Scandaglio account in Settings to use built-in Cloud AI (no API key needed), or pick your own provider.'**
+  String get aiChatSignInBanner;
+
+  /// Button opening Settings to sign in for built-in Cloud AI.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get aiChatSignInButton;
 
   /// Notice shown inside the AI chat dialog when no endpoint is configured yet.
   ///
@@ -2643,10 +2661,10 @@ abstract class AppLocalizations {
   /// **'Configure an AI provider, model, and API key (or Ollama) in Settings first.'**
   String get aiErrorNotConfigured;
 
-  /// Error when Supabase Edge Endpoint is chosen while signed out.
+  /// Error when Scandaglio Cloud AI is chosen while signed out.
   ///
   /// In en, this message translates to:
-  /// **'Sign in under Account & cloud sync to use the Supabase AI endpoint.'**
+  /// **'Sign in under Settings → Account & cloud sync to use Scandaglio Cloud AI.'**
   String get aiErrorAuthRequired;
 
   /// Error when the AI provider returns 401 or 403.

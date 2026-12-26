@@ -49,8 +49,14 @@ class _AiRecipeAssistantDialogState
     final p = AppPalette.of(context);
     final config = ref.watch(aiEndpointConfigProvider);
     final chat = ref.watch(aiRecipeChatProvider);
+    final syncStatus = ref.watch(cloudSyncProvider);
     final syncConfig = ref.read(cloudSyncProvider.notifier).activeConfig;
-    final configured = config.isConfigured(syncConfig: syncConfig);
+    final needsSignIn =
+        config.preset.usesSupabaseAuth &&
+        syncConfig.isConfigured &&
+        !syncStatus.isSignedIn;
+    final configured =
+        config.isConfigured(syncConfig: syncConfig) && !needsSignIn;
 
     final activeModel = config.effectiveModel;
     final activeLabel = activeModel.isEmpty
@@ -112,7 +118,22 @@ class _AiRecipeAssistantDialogState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (!configured) _buildSetupBanner(context, l10n, p),
+            if (needsSignIn)
+              _buildSetupBanner(
+                context,
+                l10n,
+                p,
+                message: l10n.aiChatSignInBanner,
+                actionLabel: l10n.aiChatSignInButton,
+              )
+            else if (!configured)
+              _buildSetupBanner(
+                context,
+                l10n,
+                p,
+                message: l10n.aiChatSetupBanner,
+                actionLabel: l10n.aiChatOpenSettingsButton,
+              ),
             Expanded(
               child: chat.messages.isEmpty
                   ? _buildEmptyStarter(context, l10n, p, configured)
@@ -186,8 +207,10 @@ class _AiRecipeAssistantDialogState
   Widget _buildSetupBanner(
     BuildContext context,
     AppLocalizations l10n,
-    AppPalette p,
-  ) => Container(
+    AppPalette p, {
+    required String message,
+    required String actionLabel,
+  }) => Container(
     margin: const EdgeInsetsDirectional.only(bottom: 10),
     padding: const EdgeInsetsDirectional.all(12),
     decoration: BoxDecoration(
@@ -202,7 +225,7 @@ class _AiRecipeAssistantDialogState
       alignment: WrapAlignment.spaceBetween,
       children: [
         Text(
-          l10n.aiChatSetupBanner,
+          message,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(color: p.ink),
         ),
         OutlinedButton(
@@ -210,7 +233,7 @@ class _AiRecipeAssistantDialogState
             Navigator.of(context).pop();
             context.go('/settings');
           },
-          child: Text(l10n.aiChatOpenSettingsButton),
+          child: Text(actionLabel),
         ),
       ],
     ),

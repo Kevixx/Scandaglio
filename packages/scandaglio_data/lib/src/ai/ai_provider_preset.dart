@@ -53,11 +53,11 @@ enum AiProviderPreset {
   featherless(
     id: 'featherless',
     defaultBaseUrl: 'https://api.featherless.ai/v1',
-    defaultModel: 'Qwen/Qwen2.5-32B-Instruct',
+    defaultModel: 'google/gemma-4-31B-it',
     suggestedModels: [
-      'Qwen/Qwen2.5-32B-Instruct',
-      'meta-llama/Llama-3.3-70B-Instruct',
-      'mistralai/Mistral-Small-24B-Instruct-2501',
+      'google/gemma-4-31B-it',
+      'deepseek-ai/DeepSeek-V4.1-Flash',
+      'Qwen/Qwen4-35B-A3B',
     ],
     requiresApiKey: true,
     usesSupabaseAuth: false,

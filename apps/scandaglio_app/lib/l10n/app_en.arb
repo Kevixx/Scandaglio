@@ -1833,7 +1833,7 @@
   "@aiSettingsTitle": {
     "description": "Settings card title for configuring the AI recipe assistant endpoint."
   },
-  "aiSettingsSubtitle": "Switch between free cloud models, Featherless.ai, Hugging Face, local Ollama, or your shared Supabase endpoint to draft editable recipes.",
+  "aiSettingsSubtitle": "Scandaglio Cloud AI works automatically once you sign in (no API key needed). You can also switch to another cloud provider or local Ollama anytime.",
   "@aiSettingsSubtitle": {
     "description": "Helper description inside the AI recipe assistant settings card."
   },
@@ -1849,9 +1849,9 @@
   "@aiSettingsModelLabel": {
     "description": "Text field label for the AI model identifier."
   },
-  "aiSettingsModelOptionalLabel": "Model override (optional — blank uses Supabase AI_MODEL)",
+  "aiSettingsModelOptionalLabel": "Model override (optional — blank uses Scandaglio default)",
   "@aiSettingsModelOptionalLabel": {
-    "description": "Text field label when using the Supabase Edge Function endpoint."
+    "description": "Text field label when using Scandaglio's hosted Cloud AI endpoint."
   },
   "aiSettingsApiKeyLabel": "API key (stored on this device only)",
   "@aiSettingsApiKeyLabel": {
@@ -1893,13 +1893,17 @@
   "@aiStatusConnected": {
     "description": "Status pill after a successful connection test."
   },
+  "aiStatusSignInRequired": "Sign in to use",
+  "@aiStatusSignInRequired": {
+    "description": "Status pill when built-in Scandaglio Cloud AI is selected while signed out."
+  },
   "aiStatusNotConfigured": "Not set up",
   "@aiStatusNotConfigured": {
     "description": "Status pill when the AI endpoint still needs a key or URL."
   },
-  "aiProviderSupabase": "Supabase Edge Endpoint (shared)",
+  "aiProviderSupabase": "Scandaglio Cloud AI (built-in — no API key)",
   "@aiProviderSupabase": {
-    "description": "Preset label for Scandaglio's hosted Supabase Edge Function proxy."
+    "description": "Preset label for Scandaglio's built-in hosted AI endpoint requiring no user API key."
   },
   "aiProviderGemini": "Google Gemini (free tier)",
   "@aiProviderGemini": {
@@ -1929,9 +1933,9 @@
   "@aiProviderCustom": {
     "description": "Preset label for any arbitrary OpenAI-compatible base URL."
   },
-  "aiHintSupabase": "Uses your signed-in Scandaglio account and server-side AI_BASE_URL / AI_API_KEY / AI_MODEL secrets in Supabase — no key needed on iPhone or Mac.",
+  "aiHintSupabase": "Ready to use with your Scandaglio account — no API key needed on iPhone, Mac, or Linux. Leave Model override blank for the default model.",
   "@aiHintSupabase": {
-    "description": "Helper hint for the Supabase Edge Endpoint preset."
+    "description": "Helper hint for Scandaglio's built-in Cloud AI preset."
   },
   "aiHintGemini": "Generous free tier via Google AI Studio (aistudio.google.com). Strong Italian & English recipes.",
   "@aiHintGemini": {
@@ -1972,6 +1976,14 @@
   "aiChatConfigureTooltip": "Switch provider or model",
   "@aiChatConfigureTooltip": {
     "description": "Tooltip to open Settings and switch AI provider/model."
+  },
+  "aiChatSignInBanner": "Sign in to your Scandaglio account in Settings to use built-in Cloud AI (no API key needed), or pick your own provider.",
+  "@aiChatSignInBanner": {
+    "description": "Notice shown inside the AI chat dialog when built-in Scandaglio Cloud AI is active while signed out."
+  },
+  "aiChatSignInButton": "Sign in",
+  "@aiChatSignInButton": {
+    "description": "Button opening Settings to sign in for built-in Cloud AI."
   },
   "aiChatSetupBanner": "Choose a free model or local Ollama in Settings to start drafting recipes.",
   "@aiChatSetupBanner": {
@@ -2030,9 +2042,9 @@
   "@aiErrorNotConfigured": {
     "description": "Error when trying to use AI before configuring an endpoint."
   },
-  "aiErrorAuthRequired": "Sign in under Account & cloud sync to use the Supabase AI endpoint.",
+  "aiErrorAuthRequired": "Sign in under Settings → Account & cloud sync to use Scandaglio Cloud AI.",
   "@aiErrorAuthRequired": {
-    "description": "Error when Supabase Edge Endpoint is chosen while signed out."
+    "description": "Error when Scandaglio Cloud AI is chosen while signed out."
   },
   "aiErrorInvalidApiKey": "The provider rejected the API key (HTTP 401/403). Double-check your key in Settings.",
   "@aiErrorInvalidApiKey": {

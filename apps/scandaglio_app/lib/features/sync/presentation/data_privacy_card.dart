@@ -39,7 +39,7 @@ class DataPrivacyCard extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           Align(
-            alignment: AlignmentDirectional.centerStart,
+            alignment: AlignmentDirectional.centerEnd,
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 foregroundColor: p.danger,
@@ -70,7 +70,7 @@ class DataPrivacyCard extends ConsumerWidget {
             ),
             const SizedBox(height: 10),
             Align(
-              alignment: AlignmentDirectional.centerStart,
+              alignment: AlignmentDirectional.centerEnd,
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: p.danger,

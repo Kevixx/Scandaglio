@@ -13,12 +13,23 @@ interface RequestPayload {
   max_tokens?: number;
 }
 
+const DEFAULT_AI_BASE_URL = "https://api.featherless.ai/v1";
+const DEFAULT_AI_MODEL = "google/gemma-4-31B-it";
+
 function resolveChatCompletionsUrl(rawBaseUrl: string): string {
   const trimmed = rawBaseUrl.trim().replace(/\/+$/, "");
   if (trimmed.endsWith("/chat/completions")) {
     return trimmed;
   }
   return `${trimmed}/chat/completions`;
+}
+
+function isLoopbackUrl(url: string): boolean {
+  return (
+    url.startsWith("http://127.0.0.1") ||
+    url.startsWith("http://localhost") ||
+    url.startsWith("http://[::1]")
+  );
 }
 
 export default {
@@ -30,15 +41,16 @@ export default {
       );
     }
 
-    const baseUrl = Deno.env.get("AI_BASE_URL")?.trim() ?? "";
+    const baseUrl = Deno.env.get("AI_BASE_URL")?.trim() || DEFAULT_AI_BASE_URL;
     const apiKey = Deno.env.get("AI_API_KEY")?.trim() ?? "";
-    const defaultModel = Deno.env.get("AI_MODEL")?.trim() ?? "";
+    const defaultModel = Deno.env.get("AI_MODEL")?.trim() || DEFAULT_AI_MODEL;
 
-    if (!baseUrl) {
+    const upstreamUrl = resolveChatCompletionsUrl(baseUrl);
+    if (!apiKey && !isLoopbackUrl(upstreamUrl)) {
       return Response.json(
         {
           error:
-            "AI_BASE_URL secret is not configured in Supabase Edge Functions.",
+            "AI_API_KEY secret is not configured in Supabase Edge Functions.",
         },
         { status: 503 },
       );
@@ -62,17 +74,6 @@ export default {
     }
 
     const model = payload.model?.trim() || defaultModel;
-    if (!model) {
-      return Response.json(
-        {
-          error:
-            "No model specified and AI_MODEL secret is not set in Supabase.",
-        },
-        { status: 400 },
-      );
-    }
-
-    const upstreamUrl = resolveChatCompletionsUrl(baseUrl);
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       Accept: "application/json",

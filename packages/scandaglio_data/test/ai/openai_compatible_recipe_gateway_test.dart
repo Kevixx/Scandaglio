@@ -43,7 +43,7 @@ void main() {
 
         final envResolved = AiEndpointConfig.resolve(
           rawProvider: 'featherless',
-          rawModel: 'Qwen/Qwen2.5-32B-Instruct',
+          rawModel: 'google/gemma-4-31B-it',
           rawApiKey: 'rc_key_123',
         );
         expect(envResolved.preset, AiProviderPreset.featherless);
@@ -55,6 +55,21 @@ void main() {
 
         final emptyEnv = AiEndpointConfig.fromEnvironment();
         expect(emptyEnv.preset, AiProviderPreset.gemini);
+
+        // When Supabase is configured and no explicit client provider is set,
+        // Scandaglio defaults to the built-in Supabase Edge Function (even if a
+        // server-side AI_API_KEY is present in `.env`).
+        const prodSync = SyncConfig(
+          url: 'https://demo.supabase.co',
+          publishableKey: 'sb_publishable_123',
+        );
+        final cloudDefault = AiEndpointConfig.resolve(
+          rawApiKey: 'rc_server_only_key',
+          syncConfig: prodSync,
+        );
+        expect(cloudDefault.preset, AiProviderPreset.supabaseEndpoint);
+        expect(cloudDefault.apiKey, isEmpty);
+        expect(cloudDefault.isConfigured(syncConfig: prodSync), isTrue);
 
         final customUrlOnly = AiEndpointConfig.resolve(
           rawBaseUrl: 'http://127.0.0.1:1234/v1/chat/completions',

@@ -43,7 +43,8 @@ Future<void> main() async {
       ? envSyncConfig
       : (await syncConfigStore.load() ?? SyncConfig.empty);
   final initialAiConfig =
-      await aiConfigStore.load() ?? AiEndpointConfig.fromEnvironment();
+      await aiConfigStore.load() ??
+      AiEndpointConfig.fromEnvironment(syncConfig: initialSyncConfig);
   final initialPrefs = await prefsStore.load();
   final database = ScandaglioDatabase(
     NativeDatabase.createInBackground(dbFile),

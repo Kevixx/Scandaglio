@@ -5,11 +5,67 @@ import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/app/scandaglio_app.dart';
 import 'package:scandaglio_app/features/ai/providers.dart';
+import 'package:scandaglio_app/features/sync/providers.dart';
 import 'package:scandaglio_app/features/updates/app_update_launcher.dart';
 import 'package:scandaglio_app/features/updates/providers.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 import 'package:scandaglio_core/testing.dart';
 import 'package:scandaglio_data/scandaglio_data.dart';
+
+/// Minimal offline/signed-out sync gateway fake so widget tests with a
+/// configured [SyncConfig] never open real `HttpClient` sockets.
+final class FakeSignedOutSyncGateway
+    implements CloudAuthGateway, RemoteSyncGateway {
+  @override
+  CloudUser? get currentUser => null;
+
+  @override
+  String? get currentAccessToken => null;
+
+  @override
+  Stream<CloudUser?> get authStateChanges => const Stream.empty();
+
+  @override
+  Future<void> restoreSession() async {}
+
+  @override
+  Future<AuthResult> signIn({
+    required String email,
+    required String password,
+  }) async => const AuthFailure(AuthFailureCode.invalidCredentials);
+
+  @override
+  Future<AuthResult> signUp({
+    required String email,
+    required String password,
+  }) async => const AuthFailure(AuthFailureCode.invalidCredentials);
+
+  @override
+  Future<void> signOut() async {}
+
+  @override
+  Future<AuthFailureCode?> deleteAccount() async =>
+      AuthFailureCode.notConfigured;
+
+  @override
+  Future<List<Map<String, Object?>>> listWorkspaces() async => const [];
+
+  @override
+  Future<void> push(SyncPayload payload) async {}
+
+  @override
+  Future<SyncPayload> pull({
+    required String workspaceId,
+    DateTime? sinceServerUpdatedAt,
+  }) async => SyncPayload.empty;
+
+  @override
+  Stream<void> watchWorkspaceChanges(String workspaceId) =>
+      const Stream.empty();
+
+  @override
+  Future<void> dispose() async {}
+}
 
 /// Fake AI gateway returning scripted responses or errors in widget tests.
 final class FakeRecipeAssistantGateway implements RecipeAssistantGateway {
@@ -90,6 +146,7 @@ final class TestAppHarness {
     FakeReleaseFeedReader? releaseFeed,
     FakeAppUpdateLauncher? updateLauncher,
     AiEndpointConfig? initialAiConfig,
+    SyncConfig? initialSyncConfig,
     FakeRecipeAssistantGateway? aiGateway,
   }) : clock = FakeClock(DateTime.utc(2026, 12, 22, 12)),
        ids = SequentialIdGenerator(prefix: 'test'),
@@ -106,6 +163,7 @@ final class TestAppHarness {
        initialAiConfig =
            initialAiConfig ??
            AiEndpointConfig.forPreset(AiProviderPreset.gemini),
+       initialSyncConfig = initialSyncConfig ?? SyncConfig.empty,
        aiGateway = aiGateway ?? FakeRecipeAssistantGateway();
 
   final FakeClock clock;
@@ -121,6 +179,7 @@ final class TestAppHarness {
   final FakeAppUpdateLauncher updateLauncher;
   final InMemoryAiEndpointConfigStore aiConfigStore;
   final AiEndpointConfig initialAiConfig;
+  final SyncConfig initialSyncConfig;
   final FakeRecipeAssistantGateway aiGateway;
 
   Future<void> pump(
@@ -150,6 +209,11 @@ final class TestAppHarness {
           appUpdateLauncherProvider.overrideWithValue(updateLauncher),
           aiConfigStoreProvider.overrideWithValue(aiConfigStore),
           initialAiConfigProvider.overrideWithValue(initialAiConfig),
+          initialSyncConfigProvider.overrideWithValue(initialSyncConfig),
+          syncClientFactoryProvider.overrideWithValue((_, _) {
+            final fake = FakeSignedOutSyncGateway();
+            return (auth: fake, remote: fake);
+          }),
           recipeAssistantGatewayFactoryProvider.overrideWithValue(
             (_, _, _) => aiGateway,
           ),

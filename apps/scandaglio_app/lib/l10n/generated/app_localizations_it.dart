@@ -1392,7 +1392,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aiSettingsSubtitle =>
-      'Passa tra modelli cloud gratuiti, Featherless.ai, Hugging Face, Ollama locale o il tuo endpoint Supabase per creare bozze di ricette modificabili.';
+      'L\'IA Cloud di Scandaglio funziona subito dopo l\'accesso (senza chiave API). Puoi comunque cambiare provider o usare Ollama locale quando vuoi.';
 
   @override
   String get aiSettingsProviderLabel => 'Provider';
@@ -1405,7 +1405,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aiSettingsModelOptionalLabel =>
-      'Modello personalizzato (opzionale — vuoto usa AI_MODEL su Supabase)';
+      'Modello personalizzato (opzionale — vuoto usa il predefinito)';
 
   @override
   String get aiSettingsApiKeyLabel =>
@@ -1441,10 +1441,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get aiStatusConnected => 'Connesso';
 
   @override
+  String get aiStatusSignInRequired => 'Accedi per usare';
+
+  @override
   String get aiStatusNotConfigured => 'Non configurato';
 
   @override
-  String get aiProviderSupabase => 'Endpoint Edge Supabase (condiviso)';
+  String get aiProviderSupabase =>
+      'IA Cloud Scandaglio (integrata — senza chiave API)';
 
   @override
   String get aiProviderGemini => 'Google Gemini (piano gratuito)';
@@ -1469,7 +1473,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aiHintSupabase =>
-      'Usa il tuo account Scandaglio e i secret AI_BASE_URL / AI_API_KEY / AI_MODEL su Supabase — nessuna chiave necessaria su iPhone o Mac.';
+      'Pronta all\'uso con il tuo account Scandaglio — nessuna chiave API richiesta su iPhone, Mac o Linux. Lascia vuoto il modello per usare quello predefinito.';
 
   @override
   String get aiHintGemini =>
@@ -1507,6 +1511,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aiChatConfigureTooltip => 'Cambia provider o modello';
+
+  @override
+  String get aiChatSignInBanner =>
+      'Accedi al tuo account Scandaglio nelle Impostazioni per usare l\'IA Cloud integrata (senza chiave API), oppure scegli un altro provider.';
+
+  @override
+  String get aiChatSignInButton => 'Accedi';
 
   @override
   String get aiChatSetupBanner =>
@@ -1554,7 +1565,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aiErrorAuthRequired =>
-      'Accedi in Account e sincronizzazione cloud per usare l\'endpoint AI su Supabase.';
+      'Accedi in Impostazioni → Account e sincronizzazione cloud per usare l\'IA Cloud di Scandaglio.';
 
   @override
   String get aiErrorInvalidApiKey =>
