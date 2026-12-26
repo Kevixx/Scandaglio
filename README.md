@@ -117,6 +117,8 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 ## Changelog
 
 ### 2026-12-26
+- **GitHub Actions Node 24 upgrades:**
+  - Upgraded `actions/checkout@v6`, `softprops/action-gh-release@v3`, `actions/upload-artifact@v6`, and `actions/upload-pages-artifact@v5` across [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`.github/workflows/release.yml`](.github/workflows/release.yml), and [`.github/workflows/pages.yml`](.github/workflows/pages.yml) to clear the Node.js 20 deprecation warning.
 - **Refined Scandaglio SVG logo & app icons:**
   - Polished [`scandaglio_logo.svg`](apps/scandaglio_app/assets/images/scandaglio_logo.svg) (building on the cleaner tick-free direction) with mathematically concentric parted plate arcs, a hollow top nautical eyelet ring, a sculpted two-tone faceted plumb bob, ceramic terracotta lighting with a hairline inner rim, and subtle grounded shadow; synced [`ScandaglioLogo`](apps/scandaglio_app/lib/shared/widgets/scandaglio_logo.dart), [`site/index.html`](site/index.html), and regenerated all macOS, iOS, SideStore, and Linux app icons via [`scripts/generate-icons.sh`](scripts/generate-icons.sh).
 - **Built-in Scandaglio Cloud AI default (Featherless `google/gemma-4-31B-it`) & Recipes AppBar spacing (`US-308`):**
