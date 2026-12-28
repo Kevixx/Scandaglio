@@ -53,6 +53,12 @@ void main() {
         expect(find.text('Update now'), findsOneWidget);
         // Check now disappears once an update is already detected.
         expect(find.text('Check now'), findsNothing);
+        // Action buttons align to the trailing (right) edge with the primary
+        // CTA placed on the far right.
+        expect(
+          tester.getTopRight(find.text('Update now')).dx,
+          greaterThan(tester.getTopRight(find.text('Release notes')).dx),
+        );
 
         // Tapping Update now runs macOS updater and shows snackbar.
         await tester.tap(find.text('Update now'));

@@ -117,12 +117,20 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 ## Changelog
 
 ### 2026-12-28
+- **Portrait workflow graph tree-rail connectors in How it works:**
+  - Added [`mermaid_compact_rail_painters.dart`](apps/scandaglio_app/lib/features/guide/presentation/mermaid_compact_rail_painters.dart) and updated `MermaidFlowchartView`'s compact portrait layout so **AI draft**, **Ingredients**, and **Purchases** each connect directly into a continuous left-hand rail entering **Recipes (Central hub)** with accurate dashed/solid/two-way arrows (and **Pricing & profit** + **Stock & leftovers** both branch directly out of **Recipes**), instead of drawing a single ambiguous arrow beneath the bottom card.
+- **Fixed cloud account deletion (`delete-account` 500 / Postgres `42501`, `US-806`):**
+  - Added migration [`20261228194000_grant_service_role_table_privileges.sql`](supabase/migrations/20261228194000_grant_service_role_table_privileges.sql) and applied it to production Supabase so `service_role` (used by the `delete-account` Edge Function) has `SELECT, INSERT, UPDATE, DELETE` on all 7 `public` sync tables while keeping `anon` revoked and `authenticated` restricted to RLS soft-deletes.
+- **Simplified text-size selector & settings polish (`US-706`):**
+  - Removed the `1× / 1.15× / 1.3× / 1.5×` preset buttons from `TextScaleSelector`, leaving the slider, live multiplier badge + **Reset** link, and clearer bordered `A-` / `A+` buttons (`surfaceSubtle` fill + crisp border + 48×48 targets).
+  - Moved the **Save** button in `SettingsScreen`'s **Restaurant defaults** card from the header down to the bottom right (`AlignmentDirectional.centerEnd`).
 - **Live desktop in-app update loader for macOS, Windows, and Linux (`US-906`):**
   - Added `ReleaseAsset` parsing to `scandaglio_core` (`ReleaseInfo.assets`) and `GithubReleaseFeedReader` so desktop builds discover exact GitHub Release installer assets and byte sizes automatically.
   - Built `DesktopUpdateInstaller` + `AppUpdateProgress` with a live animated progress bar, stage labels (*Starting → Downloading MB/% → Building → Installing → Restarting*), and inline failure/retry handling inside `AppUpdateCard`:
     - **macOS:** zero-setup built-in `.dmg` streaming download with live MB & `%` progress bar, `hdiutil` mount, detached bundle swap, quarantine strip, and automatic relaunch (with status-tracked `update-scandaglio` and browser fallbacks).
     - **Windows:** first-class `UpdatePlatformKind.windows` support with `Scandaglio-Windows.zip` streaming download, live MB & `%` progress bar, PowerShell extraction + detached swap/relaunch, and browser release-page fallback (`cmd /c start`).
     - **Linux:** live `SCANDAGLIO_STATUS_FILE` progress tracking from `update-scandaglio` (`scripts/install-linux.sh`) stepping smoothly through `Downloading → Building → Installing → Restarting` inside Settings.
+  - Right-aligned the **Release notes** and primary **Update now / Open SideStore** buttons in `AppUpdateCard` (`WrapAlignment.end`, primary CTA at trailing end).
 - **Responsive titles, dialogs, forms, and AppBars on narrow phones & enlarged fonts (`US-706`):**
   - Added reusable `ResponsiveHeader` widget that evaluates `constraints.maxWidth / textScale` and stacks trailing pills/buttons cleanly beneath titles before titles can collapse into vertical 1-character columns (fixing `SectionCard`, `PurchaseFormDialog`, `RecipeFormDialog`, `PurchaseCard`, `IngredientCard`, `IngredientFilterBar`, `RecipeListCard`, `CostingLineTile`, `CostingTab` summary rows, and `AiRecipeAssistantDialog` drafts).
   - Updated `AppTheme.dialogTheme` (`insetPadding: 16px`), compact dialog padding, and top scroll padding inside form `SingleChildScrollView`s so floating field labels (e.g. *Supplier / store*) are never clipped at the top edge.

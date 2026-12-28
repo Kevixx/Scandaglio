@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_palette.dart';
+import 'package:scandaglio_app/features/guide/presentation/mermaid_compact_rail_painters.dart';
 import 'package:scandaglio_app/features/guide/presentation/mermaid_flowchart_painters.dart';
 import 'package:scandaglio_app/features/guide/presentation/mermaid_flowchart_parser.dart';
 import 'package:scandaglio_app/features/guide/presentation/mermaid_node_card.dart';
@@ -148,10 +149,9 @@ class _CompactFlowchartCanvas extends StatelessWidget {
           ),
           if (i < chart.layers.length - 1)
             _CompactBridgeConnector(
+              fromCount: chart.layers[i].length,
+              toCount: chart.layers[i + 1].length,
               edges: _edgesBetween(chart, i, i + 1),
-              showEdgeLabel:
-                  chart.layers[i].length == 1 &&
-                  chart.layers[i + 1].length == 1,
               lineColor: p.border,
               arrowColor: p.accent,
             ),
@@ -175,6 +175,7 @@ class _CompactLayerGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = AppPalette.of(context);
+    final textDirection = Directionality.of(context);
     final nodeIds = chart.layers[layerIndex];
     if (nodeIds.length == 1) {
       final node = chart.nodes[nodeIds.single];
@@ -188,24 +189,137 @@ class _CompactLayerGroup extends StatelessWidget {
     final outgoingEdges = layerIndex < chart.layers.length - 1
         ? _edgesBetween(chart, layerIndex, layerIndex + 1)
         : const <MermaidEdge>[];
+    final isFanIn = outgoingEdges.isNotEmpty && incomingEdges.isEmpty;
+    final matched = [
+      for (final id in nodeIds)
+        if (isFanIn)
+          outgoingEdges.where((e) => e.from == id).firstOrNull
+        else
+          incomingEdges.where((e) => e.to == id).firstOrNull,
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (var i = 0; i < nodeIds.length; i++) ...[
-          if (i > 0) const SizedBox(height: 10),
-          MermaidNodeCard(
-            node: chart.nodes[nodeIds[i]]!, // Layer ids come from parsed nodes.
-            onTap: _tapFor(nodeIds[i]),
-            topEdge: incomingEdges.where((e) => e.to == nodeIds[i]).firstOrNull,
-            bottomEdge: outgoingEdges
+        for (var i = 0; i < nodeIds.length; i++)
+          _buildRailRow(
+            index: i,
+            count: nodeIds.length,
+            nodeId: nodeIds[i],
+            matched: matched,
+            incoming: incomingEdges
+                .where((e) => e.to == nodeIds[i])
+                .firstOrNull,
+            outgoing: outgoingEdges
                 .where((e) => e.from == nodeIds[i])
                 .firstOrNull,
+            isFanIn: isFanIn,
             palette: p,
+            textDirection: textDirection,
           ),
-        ],
       ],
     );
+  }
+
+  Widget _buildRailRow({
+    required int index,
+    required int count,
+    required String nodeId,
+    required List<MermaidEdge?> matched,
+    required MermaidEdge? incoming,
+    required MermaidEdge? outgoing,
+    required bool isFanIn,
+    required AppPalette palette,
+    required TextDirection textDirection,
+  }) {
+    final bottomGap = index < count - 1 ? 10.0 : 0.0;
+    final edge = matched[index];
+    final armBidi = edge?.bidirectional ?? false;
+    final armDashed = edge?.dashed ?? false;
+
+    final bool hasTopTrunk;
+    final bool topBidi;
+    final bool topDashed;
+    final bool hasBottomTrunk;
+    final bool bottomBidi;
+    final bool bottomDashed;
+    final bool armPointsIntoCard;
+
+    if (isFanIn) {
+      hasTopTrunk = index > 0;
+      topBidi = _anyBidi(matched, 0, index);
+      topDashed = _allDashed(matched, 0, index);
+      hasBottomTrunk = true;
+      bottomBidi = _anyBidi(matched, 0, index + 1);
+      bottomDashed = _allDashed(matched, 0, index + 1);
+      armPointsIntoCard = armBidi;
+    } else {
+      hasTopTrunk = true;
+      topBidi = _anyBidi(matched, index, count);
+      topDashed = _allDashed(matched, index, count);
+      hasBottomTrunk = index < count - 1;
+      bottomBidi = _anyBidi(matched, index + 1, count);
+      bottomDashed = _allDashed(matched, index + 1, count);
+      armPointsIntoCard = true;
+    }
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: kCompactRailWidth,
+            child: CustomPaint(
+              painter: CompactRailBranchPainter(
+                hasTopTrunk: hasTopTrunk,
+                topTrunkBidirectional: topBidi,
+                topTrunkDashed: topDashed,
+                hasBottomTrunk: hasBottomTrunk,
+                bottomTrunkBidirectional: bottomBidi,
+                bottomTrunkDashed: bottomDashed,
+                armBidirectional: armBidi,
+                armDashed: armDashed,
+                armPointsIntoCard: armPointsIntoCard,
+                bottomGap: bottomGap,
+                color: palette.border,
+                head: palette.accent,
+                textDirection: textDirection,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(bottom: bottomGap),
+              child: MermaidNodeCard(
+                node: chart.nodes[nodeId]!, // Layer ids come from parsed nodes.
+                onTap: _tapFor(nodeId),
+                topEdge: incoming,
+                bottomEdge: outgoing,
+                palette: palette,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static bool _anyBidi(List<MermaidEdge?> edges, int start, int end) {
+    for (var i = start; i < end; i++) {
+      if (edges[i]?.bidirectional ?? false) return true;
+    }
+    return false;
+  }
+
+  static bool _allDashed(List<MermaidEdge?> edges, int start, int end) {
+    var hasAny = false;
+    for (var i = start; i < end; i++) {
+      final edge = edges[i];
+      if (edge == null) continue;
+      hasAny = true;
+      if (!edge.dashed) return false;
+    }
+    return hasAny;
   }
 
   VoidCallback? _tapFor(String id) {
@@ -216,14 +330,16 @@ class _CompactLayerGroup extends StatelessWidget {
 
 class _CompactBridgeConnector extends StatelessWidget {
   const _CompactBridgeConnector({
+    required this.fromCount,
+    required this.toCount,
     required this.edges,
-    required this.showEdgeLabel,
     required this.lineColor,
     required this.arrowColor,
   });
 
+  final int fromCount;
+  final int toCount;
   final List<MermaidEdge> edges;
-  final bool showEdgeLabel;
   final Color lineColor;
   final Color arrowColor;
 
@@ -232,31 +348,54 @@ class _CompactBridgeConnector extends StatelessWidget {
     final p = AppPalette.of(context);
     final anyBidi = edges.any((e) => e.bidirectional);
     final allDashed = edges.isNotEmpty && edges.every((e) => e.dashed);
-    final label = showEdgeLabel && edges.isNotEmpty ? edges.first.label : '';
-    return SizedBox(
-      height: label.isEmpty ? 30 : 50,
-      width: double.infinity,
-      child: Stack(
-        alignment: AlignmentDirectional.center,
-        children: [
-          Positioned.fill(
-            child: CustomPaint(
-              painter: VerticalArrowPainter(
-                color: lineColor,
-                head: arrowColor,
+
+    // 1 -> 1 centered vertical arrow with optional pill label.
+    if (fromCount == 1 && toCount == 1) {
+      final label = edges.isNotEmpty ? edges.first.label : '';
+      return SizedBox(
+        height: label.isEmpty ? 30 : 50,
+        width: double.infinity,
+        child: Stack(
+          alignment: AlignmentDirectional.center,
+          children: [
+            Positioned.fill(
+              child: CustomPaint(
+                painter: VerticalArrowPainter(
+                  color: lineColor,
+                  head: arrowColor,
+                  bidirectional: anyBidi,
+                  dashed: allDashed,
+                ),
+              ),
+            ),
+            if (label.isNotEmpty)
+              FlowchartEdgeLabelPill(
+                label: label,
+                palette: p,
                 bidirectional: anyBidi,
                 dashed: allDashed,
               ),
-            ),
-          ),
-          if (label.isNotEmpty)
-            FlowchartEdgeLabelPill(
-              label: label,
-              palette: p,
-              bidirectional: anyBidi,
-              dashed: allDashed,
-            ),
-        ],
+          ],
+        ),
+      );
+    }
+
+    // Rail-aligned stem connecting the multi-card tree spine into or out of
+    // the full-width hub card.
+    final isFanInBridge = fromCount > 1 && toCount == 1;
+    return SizedBox(
+      height: 18,
+      width: double.infinity,
+      child: CustomPaint(
+        painter: CompactRailBridgePainter(
+          color: lineColor,
+          head: arrowColor,
+          arrowDown: isFanInBridge,
+          arrowUp: !isFanInBridge && anyBidi,
+          dashed: allDashed,
+          bidirectional: anyBidi,
+          textDirection: Directionality.of(context),
+        ),
       ),
     );
   }

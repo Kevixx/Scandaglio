@@ -52,9 +52,6 @@ final class AppPreferences {
   /// Default font multiplier (1.0× = OS default).
   static const double defaultTextScale = 1;
 
-  /// Quick preset multipliers shown in Settings -> Appearance.
-  static const List<double> textScalePresets = [1, 1.15, 1.3, 1.5];
-
   /// Clamps and rounds [value] to clean 0.05 increments within allowed bounds.
   static double clampTextScale(double value) {
     final clamped = value.clamp(minTextScale, maxTextScale);

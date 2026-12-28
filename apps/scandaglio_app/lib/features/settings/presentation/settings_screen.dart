@@ -116,10 +116,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: 16),
             SectionCard(
               title: l10n.settingsKitchenHeading,
-              trailing: FilledButton(
-                onPressed: _saving ? null : () => _save(workspace.id),
-                child: Text(l10n.commonSave),
-              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -209,6 +205,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ],
                     onChanged: (value) =>
                         setState(() => _costingMethod = value),
+                  ),
+                  const SizedBox(height: 16),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: FilledButton(
+                      onPressed: _saving ? null : () => _save(workspace.id),
+                      child: Text(l10n.commonSave),
+                    ),
                   ),
                 ],
               ),

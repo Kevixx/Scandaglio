@@ -4,6 +4,7 @@ import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/app/desktop_sidebar.dart';
 import 'package:scandaglio_app/app/mobile_bottom_nav_bar.dart';
 import 'package:scandaglio_app/features/guide/presentation/mermaid_flowchart_view.dart';
+import 'package:scandaglio_app/features/guide/presentation/mermaid_node_card.dart';
 import 'package:scandaglio_app/features/guide/presentation/price_breakdown_chart.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/widgets/app_select_field.dart';
@@ -358,6 +359,13 @@ void main() {
     );
     await tester.ensureVisible(find.text('Save'));
     await tester.pumpAndSettle();
+    // Save sits at the bottom-right below the costing method field.
+    expect(
+      tester.getTopLeft(find.text('Save')).dy,
+      greaterThan(
+        tester.getBottomLeft(find.text('Ingredient costing method')).dy,
+      ),
+    );
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Workspace settings saved.'), findsOneWidget);
@@ -366,6 +374,8 @@ void main() {
       find.widgetWithText(TextField, 'Currency (ISO code, e.g. EUR)'),
       'EURO',
     );
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(
@@ -397,24 +407,33 @@ void main() {
       expect(AppLocalizations.supportedLocales, contains(const Locale('en')));
       expect(AppLocalizations.supportedLocales, contains(const Locale('it')));
 
-      // Open Settings on phone and multiply text size to 1.5x cleanly.
+      // Open Settings on phone and multiply text size via bordered A+/A- &
+      // slider (preset multiplier buttons are removed).
       await tester.tap(find.text('Impostazioni'));
       await tester.pumpAndSettle();
       expect(find.text('Dimensione testo'), findsOneWidget);
+      expect(find.text('1,15×'), findsNothing);
+      expect(find.text('1,3×'), findsNothing);
 
-      await tester.ensureVisible(find.text('1,5×'));
+      final increaseBtn = find.byTooltip('Aumenta dimensione testo');
+      await tester.ensureVisible(increaseBtn);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('1,5×'));
-      await tester.pumpAndSettle();
+      for (var i = 0; i < 5; i++) {
+        await tester.tap(increaseBtn);
+        await tester.pumpAndSettle();
+      }
 
-      expect((await harness.preferencesStore.load()).textScaleFactor, 1.5);
+      expect(
+        (await harness.preferencesStore.load()).textScaleFactor,
+        closeTo(1.5, 0.01),
+      );
       final scaledContext = tester.element(find.text('Dimensione testo'));
       expect(
         MediaQuery.textScalerOf(scaledContext).scale(1),
         closeTo(1.5, 0.01),
       );
 
-      // Decrease by 0.1x via accessible icon button -> 1.4x, then Reset -> 1x.
+      // Decrease by 0.1x via bordered A- button -> 1.4x, then Reset -> 1x.
       await tester.tap(find.byTooltip('Riduci dimensione testo'));
       await tester.pumpAndSettle();
       expect(
@@ -876,6 +895,28 @@ void main() {
       expect(find.text("Ricette (Cuore dell'app)"), findsOneWidget);
       expect(find.text('Salvataggio auto ↔ costi e resa'), findsOneWidget);
       expect(find.text('Sincronizzazione bidirezionale'), findsOneWidget);
+
+      // Compact portrait rail indents branch cards (AI, Ingredients, Purchases,
+      // Pricing, Stock) relative to the full-width central hub card so every
+      // branch visibly connects into the shared tree spine.
+      final hubLeft = tester
+          .getTopLeft(
+            find.ancestor(
+              of: find.text("Ricette (Cuore dell'app)"),
+              matching: find.byType(MermaidNodeCard),
+            ),
+          )
+          .dx;
+      final aiLeft = tester
+          .getTopLeft(
+            find.ancestor(
+              of: find.text('Bozza AI'),
+              matching: find.byType(MermaidNodeCard),
+            ),
+          )
+          .dx;
+      expect(aiLeft, greaterThan(hubLeft + 20));
+      expect(tester.takeException(), isNull);
 
       await tester.ensureVisible(find.text("Ricette (Cuore dell'app)"));
       await tester.pumpAndSettle();

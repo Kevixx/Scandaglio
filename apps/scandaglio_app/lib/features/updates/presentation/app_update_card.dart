@@ -124,9 +124,18 @@ class AppUpdateCard extends ConsumerWidget {
                   ],
                   const SizedBox(height: 12),
                   Wrap(
+                    alignment: WrapAlignment.end,
                     spacing: 10,
                     runSpacing: 8,
                     children: [
+                      if (platform != UpdatePlatformKind.other)
+                        OutlinedButton.icon(
+                          onPressed: () => ref
+                              .read(appUpdateProvider.notifier)
+                              .openReleasePage(),
+                          icon: const Icon(Icons.open_in_new, size: 16),
+                          label: Text(l10n.updateReleaseNotesButton),
+                        ),
                       FilledButton.icon(
                         onPressed: status.isUpdating
                             ? null
@@ -156,14 +165,6 @@ class AppUpdateCard extends ConsumerWidget {
                               : _platformButtonLabel(l10n, platform),
                         ),
                       ),
-                      if (platform != UpdatePlatformKind.other)
-                        OutlinedButton.icon(
-                          onPressed: () => ref
-                              .read(appUpdateProvider.notifier)
-                              .openReleasePage(),
-                          icon: const Icon(Icons.open_in_new, size: 16),
-                          label: Text(l10n.updateReleaseNotesButton),
-                        ),
                     ],
                   ),
                 ],
