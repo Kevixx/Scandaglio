@@ -2373,6 +2373,12 @@ abstract class AppLocalizations {
   /// **'Checking…'**
   String get updateStatusChecking;
 
+  /// Status pill and button label while an in-app update is downloading or installing.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating…'**
+  String get updateStatusUpdating;
+
   /// Status pill when the running version matches or exceeds the latest release.
   ///
   /// In en, this message translates to:
@@ -2403,7 +2409,7 @@ abstract class AppLocalizations {
   /// **'Scandaglio {version} is ready'**
   String updateAvailableHeadline(String version);
 
-  /// Primary button on macOS that runs update-scandaglio.
+  /// Primary button on desktop (macOS, Windows, Linux) that downloads and installs the update.
   ///
   /// In en, this message translates to:
   /// **'Update now'**
@@ -2415,7 +2421,7 @@ abstract class AppLocalizations {
   /// **'Open SideStore'**
   String get updateActionIos;
 
-  /// Primary button on Linux/other platforms that opens the GitHub release page.
+  /// Primary button on other platforms that opens the GitHub release page.
   ///
   /// In en, this message translates to:
   /// **'Open release'**
@@ -2430,8 +2436,14 @@ abstract class AppLocalizations {
   /// Short platform hint shown in Settings on macOS.
   ///
   /// In en, this message translates to:
-  /// **'Runs update-scandaglio in the background and reopens Scandaglio without touching your local data.'**
+  /// **'Downloads and installs the new macOS app automatically, then reopens Scandaglio without touching your local data.'**
   String get updateHintMacos;
+
+  /// Short platform hint shown in Settings on Windows.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads and installs the new Windows build automatically, then restarts Scandaglio without touching your local data.'**
+  String get updateHintWindows;
 
   /// Short platform hint shown in Settings on iOS.
   ///
@@ -2442,7 +2454,7 @@ abstract class AppLocalizations {
   /// Short platform hint shown in Settings on Linux.
   ///
   /// In en, this message translates to:
-  /// **'Runs update-scandaglio in the background to rebuild and reopen Scandaglio, or run the command below from any terminal.'**
+  /// **'Runs update-scandaglio with live progress to rebuild and reopen Scandaglio, or run the command below from any terminal.'**
   String get updateHintLinux;
 
   /// Fallback platform hint shown in Settings on other platforms.
@@ -2451,16 +2463,58 @@ abstract class AppLocalizations {
   /// **'Download the latest release from GitHub.'**
   String get updateHintGeneric;
 
-  /// Snackbar shown on macOS after spawning update-scandaglio.
+  /// Progress label shown while starting the desktop update process.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting updater…'**
+  String get updateStageStarting;
+
+  /// Progress label shown while downloading the new release package or pulling git changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading update…'**
+  String get updateStageDownloading;
+
+  /// Progress label shown on Linux while compiling the updated release bundle.
+  ///
+  /// In en, this message translates to:
+  /// **'Building updated app…'**
+  String get updateStageBuilding;
+
+  /// Progress label shown while mounting, extracting, or swapping the updated application.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing update…'**
+  String get updateStageInstalling;
+
+  /// Progress label shown right before the app closes and relaunches on the new version.
+  ///
+  /// In en, this message translates to:
+  /// **'Restarting Scandaglio…'**
+  String get updateStageRestarting;
+
+  /// Compact downloaded size readout next to the update progress bar.
+  ///
+  /// In en, this message translates to:
+  /// **'{receivedMb} / {totalMb} MB'**
+  String updateBytesProgress(String receivedMb, String totalMb);
+
+  /// Inline notice inside the update card when an automatic desktop update fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic update did not finish. Try again or open the release page to install manually.'**
+  String get updateFailedInlineNotice;
+
+  /// Snackbar shown on desktop after the updater finishes staging and starts restarting.
   ///
   /// In en, this message translates to:
   /// **'Updating Scandaglio — the app will reopen once finished.'**
   String get updateMacosStartedSnack;
 
-  /// Snackbar shown on macOS when update-scandaglio is not installed and the browser fallback opens.
+  /// Snackbar shown on desktop when the automatic installer falls back to opening the release page.
   ///
   /// In en, this message translates to:
-  /// **'update-scandaglio wasn\'t found — opened the GitHub release page instead.'**
+  /// **'Automatic installer wasn\'t available — opened the GitHub release page instead.'**
   String get updateMacosFallbackSnack;
 
   /// Snackbar shown on iOS when sidestore:// couldn't open and Safari fallback opened.

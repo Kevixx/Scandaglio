@@ -60,6 +60,16 @@ void main() {
               'body': 'Discreet version check.',
               'draft': false,
               'prerelease': false,
+              'assets': [
+                {
+                  'name': 'Scandaglio-macOS.dmg',
+                  'browser_download_url':
+                      'https://github.com/Kevixx/Scandaglio/releases/download/v0.3.0/Scandaglio-macOS.dmg',
+                  'size': 25165824,
+                },
+                {'name': '', 'browser_download_url': 'https://example.com/bad'},
+                'not-a-map',
+              ],
             }),
             contentType: ContentType.json,
           );
@@ -83,6 +93,15 @@ void main() {
             ),
             publishedAt: DateTime.utc(2026, 12, 25),
             releaseNotes: 'Discreet version check.',
+            assets: [
+              ReleaseAsset(
+                name: 'Scandaglio-macOS.dmg',
+                downloadUrl: Uri.parse(
+                  'https://github.com/Kevixx/Scandaglio/releases/download/v0.3.0/Scandaglio-macOS.dmg',
+                ),
+                sizeBytes: 25165824,
+              ),
+            ],
           ),
         );
       },

@@ -7,6 +7,7 @@ import 'package:scandaglio_app/app/scandaglio_app.dart';
 import 'package:scandaglio_app/features/ai/providers.dart';
 import 'package:scandaglio_app/features/sync/providers.dart';
 import 'package:scandaglio_app/features/updates/app_update_launcher.dart';
+import 'package:scandaglio_app/features/updates/desktop_update_installer.dart';
 import 'package:scandaglio_app/features/updates/providers.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 import 'package:scandaglio_core/testing.dart';
@@ -122,6 +123,7 @@ final class FakeAppUpdateLauncher implements AppUpdateLauncher {
     this.platform = UpdatePlatformKind.linux,
     this.triggerOutcome = UpdateLaunchOutcome.launched,
     this.openResult = true,
+    this.onTrigger,
   });
 
   @override
@@ -129,12 +131,23 @@ final class FakeAppUpdateLauncher implements AppUpdateLauncher {
 
   final UpdateLaunchOutcome triggerOutcome;
   final bool openResult;
+  final Future<UpdateLaunchOutcome> Function(
+    ReleaseInfo release,
+    UpdateProgressCallback? onProgress,
+  )?
+  onTrigger;
   final List<ReleaseInfo> triggeredReleases = [];
   final List<Uri> openedUrls = [];
 
   @override
-  Future<UpdateLaunchOutcome> triggerUpdate(ReleaseInfo release) async {
+  Future<UpdateLaunchOutcome> triggerUpdate(
+    ReleaseInfo release, {
+    UpdateProgressCallback? onProgress,
+  }) async {
     triggeredReleases.add(release);
+    if (onTrigger != null) {
+      return onTrigger!(release, onProgress);
+    }
     return triggerOutcome;
   }
 

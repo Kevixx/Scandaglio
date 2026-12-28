@@ -117,6 +117,12 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 ## Changelog
 
 ### 2026-12-28
+- **Live desktop in-app update loader for macOS, Windows, and Linux (`US-906`):**
+  - Added `ReleaseAsset` parsing to `scandaglio_core` (`ReleaseInfo.assets`) and `GithubReleaseFeedReader` so desktop builds discover exact GitHub Release installer assets and byte sizes automatically.
+  - Built `DesktopUpdateInstaller` + `AppUpdateProgress` with a live animated progress bar, stage labels (*Starting → Downloading MB/% → Building → Installing → Restarting*), and inline failure/retry handling inside `AppUpdateCard`:
+    - **macOS:** zero-setup built-in `.dmg` streaming download with live MB & `%` progress bar, `hdiutil` mount, detached bundle swap, quarantine strip, and automatic relaunch (with status-tracked `update-scandaglio` and browser fallbacks).
+    - **Windows:** first-class `UpdatePlatformKind.windows` support with `Scandaglio-Windows.zip` streaming download, live MB & `%` progress bar, PowerShell extraction + detached swap/relaunch, and browser release-page fallback (`cmd /c start`).
+    - **Linux:** live `SCANDAGLIO_STATUS_FILE` progress tracking from `update-scandaglio` (`scripts/install-linux.sh`) stepping smoothly through `Downloading → Building → Installing → Restarting` inside Settings.
 - **Responsive titles, dialogs, forms, and AppBars on narrow phones & enlarged fonts (`US-706`):**
   - Added reusable `ResponsiveHeader` widget that evaluates `constraints.maxWidth / textScale` and stacks trailing pills/buttons cleanly beneath titles before titles can collapse into vertical 1-character columns (fixing `SectionCard`, `PurchaseFormDialog`, `RecipeFormDialog`, `PurchaseCard`, `IngredientCard`, `IngredientFilterBar`, `RecipeListCard`, `CostingLineTile`, `CostingTab` summary rows, and `AiRecipeAssistantDialog` drafts).
   - Updated `AppTheme.dialogTheme` (`insetPadding: 16px`), compact dialog padding, and top scroll padding inside form `SingleChildScrollView`s so floating field labels (e.g. *Supplier / store*) are never clipped at the top edge.

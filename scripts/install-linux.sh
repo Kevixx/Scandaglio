@@ -77,7 +77,15 @@ else
   exit 1
 fi
 
+report_status() {
+  if [[ -n "${SCANDAGLIO_STATUS_FILE:-}" ]]; then
+    local tmp="${SCANDAGLIO_STATUS_FILE}.tmp.$$"
+    printf '%s\n' "$1" > "$tmp" 2>/dev/null && mv -f "$tmp" "$SCANDAGLIO_STATUS_FILE" 2>/dev/null || true
+  fi
+}
+
 echo "Building Scandaglio Linux release (env: $MODE)..."
+report_status "building|35"
 (cd "$APP_DIR" && "${FLUTTER_CMD[@]}" build linux "${BUILD_ARGS[@]}")
 
 BUNDLE_DIR="$(find "$APP_DIR/build/linux" -maxdepth 3 -type d -name bundle | grep '/release/bundle$' | head -n 1)"
@@ -87,6 +95,7 @@ if [[ -z "$BUNDLE_DIR" || ! -x "$BUNDLE_DIR/scandaglio_app" ]]; then
 fi
 
 echo "Installing bundle to $INSTALL_DIR..."
+report_status "installing|85"
 mkdir -p "$(dirname "$INSTALL_DIR")" "$(dirname "$BIN_LINK")" \
   "$DESKTOP_DIR" "$(dirname "$ICON_PNG")" "$(dirname "$ICON_SVG")"
 
@@ -125,15 +134,27 @@ for arg in "\$@"; do
 done
 
 LOG_FILE="/tmp/scandaglio-update.log"
+report_status() {
+  if [[ -n "\${SCANDAGLIO_STATUS_FILE:-}" ]]; then
+    local tmp="\${SCANDAGLIO_STATUS_FILE}.tmp.\$\$"
+    printf '%s\n' "\$1" > "\$tmp" 2>/dev/null && mv -f "\$tmp" "\$SCANDAGLIO_STATUS_FILE" 2>/dev/null || true
+  fi
+}
+
 notify() {
   if command -v notify-send >/dev/null 2>&1; then
     notify-send -a "Scandaglio" "\$1" "\$2" 2>/dev/null || true
   fi
 }
 
+on_error() {
+  report_status "failed|error"
+  notify "Scandaglio update failed" "See \$LOG_FILE for details."
+}
+
 if [[ "\$RELAUNCH" == true ]]; then
   exec >"\$LOG_FILE" 2>&1
-  trap 'notify "Scandaglio update failed" "See \$LOG_FILE for details."' ERR
+  trap on_error ERR
   notify "Updating Scandaglio…" "Pulling latest release and rebuilding in the background."
 fi
 
@@ -142,10 +163,13 @@ if [[ ! -d "\$REPO_DIR/.git" ]]; then
   exit 1
 fi
 
+report_status "downloading|15"
 git -C "\$REPO_DIR" pull --ff-only --tags
 "\$REPO_DIR/scripts/install-linux.sh" "\$MODE"
 
 if [[ "\$RELAUNCH" == true ]]; then
+  report_status "restarting|100"
+  sleep 0.4
   pkill -x scandaglio_app 2>/dev/null || true
   sleep 0.3
   nohup "\$HOME/.local/bin/scandaglio" >/dev/null 2>&1 </dev/null &

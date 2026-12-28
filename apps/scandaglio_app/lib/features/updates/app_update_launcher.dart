@@ -2,15 +2,18 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
+import 'package:scandaglio_app/features/updates/app_update_progress.dart';
+import 'package:scandaglio_app/features/updates/desktop_update_installer.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
 /// Platform family used to tailor the update button copy and behavior without
 /// embedding `dart:io` `Platform` checks in widgets.
-enum UpdatePlatformKind { macos, ios, linux, other }
+enum UpdatePlatformKind { macos, windows, ios, linux, other }
 
 /// Result of attempting to trigger a platform-appropriate update action.
 enum UpdateLaunchOutcome {
-  /// Primary update action ran (e.g. `update-scandaglio`, SideStore, browser).
+  /// Primary update action ran (e.g. in-app installer, `update-scandaglio`,
+  /// SideStore, or browser).
   launched,
 
   /// Primary tool was unavailable, so the GitHub release page was opened.
@@ -26,48 +29,86 @@ abstract interface class AppUpdateLauncher {
   /// Active platform family.
   UpdatePlatformKind get platform;
 
-  /// Triggers the preferred update action for [release].
-  Future<UpdateLaunchOutcome> triggerUpdate(ReleaseInfo release);
+  /// Triggers the preferred update action for [release], optionally streaming
+  /// live [AppUpdateProgress] snapshots through [onProgress].
+  Future<UpdateLaunchOutcome> triggerUpdate(
+    ReleaseInfo release, {
+    UpdateProgressCallback? onProgress,
+  });
 
   /// Opens [releaseUrl] in the system browser.
   Future<bool> openReleasePage(Uri releaseUrl);
 }
 
-/// Default OS implementation backed by `Process` (macOS/Linux) and the native
-/// `com.scandaglio/launcher` channel (iOS).
+/// Default OS implementation backed by [DesktopUpdateInstaller] and `Process`
+/// (macOS/Windows/Linux) plus the native `com.scandaglio/launcher` channel
+/// (iOS).
 final class PlatformAppUpdateLauncher implements AppUpdateLauncher {
-  const PlatformAppUpdateLauncher();
+  PlatformAppUpdateLauncher({DesktopUpdateInstaller? installer})
+    : _installer = installer ?? DesktopUpdateInstaller();
 
   static const MethodChannel _iosChannel = MethodChannel(
     'com.scandaglio/launcher',
   );
   static const String _sideStoreUrl = 'sidestore://';
 
+  final DesktopUpdateInstaller _installer;
+
   @override
   UpdatePlatformKind get platform {
     if (Platform.isMacOS) return UpdatePlatformKind.macos;
+    if (Platform.isWindows) return UpdatePlatformKind.windows;
     if (Platform.isIOS) return UpdatePlatformKind.ios;
     if (Platform.isLinux) return UpdatePlatformKind.linux;
     return UpdatePlatformKind.other;
   }
 
   @override
-  Future<UpdateLaunchOutcome> triggerUpdate(ReleaseInfo release) async {
+  Future<UpdateLaunchOutcome> triggerUpdate(
+    ReleaseInfo release, {
+    UpdateProgressCallback? onProgress,
+  }) async {
     switch (platform) {
       case UpdatePlatformKind.macos:
+        if (await _installer.installMacosDmg(
+          release: release,
+          onProgress: onProgress,
+        )) {
+          return UpdateLaunchOutcome.launched;
+        }
+        final macScript = _findUpdaterScript();
+        if (macScript != null &&
+            await _installer.runStatusTrackedScript(
+              scriptPath: macScript,
+              isLinux: false,
+              onProgress: onProgress,
+            )) {
+          return UpdateLaunchOutcome.launched;
+        }
+        return (await openReleasePage(release.htmlUrl))
+            ? UpdateLaunchOutcome.openedFallbackPage
+            : UpdateLaunchOutcome.failed;
+
+      case UpdatePlatformKind.windows:
+        if (await _installer.installWindowsZip(
+          release: release,
+          onProgress: onProgress,
+        )) {
+          return UpdateLaunchOutcome.launched;
+        }
+        return (await openReleasePage(release.htmlUrl))
+            ? UpdateLaunchOutcome.openedFallbackPage
+            : UpdateLaunchOutcome.failed;
+
       case UpdatePlatformKind.linux:
-        final scriptPath = _findUpdaterScript();
-        if (scriptPath != null) {
-          try {
-            await Process.start(
-              scriptPath,
-              const ['--relaunch'],
-              mode: ProcessStartMode.detached,
-            );
-            return UpdateLaunchOutcome.launched;
-          } on Object {
-            // Fall through to opening the release page.
-          }
+        final linuxScript = _findUpdaterScript();
+        if (linuxScript != null) {
+          final ok = await _installer.runStatusTrackedScript(
+            scriptPath: linuxScript,
+            isLinux: true,
+            onProgress: onProgress,
+          );
+          return ok ? UpdateLaunchOutcome.launched : UpdateLaunchOutcome.failed;
         }
         return (await openReleasePage(release.htmlUrl))
             ? UpdateLaunchOutcome.openedFallbackPage
@@ -97,6 +138,14 @@ final class PlatformAppUpdateLauncher implements AppUpdateLauncher {
         await Process.start(
           'open',
           [releaseUrl.toString()],
+          mode: ProcessStartMode.detached,
+        );
+        return true;
+      }
+      if (Platform.isWindows) {
+        await Process.start(
+          'cmd',
+          ['/c', 'start', '', releaseUrl.toString()],
           mode: ProcessStartMode.detached,
         );
         return true;

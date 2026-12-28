@@ -1398,6 +1398,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get updateStatusChecking => 'Verifica…';
 
   @override
+  String get updateStatusUpdating => 'Aggiornamento…';
+
+  @override
   String get updateStatusUpToDate => 'Aggiornata';
 
   @override
@@ -1431,7 +1434,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get updateHintMacos =>
-      'Avvia update-scandaglio in background e riapre Scandaglio senza toccare i dati locali.';
+      'Scarica e installa automaticamente la nuova versione macOS, poi riapre Scandaglio senza toccare i dati locali.';
+
+  @override
+  String get updateHintWindows =>
+      'Scarica e installa automaticamente la nuova versione Windows, poi riavvia Scandaglio senza toccare i dati locali.';
 
   @override
   String get updateHintIos =>
@@ -1439,10 +1446,34 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get updateHintLinux =>
-      'Avvia update-scandaglio in background per ricompilare e riaprire Scandaglio, oppure esegui il comando qui sotto da qualsiasi terminale.';
+      'Avvia update-scandaglio con avanzamento in diretta per ricompilare e riaprire Scandaglio, oppure esegui il comando qui sotto da qualsiasi terminale.';
 
   @override
   String get updateHintGeneric => 'Scarica l\'ultima versione da GitHub.';
+
+  @override
+  String get updateStageStarting => 'Avvio aggiornamento…';
+
+  @override
+  String get updateStageDownloading => 'Download aggiornamento…';
+
+  @override
+  String get updateStageBuilding => 'Compilazione app aggiornata…';
+
+  @override
+  String get updateStageInstalling => 'Installazione aggiornamento…';
+
+  @override
+  String get updateStageRestarting => 'Riavvio di Scandaglio…';
+
+  @override
+  String updateBytesProgress(String receivedMb, String totalMb) {
+    return '$receivedMb / $totalMb MB';
+  }
+
+  @override
+  String get updateFailedInlineNotice =>
+      'L\'aggiornamento automatico non è andato a buon fine. Riprova o apri la pagina release per installare manualmente.';
 
   @override
   String get updateMacosStartedSnack =>
@@ -1450,7 +1481,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get updateMacosFallbackSnack =>
-      'update-scandaglio non trovato — aperta la pagina GitHub della release.';
+      'Installazione automatica non disponibile — aperta la pagina GitHub della release.';
 
   @override
   String get updateIosFallbackSnack =>

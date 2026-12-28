@@ -1845,6 +1845,10 @@
   "@updateStatusChecking": {
     "description": "Status pill while checking GitHub Releases for updates."
   },
+  "updateStatusUpdating": "Updating…",
+  "@updateStatusUpdating": {
+    "description": "Status pill and button label while an in-app update is downloading or installing."
+  },
   "updateStatusUpToDate": "Up to date",
   "@updateStatusUpToDate": {
     "description": "Status pill when the running version matches or exceeds the latest release."
@@ -1877,7 +1881,7 @@
   },
   "updateActionMacos": "Update now",
   "@updateActionMacos": {
-    "description": "Primary button on macOS that runs update-scandaglio."
+    "description": "Primary button on desktop (macOS, Windows, Linux) that downloads and installs the update."
   },
   "updateActionIos": "Open SideStore",
   "@updateActionIos": {
@@ -1885,21 +1889,25 @@
   },
   "updateActionOpenRelease": "Open release",
   "@updateActionOpenRelease": {
-    "description": "Primary button on Linux/other platforms that opens the GitHub release page."
+    "description": "Primary button on other platforms that opens the GitHub release page."
   },
   "updateReleaseNotesButton": "Release notes",
   "@updateReleaseNotesButton": {
     "description": "Secondary button to open the GitHub release page in the browser."
   },
-  "updateHintMacos": "Runs update-scandaglio in the background and reopens Scandaglio without touching your local data.",
+  "updateHintMacos": "Downloads and installs the new macOS app automatically, then reopens Scandaglio without touching your local data.",
   "@updateHintMacos": {
     "description": "Short platform hint shown in Settings on macOS."
+  },
+  "updateHintWindows": "Downloads and installs the new Windows build automatically, then restarts Scandaglio without touching your local data.",
+  "@updateHintWindows": {
+    "description": "Short platform hint shown in Settings on Windows."
   },
   "updateHintIos": "Opens SideStore — pull down to refresh your source and tap Update on Scandaglio.",
   "@updateHintIos": {
     "description": "Short platform hint shown in Settings on iOS."
   },
-  "updateHintLinux": "Runs update-scandaglio in the background to rebuild and reopen Scandaglio, or run the command below from any terminal.",
+  "updateHintLinux": "Runs update-scandaglio with live progress to rebuild and reopen Scandaglio, or run the command below from any terminal.",
   "@updateHintLinux": {
     "description": "Short platform hint shown in Settings on Linux."
   },
@@ -1907,13 +1915,49 @@
   "@updateHintGeneric": {
     "description": "Fallback platform hint shown in Settings on other platforms."
   },
+  "updateStageStarting": "Starting updater…",
+  "@updateStageStarting": {
+    "description": "Progress label shown while starting the desktop update process."
+  },
+  "updateStageDownloading": "Downloading update…",
+  "@updateStageDownloading": {
+    "description": "Progress label shown while downloading the new release package or pulling git changes."
+  },
+  "updateStageBuilding": "Building updated app…",
+  "@updateStageBuilding": {
+    "description": "Progress label shown on Linux while compiling the updated release bundle."
+  },
+  "updateStageInstalling": "Installing update…",
+  "@updateStageInstalling": {
+    "description": "Progress label shown while mounting, extracting, or swapping the updated application."
+  },
+  "updateStageRestarting": "Restarting Scandaglio…",
+  "@updateStageRestarting": {
+    "description": "Progress label shown right before the app closes and relaunches on the new version."
+  },
+  "updateBytesProgress": "{receivedMb} / {totalMb} MB",
+  "@updateBytesProgress": {
+    "description": "Compact downloaded size readout next to the update progress bar.",
+    "placeholders": {
+      "receivedMb": {
+        "type": "String"
+      },
+      "totalMb": {
+        "type": "String"
+      }
+    }
+  },
+  "updateFailedInlineNotice": "Automatic update did not finish. Try again or open the release page to install manually.",
+  "@updateFailedInlineNotice": {
+    "description": "Inline notice inside the update card when an automatic desktop update fails."
+  },
   "updateMacosStartedSnack": "Updating Scandaglio — the app will reopen once finished.",
   "@updateMacosStartedSnack": {
-    "description": "Snackbar shown on macOS after spawning update-scandaglio."
+    "description": "Snackbar shown on desktop after the updater finishes staging and starts restarting."
   },
-  "updateMacosFallbackSnack": "update-scandaglio wasn't found — opened the GitHub release page instead.",
+  "updateMacosFallbackSnack": "Automatic installer wasn't available — opened the GitHub release page instead.",
   "@updateMacosFallbackSnack": {
-    "description": "Snackbar shown on macOS when update-scandaglio is not installed and the browser fallback opens."
+    "description": "Snackbar shown on desktop when the automatic installer falls back to opening the release page."
   },
   "updateIosFallbackSnack": "Couldn't open SideStore directly — opened the GitHub release page instead.",
   "@updateIosFallbackSnack": {

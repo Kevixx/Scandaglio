@@ -149,5 +149,50 @@ void main() {
       final result = await useCase(currentVersion: SemanticVersion(0, 2, 2));
       expect(result, isNull);
     });
+
+    test('resolves assets case-insensitively and '
+        'compares release equality', () {
+      final dmg = ReleaseAsset(
+        name: 'Scandaglio-macOS.dmg',
+        downloadUrl: Uri.https(
+          'github.com',
+          '/Kevixx/Scandaglio/releases/download/v0.3.0/Scandaglio-macOS.dmg',
+        ),
+        sizeBytes: 24000000,
+      );
+      final win = ReleaseAsset(
+        name: 'Scandaglio-Windows.zip',
+        downloadUrl: Uri.https(
+          'github.com',
+          '/Kevixx/Scandaglio/releases/download/v0.3.0/Scandaglio-Windows.zip',
+        ),
+      );
+      final withAssets = ReleaseInfo(
+        tagName: 'v0.3.0',
+        version: SemanticVersion(0, 3, 0),
+        htmlUrl: release.htmlUrl,
+        assets: [dmg, win],
+      );
+      final sameCopy = ReleaseInfo(
+        tagName: 'v0.3.0',
+        version: SemanticVersion(0, 3, 0),
+        htmlUrl: release.htmlUrl,
+        assets: [dmg, win],
+      );
+      final differentAssets = ReleaseInfo(
+        tagName: 'v0.3.0',
+        version: SemanticVersion(0, 3, 0),
+        htmlUrl: release.htmlUrl,
+        assets: [win, dmg],
+      );
+
+      expect(withAssets.assetNamed('scandaglio-macos.dmg'), dmg);
+      expect(withAssets.assetNamed('missing.zip'), isNull);
+      expect(withAssets, equals(sameCopy));
+      expect(withAssets.hashCode, sameCopy.hashCode);
+      expect(withAssets, isNot(equals(release)));
+      expect(withAssets, isNot(equals(differentAssets)));
+      expect(dmg.hashCode, isNonZero);
+    });
   });
 }

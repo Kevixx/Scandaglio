@@ -5,6 +5,7 @@ import 'package:meta/meta.dart';
 import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/features/updates/app_update_launcher.dart';
+import 'package:scandaglio_app/features/updates/app_update_progress.dart';
 import 'package:scandaglio_app/features/updates/app_version.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 import 'package:scandaglio_data/scandaglio_data.dart';
@@ -19,6 +20,8 @@ final class AppUpdateStatus {
     this.upToDate = false,
     this.lastCheckedAt,
     this.checkFailed = false,
+    this.progress,
+    this.updateFailed = false,
   });
 
   /// Installed application version.
@@ -39,8 +42,18 @@ final class AppUpdateStatus {
   /// Set only when a user-initiated check fails (silent checks never alarm).
   final bool checkFailed;
 
+  /// Active download/install/restart progress while updating on desktop.
+  final AppUpdateProgress? progress;
+
+  /// Whether the most recent automatic update attempt failed.
+  final bool updateFailed;
+
   /// Whether a newer release is available.
   bool get hasUpdate => latestRelease != null;
+
+  /// Whether a desktop update is currently downloading, building, installing,
+  /// or preparing to restart.
+  bool get isUpdating => progress != null;
 
   AppUpdateStatus copyWith({
     SemanticVersion? currentVersion,
@@ -50,6 +63,9 @@ final class AppUpdateStatus {
     bool? upToDate,
     DateTime? lastCheckedAt,
     bool? checkFailed,
+    AppUpdateProgress? progress,
+    bool clearProgress = false,
+    bool? updateFailed,
   }) => AppUpdateStatus(
     currentVersion: currentVersion ?? this.currentVersion,
     isChecking: isChecking ?? this.isChecking,
@@ -59,6 +75,8 @@ final class AppUpdateStatus {
     upToDate: upToDate ?? this.upToDate,
     lastCheckedAt: lastCheckedAt ?? this.lastCheckedAt,
     checkFailed: checkFailed ?? this.checkFailed,
+    progress: clearProgress ? null : (progress ?? this.progress),
+    updateFailed: updateFailed ?? this.updateFailed,
   );
 }
 
@@ -76,7 +94,7 @@ final releaseFeedReaderProvider = Provider<ReleaseFeedReader>(
 
 /// Platform launcher port (overridden with a fake in tests).
 final appUpdateLauncherProvider = Provider<AppUpdateLauncher>(
-  (ref) => const PlatformAppUpdateLauncher(),
+  (ref) => PlatformAppUpdateLauncher(),
 );
 
 final appUpdateProvider =
@@ -181,11 +199,56 @@ final class AppUpdateController extends Notifier<AppUpdateStatus> {
     await ref.read(appPreferencesProvider.notifier).setDismissedUpdateTag(tag);
   }
 
-  /// Triggers the platform-appropriate update action for the latest release.
+  /// Triggers the platform-appropriate update action for the latest release,
+  /// updating [AppUpdateStatus.progress] live on desktop platforms.
   Future<UpdateLaunchOutcome> triggerUpdate() async {
     final release = state.latestRelease;
     if (release == null) return UpdateLaunchOutcome.failed;
-    return ref.read(appUpdateLauncherProvider).triggerUpdate(release);
+    if (state.isUpdating) return UpdateLaunchOutcome.launched;
+
+    final launcher = ref.read(appUpdateLauncherProvider);
+    final isDesktop =
+        launcher.platform == UpdatePlatformKind.macos ||
+        launcher.platform == UpdatePlatformKind.windows ||
+        launcher.platform == UpdatePlatformKind.linux;
+
+    if (isDesktop) {
+      state = state.copyWith(
+        progress: const AppUpdateProgress(stage: UpdateStage.starting),
+        updateFailed: false,
+      );
+    } else {
+      state = state.copyWith(updateFailed: false);
+    }
+
+    final outcome = await launcher.triggerUpdate(
+      release,
+      onProgress: (progress) {
+        if (!ref.mounted) return;
+        state = state.copyWith(progress: progress, updateFailed: false);
+      },
+    );
+    if (!ref.mounted) return outcome;
+
+    switch (outcome) {
+      case UpdateLaunchOutcome.launched:
+        if (isDesktop) {
+          state = state.copyWith(
+            progress: const AppUpdateProgress(
+              stage: UpdateStage.restarting,
+              fraction: 1,
+            ),
+            updateFailed: false,
+          );
+        } else {
+          state = state.copyWith(clearProgress: true, updateFailed: false);
+        }
+      case UpdateLaunchOutcome.openedFallbackPage:
+        state = state.copyWith(clearProgress: true, updateFailed: false);
+      case UpdateLaunchOutcome.failed:
+        state = state.copyWith(clearProgress: true, updateFailed: true);
+    }
+    return outcome;
   }
 
   /// Opens the GitHub Release page for the latest release.

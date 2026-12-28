@@ -119,12 +119,39 @@ final class GithubReleaseFeedReader implements ReleaseFeedReader {
         ? rawNotes.trim()
         : null;
 
+    final assets = <ReleaseAsset>[];
+    final rawAssets = decoded['assets'];
+    if (rawAssets is List<Object?>) {
+      for (final entry in rawAssets) {
+        if (entry is! Map<String, Object?>) continue;
+        final name = entry['name'];
+        final rawUrl = entry['browser_download_url'];
+        if (name is! String ||
+            name.trim().isEmpty ||
+            rawUrl is! String ||
+            rawUrl.isEmpty) {
+          continue;
+        }
+        final url = Uri.tryParse(rawUrl);
+        if (url == null) continue;
+        final rawSize = entry['size'];
+        assets.add(
+          ReleaseAsset(
+            name: name.trim(),
+            downloadUrl: url,
+            sizeBytes: rawSize is int && rawSize > 0 ? rawSize : null,
+          ),
+        );
+      }
+    }
+
     return ReleaseInfo(
       tagName: tagName.trim(),
       version: version,
       htmlUrl: resolvedUrl,
       publishedAt: publishedAt,
       releaseNotes: notes,
+      assets: assets,
     );
   }
 }

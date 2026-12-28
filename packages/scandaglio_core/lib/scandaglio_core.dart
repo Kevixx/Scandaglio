@@ -71,6 +71,7 @@ export 'src/shared/system_clock.dart';
 export 'src/shared/unit.dart';
 export 'src/shared/validation_code.dart';
 export 'src/updates/check_for_update.dart';
+export 'src/updates/release_asset.dart';
 export 'src/updates/release_feed_reader.dart';
 export 'src/updates/release_info.dart';
 export 'src/updates/semantic_version.dart';

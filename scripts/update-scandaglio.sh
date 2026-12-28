@@ -28,7 +28,17 @@ for arg in "$@"; do
 done
 
 TMPDIR=$(mktemp -d)
+report_status() {
+  if [[ -n "${SCANDAGLIO_STATUS_FILE:-}" ]]; then
+    local tmp="${SCANDAGLIO_STATUS_FILE}.tmp.$$"
+    printf '%s\n' "$1" > "$tmp" 2>/dev/null && mv -f "$tmp" "$SCANDAGLIO_STATUS_FILE" 2>/dev/null || true
+  fi
+}
 cleanup() {
+  local rc=$?
+  if [[ "$rc" -ne 0 ]]; then
+    report_status "failed|exit_$rc"
+  fi
   hdiutil detach "$TMPDIR/mnt" -quiet 2>/dev/null || true
   rm -rf "$TMPDIR"
 }
@@ -36,6 +46,7 @@ trap cleanup EXIT
 
 DMG_PATH="$TMPDIR/Scandaglio-macOS.dmg"
 echo "Downloading Scandaglio-macOS.dmg from $REPO ${TAG:+(tag $TAG)}..."
+report_status "downloading|"
 
 if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
   if [[ -n "$TAG" ]]; then
@@ -52,6 +63,7 @@ else
   curl -fSL --progress-bar "$URL" -o "$DMG_PATH"
 fi
 
+report_status "installing|85"
 hdiutil attach "$DMG_PATH" -mountpoint "$TMPDIR/mnt" -nobrowse -quiet
 
 APP_SRC=$(find "$TMPDIR/mnt" -maxdepth 1 -name "*.app" | head -n 1)
@@ -68,6 +80,8 @@ else
   mkdir -p "$INSTALL_DIR"
 fi
 
+report_status "restarting|100"
+sleep 0.4
 pkill -x "${APP_NAME%.app}" 2>/dev/null || true
 rm -rf "$INSTALL_DIR/$APP_NAME"
 ditto "$APP_SRC" "$INSTALL_DIR/$APP_NAME"
