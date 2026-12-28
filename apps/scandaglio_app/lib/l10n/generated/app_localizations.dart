@@ -931,7 +931,7 @@ abstract class AppLocalizations {
   /// Collapsed advanced options toggle in the recipe calculator.
   ///
   /// In en, this message translates to:
-  /// **'More options (Q-factor %, notes)'**
+  /// **'More options (target food cost %, Q-factor %, notes)'**
   String get recipesMoreOptionsLabel;
 
   /// Helper explaining inline ingredient creation inside the recipe calculator.
@@ -1041,6 +1041,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Top cost'**
   String get costingTopDriverBadge;
+
+  /// Dialog title when tapping a single ingredient line inside the Cost & scaling tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit ingredient & price'**
+  String get costingEditLineTitle;
+
+  /// Tooltip and semantic label on a tappable ingredient row in the Cost & scaling breakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String costingEditLineTooltip(String name);
+
+  /// Info caption shown when editing the price of an ingredient that has purchase receipts.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the price also updates this ingredient\'s latest purchase cost (stock stays unchanged).'**
+  String get costingEditLinePurchasePriceNote;
+
+  /// Helper shown under quantity in the single-ingredient editor when the recipe base yield is more than 1 portion.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose is for the base recipe ({portions}).'**
+  String costingEditLineBaseYieldHint(String portions);
 
   /// Line share of subtotal cost.
   ///

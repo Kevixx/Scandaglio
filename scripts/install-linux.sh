@@ -169,9 +169,32 @@ git -C "\$REPO_DIR" pull --ff-only --tags
 
 if [[ "\$RELAUNCH" == true ]]; then
   report_status "restarting|100"
-  sleep 0.4
-  pkill -x scandaglio_app 2>/dev/null || true
-  sleep 0.3
+  if [[ -n "\${SCANDAGLIO_APP_PID:-}" ]]; then
+    # Wait for the running app to close SQLite and self-exit cleanly.
+    for _ in \$(seq 1 30); do
+      kill -0 "\$SCANDAGLIO_APP_PID" 2>/dev/null || break
+      sleep 0.2
+    done
+    if kill -0 "\$SCANDAGLIO_APP_PID" 2>/dev/null; then
+      kill -TERM "\$SCANDAGLIO_APP_PID" 2>/dev/null || true
+      for _ in \$(seq 1 15); do
+        kill -0 "\$SCANDAGLIO_APP_PID" 2>/dev/null || break
+        sleep 0.2
+      done
+    fi
+    if kill -0 "\$SCANDAGLIO_APP_PID" 2>/dev/null; then
+      kill -KILL "\$SCANDAGLIO_APP_PID" 2>/dev/null || true
+      sleep 0.2
+    fi
+  else
+    # Manual terminal invocation: match both binary and symlink process names.
+    pkill -x scandaglio_app 2>/dev/null || true
+    pkill -x scandaglio 2>/dev/null || true
+    for _ in \$(seq 1 25); do
+      pgrep -x scandaglio_app >/dev/null 2>&1 || pgrep -x scandaglio >/dev/null 2>&1 || break
+      sleep 0.2
+    done
+  fi
   nohup "\$HOME/.local/bin/scandaglio" >/dev/null 2>&1 </dev/null &
   notify "Scandaglio updated" "Reopened with the latest version."
 fi

@@ -181,6 +181,7 @@ void main() {
         await tester.tap(find.text('Apri SideStore'));
         await tester.pumpAndSettle();
         expect(launcher.triggeredReleases, [v030]);
+        expect(launcher.exitForRestartCalls, 0);
         expect(
           find.textContaining('Impossibile aprire SideStore'),
           findsOneWidget,
@@ -309,6 +310,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Restarting Scandaglio…'), findsOneWidget);
         expect(find.text('100%'), findsOneWidget);
+        expect(launcher.exitForRestartCalls, 1);
       },
     );
 
@@ -337,6 +339,7 @@ void main() {
         );
         expect(find.text('Aggiorna ora'), findsOneWidget);
         expect(find.byType(LinearProgressIndicator), findsNothing);
+        expect(launcher.exitForRestartCalls, 0);
       },
     );
   });
@@ -436,15 +439,20 @@ void main() {
         final tempDir = await Directory.systemTemp.createTemp('scandaglio_sh_');
         addTearDown(() => tempDir.delete(recursive: true));
 
+        final capturedPidFile = File(p.join(tempDir.path, 'captured_pid.txt'));
         final okScript = File(p.join(tempDir.path, 'ok.sh'))
-          ..writeAsStringSync(r'''
-#!/bin/sh
+          ..writeAsStringSync(
+            '#!/bin/sh\n'
+            r'printf "%s" "$SCANDAGLIO_APP_PID" > '
+            "'${capturedPidFile.path}'\n"
+            r'''
 printf 'downloading|15\n' > "$SCANDAGLIO_STATUS_FILE"
 sleep 0.08
 printf 'building|40\n' > "$SCANDAGLIO_STATUS_FILE"
 sleep 0.08
 printf 'restarting|100\n' > "$SCANDAGLIO_STATUS_FILE"
-''');
+''',
+          );
         await Process.run('chmod', ['+x', okScript.path]);
 
         final installer = DesktopUpdateInstaller(
@@ -459,6 +467,7 @@ printf 'restarting|100\n' > "$SCANDAGLIO_STATUS_FILE"
         expect(ok, isTrue);
         expect(stages, contains(UpdateStage.starting));
         expect(stages, contains(UpdateStage.restarting));
+        expect(capturedPidFile.readAsStringSync().trim(), '$pid');
 
         final failScript = File(p.join(tempDir.path, 'fail.sh'))
           ..writeAsStringSync(r'''

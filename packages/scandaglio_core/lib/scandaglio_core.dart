@@ -58,6 +58,7 @@ export 'src/recipes/recipe_validator.dart';
 export 'src/recipes/recipe_writer.dart';
 export 'src/recipes/save_recipe.dart';
 export 'src/recipes/save_recipe_with_ingredients.dart';
+export 'src/recipes/update_recipe_line_and_ingredient.dart';
 export 'src/shared/clock.dart';
 export 'src/shared/decimal_division.dart';
 export 'src/shared/dimension.dart';

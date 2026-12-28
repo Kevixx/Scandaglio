@@ -315,7 +315,10 @@ final class DesktopUpdateInstaller {
         scriptPath,
         const ['--relaunch'],
         mode: ProcessStartMode.detached,
-        environment: {'SCANDAGLIO_STATUS_FILE': statusFile.path},
+        environment: {
+          'SCANDAGLIO_STATUS_FILE': statusFile.path,
+          'SCANDAGLIO_APP_PID': '$pid',
+        },
       );
 
       final deadline = DateTime.now().add(scriptTimeout);
@@ -472,13 +475,24 @@ cleanup() {
 }
 trap cleanup EXIT
 
-sleep 0.5
-kill "\$OLD_PID" 2>/dev/null || true
+# Wait for the running app to close its database and self-exit cleanly.
 i=0
-while kill -0 "\$OLD_PID" 2>/dev/null && [ "\$i" -lt 30 ]; do
+while kill -0 "\$OLD_PID" 2>/dev/null && [ "\$i" -lt 25 ]; do
   sleep 0.2
   i=\$((i + 1))
 done
+if kill -0 "\$OLD_PID" 2>/dev/null; then
+  kill -TERM "\$OLD_PID" 2>/dev/null || true
+  i=0
+  while kill -0 "\$OLD_PID" 2>/dev/null && [ "\$i" -lt 15 ]; do
+    sleep 0.2
+    i=\$((i + 1))
+  done
+fi
+if kill -0 "\$OLD_PID" 2>/dev/null; then
+  kill -KILL "\$OLD_PID" 2>/dev/null || true
+  sleep 0.2
+fi
 
 rm -rf "\$TARGET"
 ditto "\$APP_SRC" "\$TARGET"
@@ -495,11 +509,16 @@ open "\$TARGET"
   }) =>
       '''
 \$ErrorActionPreference = 'Stop'
-Start-Sleep -Milliseconds 600
-try { Stop-Process -Id $oldPid -Force -ErrorAction SilentlyContinue } catch {}
-for (\$i = 0; \$i -lt 30; \$i++) {
+for (\$i = 0; \$i -lt 25; \$i++) {
   if (-not (Get-Process -Id $oldPid -ErrorAction SilentlyContinue)) { break }
   Start-Sleep -Milliseconds 200
+}
+if (Get-Process -Id $oldPid -ErrorAction SilentlyContinue) {
+  try { Stop-Process -Id $oldPid -Force -ErrorAction SilentlyContinue } catch {}
+  for (\$i = 0; \$i -lt 15; \$i++) {
+    if (-not (Get-Process -Id $oldPid -ErrorAction SilentlyContinue)) { break }
+    Start-Sleep -Milliseconds 200
+  }
 }
 Copy-Item -Path (Join-Path ${_psQuote(sourceDir)} '*') -Destination ${_psQuote(installDir)} -Recurse -Force
 Start-Process -FilePath (Join-Path ${_psQuote(installDir)} ${_psQuote(exeName)})

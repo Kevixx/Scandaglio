@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_preferences.dart';
+import 'package:scandaglio_app/shared/widgets/inline_editor_card.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 import 'package:scandaglio_data/scandaglio_data.dart';
 
@@ -67,13 +68,14 @@ void main() {
         expect(find.text('Drafted an 8-portion Tiramisu.'), findsOneWidget);
         expect(find.text('Edit & save recipe'), findsOneWidget);
 
-        // Hand off draft to Recipe Editor, tweak name, and save.
+        // Hand off draft to inline Recipe Editor (no overlay AlertDialog).
         await tester.tap(find.text('Edit & save recipe'));
         await tester.pumpAndSettle();
 
+        expect(find.byType(AlertDialog), findsNothing);
         expect(
           find.descendant(
-            of: find.byType(AlertDialog),
+            of: find.byType(InlineEditorCard),
             matching: find.text('New recipe'),
           ),
           findsOneWidget,
@@ -87,6 +89,8 @@ void main() {
           find.widgetWithText(TextField, 'Recipe name'),
           'House Tiramisu',
         );
+        await tester.ensureVisible(find.widgetWithText(FilledButton, 'Save'));
+        await tester.pumpAndSettle();
         await tester.tap(find.widgetWithText(FilledButton, 'Save'));
         await tester.pumpAndSettle();
 

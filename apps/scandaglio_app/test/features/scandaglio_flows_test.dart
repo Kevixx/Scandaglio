@@ -91,8 +91,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(foodCostField.controller?.text, '22.4');
 
-      // Tap quick 28% chip -> Menu price jumps back to 8.01 and saves cleanly.
-      await tester.tap(find.widgetWithText(ChoiceChip, '28%').first);
+      // No food-cost percentage preset chips — only the direct input field.
+      expect(find.byType(ChoiceChip), findsNothing);
+
+      // Re-entering 28% in Food cost (%) updates Menu price to 8.01 and saves.
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Food cost (%)'),
+        '28',
+      );
       await tester.pumpAndSettle();
       expect(menuField.controller?.text, '8.01');
 
@@ -231,6 +237,8 @@ void main() {
         find.widgetWithText(TextField, 'Usable yield (%)'),
         '85,5',
       );
+      await tester.ensureVisible(find.text('Save'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
@@ -239,10 +247,13 @@ void main() {
 
       await tester.tap(find.byIcon(Icons.edit_outlined));
       await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
       await tester.enterText(
         find.widgetWithText(TextField, 'Ingredient name'),
         'San Marzano Tomatoes',
       );
+      await tester.ensureVisible(find.text('Save'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(find.text('San Marzano Tomatoes'), findsOneWidget);
@@ -251,6 +262,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('New purchase').first);
       await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
 
       await tester.enterText(
         find.widgetWithText(TextField, 'Supplier / store (optional)'),
@@ -462,12 +474,16 @@ void main() {
     await tester.tap(find.text('Pricing & profit'));
     await tester.pumpAndSettle();
 
+    // No standalone target card; only the compact Default: 30% pill is shown.
+    expect(find.text('Target food cost % for this recipe'), findsNothing);
     expect(find.text('Default: 30%'), findsOneWidget);
     expect(find.text('Within your 30% food cost target.'), findsOneWidget);
 
-    // Rejects invalid percentage cleanly.
-    await tester.ensureVisible(find.text('Save target'));
+    // Tap Default: 30% pill to open the compact inline override editor.
+    await tester.tap(find.text('Default: 30%'));
     await tester.pumpAndSettle();
+
+    // Rejects invalid percentage cleanly.
     await tester.enterText(
       find.widgetWithText(TextField, 'Recipe target food cost (%)'),
       '105',
@@ -484,20 +500,20 @@ void main() {
       find.widgetWithText(TextField, 'Recipe target food cost (%)'),
       '15',
     );
-    await tester.ensureVisible(find.text('Save target'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Save target'));
     await tester.pumpAndSettle();
 
     expect(find.text('Recipe target food cost updated.'), findsOneWidget);
     expect(find.text('Custom: 15%'), findsOneWidget);
+    expect(find.text('Use default (30%)'), findsOneWidget);
     expect(find.text('Above your 15% food cost target.'), findsOneWidget);
 
-    // Custom 15% target appears in the interconnected calculator's quick chips
-    // and tapping it computes the matching menu price live.
-    await tester.ensureVisible(find.widgetWithText(ChoiceChip, '15%'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, '15%'));
+    // Typing 15% directly in Food cost (%) computes the matching menu price.
+    expect(find.byType(ChoiceChip), findsNothing);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Food cost (%)'),
+      '15',
+    );
     await tester.pumpAndSettle();
     final foodCostField = tester.widget<TextField>(
       find.widgetWithText(TextField, 'Food cost (%)'),
@@ -659,9 +675,11 @@ void main() {
 
       // Set Q-factor to 0 inside More options.
       await tester.ensureVisible(
-        find.text('More options (Q-factor %, notes)'),
+        find.text('More options (target food cost %, Q-factor %, notes)'),
       );
-      await tester.tap(find.text('More options (Q-factor %, notes)'));
+      await tester.tap(
+        find.text('More options (target food cost %, Q-factor %, notes)'),
+      );
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextField, 'Q-factor % (blank = default 3%)'),
@@ -669,6 +687,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('Save'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
@@ -923,6 +943,57 @@ void main() {
       await tester.tap(find.text("Ricette (Cuore dell'app)"));
       await tester.pumpAndSettle();
       expect(find.text('Nessuna ricetta'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'edits a single ingredient dose and price directly from Cost & scaling',
+    (tester) async {
+      final harness = TestAppHarness();
+      await harness.pump(tester);
+
+      await tester.tap(find.text('Load Carbonara sample'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Spaghetti alla carbonara'));
+      await tester.pumpAndSettle();
+
+      // Tap Guanciale directly in the Cost & scaling breakdown.
+      await tester.ensureVisible(find.text('Guanciale'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Guanciale'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Edit ingredient & price'), findsOneWidget);
+      // Pre-filled with Guanciale's dose (40 g), AP price (18.00 EUR/kg), yield 90%.
+      expect(find.text('40 g × €20.00/kg usable = €0.80'), findsOneWidget);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Usable quantity'),
+        '50',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Price (EUR)'),
+        '22.50',
+      );
+      await tester.pumpAndSettle();
+
+      // Live preview and purchase-sync note appear immediately.
+      expect(find.text('50 g × €25.00/kg usable = €1.25'), findsOneWidget);
+      expect(
+        find.textContaining('latest purchase cost'),
+        findsOneWidget,
+      );
+
+      await tester.ensureVisible(find.text('Save'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      // Guanciale updates to €1.25 and Cost / plate recalculates to €2.50
+      // ((1.98 - 0.80 + 1.25) * 1.03 = 2.5029 -> €2.50).
+      expect(find.text('€1.25'), findsOneWidget);
+      expect(find.text('€2.50'), findsWidgets);
     },
   );
 }

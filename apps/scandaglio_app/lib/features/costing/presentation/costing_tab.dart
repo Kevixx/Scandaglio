@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/providers.dart';
+import 'package:scandaglio_app/features/costing/presentation/costing_line_inline_editor.dart';
 import 'package:scandaglio_app/features/costing/presentation/costing_line_tile.dart';
 import 'package:scandaglio_app/features/recipes/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
@@ -30,6 +31,7 @@ class CostingTab extends ConsumerStatefulWidget {
 class _CostingTabState extends ConsumerState<CostingTab> {
   late final TextEditingController _portionsController;
   late Decimal _targetPortions;
+  String? _editingLineId;
 
   @override
   void initState() {
@@ -46,6 +48,7 @@ class _CostingTabState extends ConsumerState<CostingTab> {
     if (oldWidget.snapshot.recipe.id != widget.snapshot.recipe.id) {
       _targetPortions = widget.snapshot.recipe.portions;
       _portionsController.text = _targetPortions.toString();
+      _editingLineId = null;
     }
   }
 
@@ -121,17 +124,41 @@ class _CostingTabState extends ConsumerState<CostingTab> {
               child: Column(
                 children: [
                   for (final line in cost.lines)
-                    CostingLineTile(
-                      line: line,
-                      ingredient: ingredientsById[line.ingredientId],
-                      scaledQuantity:
-                          scaledQuantities[line.recipeLineId] ?? line.quantity,
-                      scaleFactor: scaleFactor,
-                      isTopDriver:
-                          maxLineCost != null &&
-                          line.cost != null &&
-                          line.cost == maxLineCost &&
-                          cost.lines.length > 1,
+                    Builder(
+                      builder: (context) {
+                        final ing = ingredientsById[line.ingredientId];
+                        if (_editingLineId == line.recipeLineId &&
+                            ing != null) {
+                          return CostingLineInlineEditor(
+                            key: ValueKey('edit-line-${line.recipeLineId}'),
+                            recipe: recipe,
+                            line: line,
+                            ingredient: ing,
+                            onSaved: (_) =>
+                                setState(() => _editingLineId = null),
+                            onCancel: () =>
+                                setState(() => _editingLineId = null),
+                          );
+                        }
+                        return CostingLineTile(
+                          line: line,
+                          ingredient: ing,
+                          scaledQuantity:
+                              scaledQuantities[line.recipeLineId] ??
+                              line.quantity,
+                          scaleFactor: scaleFactor,
+                          isTopDriver:
+                              maxLineCost != null &&
+                              line.cost != null &&
+                              line.cost == maxLineCost &&
+                              cost.lines.length > 1,
+                          onEdit: ing == null
+                              ? null
+                              : () => setState(
+                                  () => _editingLineId = line.recipeLineId,
+                                ),
+                        );
+                      },
                     ),
                   const Divider(height: 24),
                   _SummaryRow(

@@ -9,38 +9,35 @@ import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/money_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/quantity_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/inline_editor_card.dart';
 import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
 import 'package:scandaglio_app/shared/widgets/status_pill.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
-/// Opens the conversational AI Recipe Assistant dialog and returns an
-/// [AiRecipeDraft] when the chef clicks "Edit & save recipe" (US-308).
-Future<AiRecipeDraft?> showAiRecipeAssistantDialog(BuildContext context) =>
-    showDialog<AiRecipeDraft>(
-      context: context,
-      builder: (_) => const AiRecipeAssistantDialog(),
-    );
+/// In-place inline AI recipe drafter card shown directly inside
+/// `RecipesScreen`: describe any dish, iterate in chat, and hand the structured
+/// draft straight into `RecipeEditorCard` without any modal popup (US-308).
+class AiRecipeAssistantCard extends ConsumerStatefulWidget {
+  const AiRecipeAssistantCard({
+    required this.onUseDraft,
+    required this.onClose,
+    super.key,
+  });
 
-/// Interactive AI recipe drafter: describe any dish, iterate in chat, and
-/// hand the structured recipe draft straight into `RecipeFormDialog` to fix
-/// quantities, prices, and save (auto-creating missing ingredients).
-class AiRecipeAssistantDialog extends ConsumerStatefulWidget {
-  const AiRecipeAssistantDialog({super.key});
+  final ValueChanged<AiRecipeDraft> onUseDraft;
+  final VoidCallback onClose;
 
   @override
-  ConsumerState<AiRecipeAssistantDialog> createState() =>
-      _AiRecipeAssistantDialogState();
+  ConsumerState<AiRecipeAssistantCard> createState() =>
+      _AiRecipeAssistantCardState();
 }
 
-class _AiRecipeAssistantDialogState
-    extends ConsumerState<AiRecipeAssistantDialog> {
+class _AiRecipeAssistantCardState extends ConsumerState<AiRecipeAssistantCard> {
   final _promptController = TextEditingController();
-  final _scrollController = ScrollController();
 
   @override
   void dispose() {
     _promptController.dispose();
-    _scrollController.dispose();
     super.dispose();
   }
 
@@ -59,127 +56,93 @@ class _AiRecipeAssistantDialogState
     final configured =
         config.isConfigured(syncConfig: syncConfig) && !needsSignIn;
 
-    final isCompact = MediaQuery.sizeOf(context).width < 560;
-    final horizontalPad = isCompact ? 16.0 : 20.0;
-
-    return AlertDialog(
-      titlePadding: EdgeInsetsDirectional.fromSTEB(horizontalPad, 16, 12, 8),
-      contentPadding: EdgeInsetsDirectional.fromSTEB(
-        horizontalPad,
-        8,
-        horizontalPad,
-        12,
-      ),
-      title: Row(
-        children: [
-          Icon(Icons.auto_awesome_outlined, size: 20, color: p.accent),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              l10n.aiChatTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-          if (chat.messages.isNotEmpty)
-            IconButton(
-              tooltip: l10n.aiChatClearTooltip,
-              icon: const Icon(Icons.delete_sweep_outlined, size: 20),
-              onPressed: chat.isSending
-                  ? null
-                  : () => ref.read(aiRecipeChatProvider.notifier).clear(),
-            ),
+    return InlineEditorCard(
+      title: l10n.aiChatTitle,
+      leadingIcon: Icons.auto_awesome_outlined,
+      showFooter: false,
+      onCancel: widget.onClose,
+      headerActions: [
+        if (chat.messages.isNotEmpty)
           IconButton(
-            tooltip: l10n.commonCancel,
-            icon: const Icon(Icons.close_rounded, size: 20),
-            onPressed: () => Navigator.of(context).pop(),
+            tooltip: l10n.aiChatClearTooltip,
+            icon: const Icon(Icons.delete_sweep_outlined, size: 20),
+            onPressed: chat.isSending
+                ? null
+                : () => ref.read(aiRecipeChatProvider.notifier).clear(),
           ),
-        ],
-      ),
-      content: SizedBox(
-        width: 640,
-        height: 480,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (needsSignIn)
-              _buildSetupBanner(
-                context,
-                p,
-                message: l10n.aiChatSignInBanner,
-                actionLabel: l10n.aiChatSignInButton,
-              )
-            else if (!configured)
-              _buildSetupBanner(
-                context,
-                p,
-                message: l10n.aiChatSetupBanner,
-              ),
-            Expanded(
-              child: chat.messages.isEmpty
-                  ? _buildEmptyStarter(context, l10n, p, configured)
-                  : ListView.separated(
-                      controller: _scrollController,
-                      padding: const EdgeInsetsDirectional.symmetric(
-                        vertical: 8,
-                      ),
-                      itemCount:
-                          chat.messages.length + (chat.isSending ? 1 : 0),
-                      separatorBuilder: (_, _) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        if (index >= chat.messages.length) {
-                          return _ThinkingBubble(label: l10n.aiChatThinking);
-                        }
-                        return _MessageBubble(
-                          message: chat.messages[index],
-                          onUseDraft: (draft) =>
-                              Navigator.of(context).pop(draft),
-                        );
-                      },
-                    ),
-            ),
-            if (chat.errorCode != null) ...[
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsetsDirectional.all(10),
-                decoration: BoxDecoration(
-                  color: p.dangerSoft,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  localizeAiError(l10n, chat.errorCode!),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: p.danger),
-                ),
-              ),
-            ],
-            const SizedBox(height: 10),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+      ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (needsSignIn)
+            _buildSetupBanner(
+              context,
+              p,
+              message: l10n.aiChatSignInBanner,
+              actionLabel: l10n.aiChatSignInButton,
+            )
+          else if (!configured)
+            _buildSetupBanner(context, p, message: l10n.aiChatSetupBanner),
+          if (chat.messages.isEmpty)
+            _buildEmptyStarter(context, l10n, p, configured)
+          else
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: TextField(
-                    controller: _promptController,
-                    enabled: !chat.isSending,
-                    minLines: 1,
-                    maxLines: 3,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _send(),
-                    decoration: InputDecoration(
-                      hintText: l10n.aiChatInputHint,
-                    ),
+                for (var i = 0; i < chat.messages.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 12),
+                  _MessageBubble(
+                    message: chat.messages[i],
+                    onUseDraft: widget.onUseDraft,
                   ),
-                ),
-                const SizedBox(width: 8),
-                FilledButton.icon(
-                  onPressed: chat.isSending ? null : _send,
-                  icon: const Icon(Icons.send_rounded, size: 17),
-                  label: Text(l10n.aiChatSendButton),
-                ),
+                ],
+                if (chat.isSending) ...[
+                  const SizedBox(height: 12),
+                  _ThinkingBubble(label: l10n.aiChatThinking),
+                ],
               ],
             ),
+          if (chat.errorCode != null) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsetsDirectional.all(10),
+              decoration: BoxDecoration(
+                color: p.dangerSoft,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                localizeAiError(l10n, chat.errorCode!),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: p.danger),
+              ),
+            ),
           ],
-        ),
+          const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _promptController,
+                  enabled: !chat.isSending,
+                  minLines: 1,
+                  maxLines: 3,
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: (_) => _send(),
+                  decoration: InputDecoration(hintText: l10n.aiChatInputHint),
+                ),
+              ),
+              const SizedBox(width: 8),
+              FilledButton.icon(
+                onPressed: chat.isSending ? null : _send,
+                icon: const Icon(Icons.send_rounded, size: 17),
+                label: Text(l10n.aiChatSendButton),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -210,7 +173,7 @@ class _AiRecipeAssistantDialogState
         if (actionLabel != null)
           OutlinedButton(
             onPressed: () {
-              Navigator.of(context).pop();
+              widget.onClose();
               context.go('/settings');
             },
             child: Text(actionLabel),
@@ -230,41 +193,38 @@ class _AiRecipeAssistantDialogState
       l10n.aiChatStarterRisotto,
       l10n.aiChatStarterBurger,
     ];
-    return SingleChildScrollView(
-      padding: const EdgeInsetsDirectional.symmetric(vertical: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.aiChatEmptyBody,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: p.inkMuted),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            l10n.aiChatExamplesHeading,
-            style: Theme.of(context).textTheme.labelMedium,
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final prompt in starters)
-                ActionChip(
-                  avatar: Icon(
-                    Icons.auto_awesome_outlined,
-                    size: 16,
-                    color: p.accent,
-                  ),
-                  label: Text(prompt),
-                  onPressed: configured ? () => _send(prompt) : null,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.aiChatEmptyBody,
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: p.inkMuted),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          l10n.aiChatExamplesHeading,
+          style: Theme.of(context).textTheme.labelMedium,
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final prompt in starters)
+              ActionChip(
+                avatar: Icon(
+                  Icons.auto_awesome_outlined,
+                  size: 16,
+                  color: p.accent,
                 ),
-            ],
-          ),
-        ],
-      ),
+                label: Text(prompt),
+                onPressed: configured ? () => _send(prompt) : null,
+              ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -278,14 +238,6 @@ class _AiRecipeAssistantDialogState
     await ref
         .read(aiRecipeChatProvider.notifier)
         .sendPrompt(text, localeCode: localeCode);
-    if (!mounted) return;
-    if (_scrollController.hasClients) {
-      await _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOut,
-      );
-    }
   }
 }
 
@@ -428,9 +380,9 @@ class _DraftPreviewCard extends StatelessWidget {
                 verticalGap: 2,
                 leading: Text(
                   '${qtyFmt.format(line.quantity)} ${line.ingredientName}',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: p.ink,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: p.ink),
                 ),
                 trailing: (line.unitPrice != null && line.priceUnit != null)
                     ? Text(
@@ -445,10 +397,13 @@ class _DraftPreviewCard extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 10),
-          FilledButton.icon(
-            onPressed: onUseDraft,
-            icon: const Icon(Icons.edit_note_rounded, size: 18),
-            label: Text(l10n.aiDraftEditAndSaveButton),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FilledButton.icon(
+              onPressed: onUseDraft,
+              icon: const Icon(Icons.edit_note_rounded, size: 18),
+              label: Text(l10n.aiDraftEditAndSaveButton),
+            ),
           ),
         ],
       ),

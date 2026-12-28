@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
 import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/app/providers.dart';
+import 'package:scandaglio_app/features/sync/providers.dart';
 import 'package:scandaglio_app/features/updates/app_update_launcher.dart';
 import 'package:scandaglio_app/features/updates/app_update_progress.dart';
 import 'package:scandaglio_app/features/updates/app_version.dart';
@@ -240,6 +241,8 @@ final class AppUpdateController extends Notifier<AppUpdateStatus> {
             ),
             updateFailed: false,
           );
+          await _closeDatabaseSafely();
+          await launcher.exitForRestart();
         } else {
           state = state.copyWith(clearProgress: true, updateFailed: false);
         }
@@ -249,6 +252,16 @@ final class AppUpdateController extends Notifier<AppUpdateStatus> {
         state = state.copyWith(clearProgress: true, updateFailed: true);
     }
     return outcome;
+  }
+
+  Future<void> _closeDatabaseSafely() async {
+    final db = ref.read(syncDatabaseProvider);
+    if (db == null) return;
+    try {
+      await db.close().timeout(const Duration(seconds: 2));
+    } on Object {
+      // Never block restart handoff if a stream subscription is still closing.
+    }
   }
 
   /// Opens the GitHub Release page for the latest release.

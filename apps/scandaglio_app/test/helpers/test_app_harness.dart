@@ -138,6 +138,7 @@ final class FakeAppUpdateLauncher implements AppUpdateLauncher {
   onTrigger;
   final List<ReleaseInfo> triggeredReleases = [];
   final List<Uri> openedUrls = [];
+  int exitForRestartCalls = 0;
 
   @override
   Future<UpdateLaunchOutcome> triggerUpdate(
@@ -155,6 +156,11 @@ final class FakeAppUpdateLauncher implements AppUpdateLauncher {
   Future<bool> openReleasePage(Uri releaseUrl) async {
     openedUrls.add(releaseUrl);
     return openResult;
+  }
+
+  @override
+  Future<void> exitForRestart() async {
+    exitForRestartCalls++;
   }
 }
 

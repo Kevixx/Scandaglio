@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/features/costing/presentation/pricing_calculator_card.dart';
-import 'package:scandaglio_app/features/costing/presentation/recipe_target_food_cost_card.dart';
 import 'package:scandaglio_app/features/recipes/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
@@ -26,10 +25,6 @@ class PricingTab extends ConsumerWidget {
           PricingCalculatorCard(
             snapshot: snapshot,
             onSaveMenuPrice: (price) => _saveMenuPrice(context, ref, price),
-          ),
-          const SizedBox(height: 16),
-          RecipeTargetFoodCostCard(
-            snapshot: snapshot,
             onSaveTarget: (target) => _saveTargetFoodCost(context, ref, target),
           ),
         ],

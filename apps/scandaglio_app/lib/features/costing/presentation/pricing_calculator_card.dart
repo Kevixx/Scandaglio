@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_palette.dart';
 import 'package:scandaglio_app/app/providers.dart';
+import 'package:scandaglio_app/features/costing/presentation/recipe_target_inline_editor.dart';
 import 'package:scandaglio_app/features/recipes/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
@@ -11,6 +12,7 @@ import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
 import 'package:scandaglio_app/shared/widgets/kpi_tile.dart';
 import 'package:scandaglio_app/shared/widgets/math_formula.dart';
+import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
 import 'package:scandaglio_app/shared/widgets/scandaglio_formulas.dart';
 import 'package:scandaglio_app/shared/widgets/section_card.dart';
 import 'package:scandaglio_app/shared/widgets/validation_banner.dart';
@@ -24,11 +26,13 @@ class PricingCalculatorCard extends ConsumerStatefulWidget {
   const PricingCalculatorCard({
     required this.snapshot,
     required this.onSaveMenuPrice,
+    required this.onSaveTarget,
     super.key,
   });
 
   final RecipeSnapshot snapshot;
   final Future<void> Function(Money price) onSaveMenuPrice;
+  final Future<List<String>> Function(Percentage? target) onSaveTarget;
 
   @override
   ConsumerState<PricingCalculatorCard> createState() =>
@@ -36,12 +40,12 @@ class PricingCalculatorCard extends ConsumerStatefulWidget {
 }
 
 class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
-  static const List<int> _presetPercents = [20, 25, 28, 30, 35];
-
   final _menuPriceController = TextEditingController();
   final _foodCostController = TextEditingController();
   _PricingDriver _driver = _PricingDriver.menuPrice;
   bool _saving = false;
+  bool _editingTarget = false;
+  bool _resettingTarget = false;
 
   @override
   void initState() {
@@ -62,6 +66,9 @@ class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
         oldWidget.snapshot.workspace.vatRate !=
         widget.snapshot.workspace.vatRate;
 
+    if (recipeChanged) {
+      _editingTarget = false;
+    }
     if (recipeChanged || menuPriceChanged) {
       _seedFromSnapshot(widget.snapshot);
     } else if (costChanged || vatChanged) {
@@ -157,14 +164,6 @@ class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
     if (notify) setState(() {});
   }
 
-  void _applyFoodCostPreset(Decimal percentValue) {
-    final text = percentValue == percentValue.truncate()
-        ? percentValue.truncate().toString()
-        : percentValue.toString();
-    _foodCostController.text = text;
-    _onFoodCostChanged(text);
-  }
-
   String _editableMoney(Money money) =>
       money.rounded().amount.toStringAsFixed(2);
 
@@ -203,6 +202,13 @@ class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
 
     return SectionCard(
       title: l10n.pricingCalculatorTitle,
+      trailing: RecipeTargetBadgeControl(
+        snapshot: widget.snapshot,
+        expanded: _editingTarget,
+        saving: _saving || _resettingTarget,
+        onToggleEdit: () => setState(() => _editingTarget = !_editingTarget),
+        onResetToDefault: _resetTargetToDefault,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -212,10 +218,16 @@ class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
               context,
             ).textTheme.bodySmall?.copyWith(color: p.inkMuted),
           ),
+          if (_editingTarget) ...[
+            const SizedBox(height: 12),
+            RecipeTargetInlineEditor(
+              snapshot: widget.snapshot,
+              onSaveTarget: widget.onSaveTarget,
+              onClose: () => setState(() => _editingTarget = false),
+            ),
+          ],
           const SizedBox(height: 14),
           _buildInterconnectedInputs(context, l10n, ws.currency, p),
-          const SizedBox(height: 12),
-          _buildQuickChips(pctFmt, eval.parsedFoodCostPercent),
           if (failure != null) ...[
             const SizedBox(height: 12),
             ValidationBanner(
@@ -272,37 +284,34 @@ class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
                     ),
             ),
             const SizedBox(height: 14),
-            Wrap(
-              spacing: 12,
-              runSpacing: 10,
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  overTarget
-                      ? l10n.pricingOverTargetWarning(
-                          pctFmt.formatCompact(targetFoodCost),
-                        )
-                      : l10n.pricingWithinTarget(
-                          pctFmt.formatCompact(targetFoodCost),
-                        ),
-                  style: TextStyle(
-                    color: overTarget ? p.danger : p.positive,
-                    fontWeight: FontWeight.w600,
-                  ),
+            ResponsiveHeader(
+              stackBelow: 340,
+              verticalGap: 10,
+              stackedTrailingAlignment: CrossAxisAlignment.end,
+              leading: Text(
+                overTarget
+                    ? l10n.pricingOverTargetWarning(
+                        pctFmt.formatCompact(targetFoodCost),
+                      )
+                    : l10n.pricingWithinTarget(
+                        pctFmt.formatCompact(targetFoodCost),
+                      ),
+                style: TextStyle(
+                  color: overTarget ? p.danger : p.positive,
+                  fontWeight: FontWeight.w600,
                 ),
-                FilledButton.icon(
-                  onPressed: _saving ? null : () => _savePrice(gross.rounded()),
-                  icon: _saving
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.check, size: 18),
-                  label: Text(l10n.pricingSaveMenuPrice),
-                ),
-              ],
+              ),
+              trailing: FilledButton.icon(
+                onPressed: _saving ? null : () => _savePrice(gross.rounded()),
+                icon: _saving
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.check, size: 18),
+                label: Text(l10n.pricingSaveMenuPrice),
+              ),
             ),
           ],
         ],
@@ -398,38 +407,6 @@ class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
     );
   }
 
-  Widget _buildQuickChips(
-    PercentageFormatter pctFmt,
-    Decimal? currentPercent,
-  ) {
-    final targetPct = widget.snapshot.effectiveTargetFoodCost.percent.round(
-      scale: 1,
-    );
-    final values = <Decimal>[
-      for (final preset in _presetPercents) Decimal.fromInt(preset),
-    ];
-    if (!values.contains(targetPct)) {
-      values
-        ..add(targetPct)
-        ..sort();
-    }
-
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final value in values)
-          ChoiceChip(
-            label: Text(pctFmt.formatCompact(Percentage.fromPercent(value))),
-            selected:
-                currentPercent != null &&
-                currentPercent.round(scale: 1) == value,
-            onSelected: _saving ? null : (_) => _applyFoodCostPreset(value),
-          ),
-      ],
-    );
-  }
-
   _LivePricingEval _evaluateLive({
     required Workspace ws,
     required Money costPerPortion,
@@ -449,13 +426,9 @@ class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
           );
       final suggestion = result.valueOrNull;
       if (suggestion == null) {
-        return _LivePricingEval(
-          parsedFoodCostPercent: parsedPct,
-          failure: result.failureOrNull,
-        );
+        return _LivePricingEval(failure: result.failureOrNull);
       }
       return _LivePricingEval(
-        parsedFoodCostPercent: parsedPct,
         gross: suggestion.gross,
         net: suggestion.net,
         vatAmount: suggestion.gross - suggestion.net,
@@ -480,7 +453,6 @@ class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
       return _LivePricingEval(failure: result.failureOrNull);
     }
     return _LivePricingEval(
-      parsedFoodCostPercent: analysis.foodCost.percent,
       gross: analysis.gross,
       net: analysis.net,
       vatAmount: analysis.vatAmount,
@@ -495,11 +467,20 @@ class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
     if (!mounted) return;
     setState(() => _saving = false);
   }
+
+  Future<void> _resetTargetToDefault() async {
+    setState(() => _resettingTarget = true);
+    await widget.onSaveTarget(null);
+    if (!mounted) return;
+    setState(() {
+      _resettingTarget = false;
+      _editingTarget = false;
+    });
+  }
 }
 
 final class _LivePricingEval {
   const _LivePricingEval({
-    this.parsedFoodCostPercent,
     this.gross,
     this.net,
     this.vatAmount,
@@ -508,7 +489,6 @@ final class _LivePricingEval {
     this.failure,
   });
 
-  final Decimal? parsedFoodCostPercent;
   final Money? gross;
   final Money? net;
   final Money? vatAmount;

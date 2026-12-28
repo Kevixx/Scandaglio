@@ -19,6 +19,7 @@ class CostingLineTile extends StatelessWidget {
     required this.scaledQuantity,
     required this.scaleFactor,
     required this.isTopDriver,
+    this.onEdit,
     super.key,
   });
 
@@ -27,6 +28,7 @@ class CostingLineTile extends StatelessWidget {
   final Quantity scaledQuantity;
   final Decimal scaleFactor;
   final bool isTopDriver;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -45,19 +47,10 @@ class CostingLineTile extends StatelessWidget {
     final shareFraction = line.share == null
         ? 0.0
         : double.parse(line.share!.fraction.toStringAsFixed(4)).clamp(0.0, 1.0);
+    final radius = BorderRadius.circular(12);
 
-    return Container(
-      margin: const EdgeInsetsDirectional.only(bottom: 10),
+    final body = Padding(
       padding: const EdgeInsetsDirectional.all(14),
-      decoration: BoxDecoration(
-        color: isTopDriver
-            ? p.accentSoft.withValues(alpha: 0.55)
-            : p.surfaceSubtle,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isTopDriver ? p.accent.withValues(alpha: 0.35) : p.border,
-        ),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -82,15 +75,24 @@ class CostingLineTile extends StatelessWidget {
                   ),
               ],
             ),
-            trailing: Text(
-              scaledCost == null
-                  ? l10n.commonNoPrice
-                  : moneyFmt.format(scaledCost),
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: scaledCost == null ? p.danger : p.ink,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  scaledCost == null
+                      ? l10n.commonNoPrice
+                      : moneyFmt.format(scaledCost),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: scaledCost == null ? p.danger : p.ink,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                if (onEdit != null) ...[
+                  const SizedBox(width: 8),
+                  Icon(Icons.edit_outlined, size: 17, color: p.inkMuted),
+                ],
+              ],
             ),
           ),
           const SizedBox(height: 4),
@@ -116,6 +118,40 @@ class CostingLineTile extends StatelessWidget {
           ],
         ],
       ),
+    );
+
+    final tile = Material(
+      color: isTopDriver
+          ? p.accentSoft.withValues(alpha: 0.55)
+          : p.surfaceSubtle,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(
+          color: isTopDriver ? p.accent.withValues(alpha: 0.35) : p.border,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: onEdit == null
+          ? body
+          : Tooltip(
+              message: l10n.costingEditLineTooltip(name),
+              child: InkWell(
+                borderRadius: radius,
+                onTap: onEdit,
+                child: body,
+              ),
+            ),
+    );
+
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: 10),
+      child: onEdit == null
+          ? tile
+          : Semantics(
+              button: true,
+              label: l10n.costingEditLineTooltip(name),
+              child: tile,
+            ),
     );
   }
 

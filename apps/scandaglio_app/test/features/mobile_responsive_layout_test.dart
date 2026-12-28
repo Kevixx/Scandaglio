@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_preferences.dart';
+import 'package:scandaglio_app/features/costing/presentation/costing_tab.dart';
+import 'package:scandaglio_app/shared/widgets/inline_editor_card.dart';
 import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 import 'package:scandaglio_data/scandaglio_data.dart';
@@ -117,12 +119,13 @@ void main() {
           expect(spaghettiRect.width, greaterThan(100));
           expect(spaghettiRect.height, lessThan(70));
 
-          // Open Edit shopping list dialog (exact screen reported by user).
+          // Open Edit shopping list inline (no overlay AlertDialog).
           await tester.tap(find.byIcon(Icons.edit_outlined).first);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
+          expect(find.byType(AlertDialog), findsNothing);
 
-          final dialogRect = tester.getRect(find.byType(AlertDialog));
+          final editorRect = tester.getRect(find.byType(InlineEditorCard));
           final headingLabel = isItalian
               ? 'Articoli acquistati'
               : 'Bought items';
@@ -134,15 +137,15 @@ void main() {
           expect(headingRect.width, greaterThan(180));
           expect(headingRect.height, lessThan(70));
 
-          // Both action buttons sit completely inside the dialog (no clipping).
+          // Both action buttons sit completely inside the inline editor card.
           final addLineLabel = isItalian ? 'Aggiungi articolo' : 'Add item';
           final createIngLabel = isItalian
               ? 'Crea ingrediente'
               : 'Create ingredient';
           final addLineRect = tester.getRect(find.text(addLineLabel));
           final createIngRect = tester.getRect(find.text(createIngLabel));
-          expect(addLineRect.right, lessThanOrEqualTo(dialogRect.right));
-          expect(createIngRect.right, lessThanOrEqualTo(dialogRect.right));
+          expect(addLineRect.right, lessThanOrEqualTo(editorRect.right));
+          expect(createIngRect.right, lessThanOrEqualTo(editorRect.right));
 
           // Packs field gets generous width (never cramped to 80px "Pa...").
           final packsLabel = isItalian ? 'Confezioni' : 'Packs';
@@ -158,7 +161,7 @@ void main() {
       );
 
       testWidgets(
-        'renders Recipes, RecipeFormDialog, detail tabs, Ingredients, '
+        'renders Recipes, inline RecipeEditorCard, detail tabs, Ingredients, '
         'Settings, and Guide without overflow ($localeCode)',
         (tester) async {
           final harness = TestAppHarness(
@@ -196,11 +199,12 @@ void main() {
           );
           expect(recipeTitleRect.width, greaterThan(180));
 
-          // Open New Recipe form dialog and verify ingredients heading is wide.
+          // Open New Recipe inline editor and verify ingredients heading fits.
           final addRecipeLabel = isItalian ? 'Nuova ricetta' : 'New recipe';
           await tester.tap(find.text(addRecipeLabel));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
+          expect(find.byType(AlertDialog), findsNothing);
 
           final linesHeading = isItalian
               ? 'Ingredienti (quantità utili / pulite)'
@@ -211,13 +215,39 @@ void main() {
           expect(linesRect.width, greaterThan(180));
 
           final cancelLabel = isItalian ? 'Annulla' : 'Cancel';
+          await tester.ensureVisible(find.text(cancelLabel));
+          await tester.pumpAndSettle();
           await tester.tap(find.text(cancelLabel));
           await tester.pumpAndSettle();
 
           // Open recipe detail & visit all three tabs.
+          await tester.ensureVisible(find.text('Spaghetti alla carbonara'));
+          await tester.pumpAndSettle();
           await tester.tap(find.text('Spaghetti alla carbonara'));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
+
+          // Tap Guanciale in Cost & scaling to verify inline editor renders
+          // cleanly on 390px phone at 1.5x text scale (no AlertDialog).
+          await tester.scrollUntilVisible(
+            find.text('Guanciale'),
+            200,
+            scrollable: find
+                .descendant(
+                  of: find.byType(CostingTab),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Guanciale'));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          expect(find.byType(AlertDialog), findsNothing);
+          await tester.ensureVisible(find.text(cancelLabel));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(cancelLabel));
+          await tester.pumpAndSettle();
 
           final pricingTab = isItalian
               ? 'Prezzo e guadagno'
@@ -226,12 +256,31 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
 
+          // Open inline target override editor on 390px phone at 1.5x scale.
+          final defaultTargetPill = isItalian
+              ? 'Predefinito: 30%'
+              : 'Default: 30%';
+          await tester.tap(find.text(defaultTargetPill));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          await tester.ensureVisible(find.text(cancelLabel));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(cancelLabel));
+          await tester.pumpAndSettle();
+
+          // Verify Save menu price button sits aligned to the right edge.
+          final saveMenuLabel = isItalian ? 'Salva prezzo' : 'Save menu price';
+          await tester.ensureVisible(find.text(saveMenuLabel));
+          await tester.pumpAndSettle();
+          final saveMenuRect = tester.getRect(find.text(saveMenuLabel));
+          expect(saveMenuRect.center.dx, greaterThan(phoneSize.width / 2));
+
           final stockTab = isItalian ? 'Scorte e avanzi' : 'Stock & leftovers';
           await tester.tap(find.text(stockTab));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
 
-          // Ingredients screen + IngredientFormDialog.
+          // Ingredients screen + inline IngredientEditorCard.
           final ingredientsNav = isItalian ? 'Ingredienti' : 'Ingredients';
           await tester.tap(find.text(ingredientsNav).last);
           await tester.pumpAndSettle();
@@ -243,6 +292,9 @@ void main() {
           await tester.tap(find.text(addIngredientLabel));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
+          expect(find.byType(AlertDialog), findsNothing);
+          await tester.ensureVisible(find.text(cancelLabel));
+          await tester.pumpAndSettle();
           await tester.tap(find.text(cancelLabel));
           await tester.pumpAndSettle();
 

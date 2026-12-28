@@ -532,7 +532,8 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get recipesMoreOptionsLabel => 'Altre opzioni (fattore Q %, note)';
+  String get recipesMoreOptionsLabel =>
+      'Altre opzioni (obiettivo food cost %, fattore Q %, note)';
 
   @override
   String get recipesAutoCreateHint =>
@@ -595,6 +596,23 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get costingTopDriverBadge => 'Costo principale';
+
+  @override
+  String get costingEditLineTitle => 'Modifica ingrediente e prezzo';
+
+  @override
+  String costingEditLineTooltip(String name) {
+    return 'Modifica $name';
+  }
+
+  @override
+  String get costingEditLinePurchasePriceNote =>
+      'Modificando il prezzo aggiorni anche l\'ultimo acquisto di questo ingrediente (le scorte restano invariate).';
+
+  @override
+  String costingEditLineBaseYieldHint(String portions) {
+    return 'La dose si riferisce alla ricetta base ($portions).';
+  }
 
   @override
   String costingShareLabel(String percent) {

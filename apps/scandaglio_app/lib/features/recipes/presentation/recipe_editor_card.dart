@@ -9,36 +9,33 @@ import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/inline_editor_card.dart';
 import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
 import 'package:scandaglio_app/shared/widgets/validation_banner.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
-/// Opens the direct Recipe / Food Cost Calculator dialog, optionally pre-filled
-/// from an existing [initial] recipe or an [aiDraft] proposed by the AI
-/// assistant (US-308).
-Future<Recipe?> showRecipeFormDialog(
-  BuildContext context, {
-  Recipe? initial,
-  AiRecipeDraft? aiDraft,
-}) => showDialog<Recipe>(
-  context: context,
-  builder: (_) => RecipeFormDialog(initial: initial, aiDraft: aiDraft),
-);
-
-/// Direct food-cost calculator editor: enter dish name, portions, optional
-/// menu price & target food cost %, and inline ingredients with prices.
-/// Any newly typed ingredient is automatically saved to the pantry.
-class RecipeFormDialog extends ConsumerStatefulWidget {
-  const RecipeFormDialog({this.initial, this.aiDraft, super.key});
+/// In-place inline food-cost calculator editor: enter dish name, portions,
+/// optional menu price, and inline ingredients with prices. Any newly typed
+/// ingredient is automatically saved to the pantry.
+class RecipeEditorCard extends ConsumerStatefulWidget {
+  const RecipeEditorCard({
+    required this.onSaved,
+    required this.onCancel,
+    this.initial,
+    this.aiDraft,
+    super.key,
+  });
 
   final Recipe? initial;
   final AiRecipeDraft? aiDraft;
+  final ValueChanged<Recipe> onSaved;
+  final VoidCallback onCancel;
 
   @override
-  ConsumerState<RecipeFormDialog> createState() => _RecipeFormDialogState();
+  ConsumerState<RecipeEditorCard> createState() => _RecipeEditorCardState();
 }
 
-class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
+class _RecipeEditorCardState extends ConsumerState<RecipeEditorCard> {
   late final TextEditingController _nameController;
   late final TextEditingController _portionsController;
   late final TextEditingController _qFactorController;
@@ -83,7 +80,8 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
     );
     final seedNotes = initial?.notes ?? aiDraft?.notes ?? '';
     _notesController = TextEditingController(text: seedNotes);
-    _moreOptionsExpanded = seedQFactor != null || seedNotes.isNotEmpty;
+    _moreOptionsExpanded =
+        seedQFactor != null || seedTargetFc != null || seedNotes.isNotEmpty;
 
     if (initial != null && initial.lines.isNotEmpty) {
       for (final line in initial.lines) {
@@ -176,92 +174,58 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
         ? '30%'
         : PercentageFormatter(locale).formatCompact(workspace.targetFoodCost);
 
-    final isCompact = MediaQuery.sizeOf(context).width < 560;
-    final horizontalPad = isCompact ? 16.0 : 24.0;
-
-    return AlertDialog(
-      titlePadding: EdgeInsetsDirectional.fromSTEB(
-        horizontalPad,
-        20,
-        horizontalPad,
-        0,
-      ),
-      contentPadding: EdgeInsetsDirectional.fromSTEB(
-        horizontalPad,
-        14,
-        horizontalPad,
-        16,
-      ),
-      title: Text(
-        widget.initial == null
-            ? l10n.recipesFormNewTitle
-            : l10n.recipesFormEditTitle,
-      ),
-      content: SizedBox(
-        width: 780,
-        child: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.only(top: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ValidationBanner(messages: _errors),
-              if (_errors.isNotEmpty) const SizedBox(height: 12),
-              _buildCoreFields(l10n, currency, defaultTargetFc),
-              const SizedBox(height: 16),
-              _buildLinesHeader(l10n),
-              const SizedBox(height: 4),
-              Text(
-                l10n.recipesAutoCreateHint,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 10),
-              for (var i = 0; i < _drafts.length; i++)
-                RecipeLineEditorRow(
-                  draft: _drafts[i],
-                  ingredients: ingredients,
-                  apUnitCosts: apUnitCosts,
-                  currency: currency,
-                  canRemove: _drafts.length > 1,
-                  onChanged: () => setState(() {}),
-                  onRemove: () => setState(() => _drafts.removeAt(i).dispose()),
-                ),
-              if (workspace != null) ...[
-                const SizedBox(height: 6),
-                RecipeLivePreviewBar(
-                  drafts: _drafts,
-                  ingredients: ingredients,
-                  workspace: workspace,
-                  portionsText: _portionsController.text,
-                  qFactorText: _qFactorController.text,
-                  targetFoodCostText: _targetFoodCostController.text,
-                  menuPriceText: _menuPriceController.text,
-                ),
-              ],
-              const SizedBox(height: 14),
-              _buildMoreOptions(l10n, p, defaultQ),
-            ],
+    return InlineEditorCard(
+      title: widget.initial == null
+          ? l10n.recipesFormNewTitle
+          : l10n.recipesFormEditTitle,
+      saving: _saving,
+      onCancel: widget.onCancel,
+      onSave: _submit,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ValidationBanner(messages: _errors),
+          if (_errors.isNotEmpty) const SizedBox(height: 12),
+          _buildCoreFields(l10n, currency),
+          const SizedBox(height: 16),
+          _buildLinesHeader(l10n),
+          const SizedBox(height: 4),
+          Text(
+            l10n.recipesAutoCreateHint,
+            style: Theme.of(context).textTheme.bodySmall,
           ),
-        ),
+          const SizedBox(height: 10),
+          for (var i = 0; i < _drafts.length; i++)
+            RecipeLineEditorRow(
+              draft: _drafts[i],
+              ingredients: ingredients,
+              apUnitCosts: apUnitCosts,
+              currency: currency,
+              canRemove: _drafts.length > 1,
+              onChanged: () => setState(() {}),
+              onRemove: () => setState(() => _drafts.removeAt(i).dispose()),
+            ),
+          if (workspace != null) ...[
+            const SizedBox(height: 6),
+            RecipeLivePreviewBar(
+              drafts: _drafts,
+              ingredients: ingredients,
+              workspace: workspace,
+              portionsText: _portionsController.text,
+              qFactorText: _qFactorController.text,
+              targetFoodCostText: _targetFoodCostController.text,
+              menuPriceText: _menuPriceController.text,
+            ),
+          ],
+          const SizedBox(height: 14),
+          _buildMoreOptions(l10n, p, defaultTargetFc, defaultQ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: Text(l10n.commonCancel),
-        ),
-        FilledButton(
-          onPressed: _saving ? null : _submit,
-          child: Text(l10n.commonSave),
-        ),
-      ],
     );
   }
 
-  Widget _buildCoreFields(
-    AppLocalizations l10n,
-    String currency,
-    String defaultTargetFc,
-  ) {
+  Widget _buildCoreFields(AppLocalizations l10n, String currency) {
     final portionsField = TextField(
       controller: _portionsController,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -274,14 +238,6 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
       onChanged: (_) => setState(() {}),
       decoration: InputDecoration(
         labelText: l10n.recipesMenuPriceLabel(currency),
-      ),
-    );
-    final targetField = TextField(
-      controller: _targetFoodCostController,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      onChanged: (_) => setState(() {}),
-      decoration: InputDecoration(
-        labelText: l10n.recipesTargetFoodCostLabel(defaultTargetFc),
       ),
     );
 
@@ -300,25 +256,21 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
             final textScale = MediaQuery.textScalerOf(
               context,
             ).scale(1).clamp(1.0, 3.0);
-            if (constraints.maxWidth / textScale < 520) {
+            if (constraints.maxWidth / textScale < 420) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   portionsField,
                   const SizedBox(height: 12),
                   menuPriceField,
-                  const SizedBox(height: 12),
-                  targetField,
                 ],
               );
             }
-            return Wrap(
-              spacing: 12,
-              runSpacing: 12,
+            return Row(
               children: [
-                SizedBox(width: 150, child: portionsField),
-                SizedBox(width: 240, child: menuPriceField),
-                SizedBox(width: 280, child: targetField),
+                SizedBox(width: 160, child: portionsField),
+                const SizedBox(width: 12),
+                Expanded(child: menuPriceField),
               ],
             );
           },
@@ -343,6 +295,7 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
   Widget _buildMoreOptions(
     AppLocalizations l10n,
     AppPalette p,
+    String defaultTargetFc,
     String defaultQ,
   ) => Material(
     color: p.surfaceSubtle,
@@ -366,6 +319,15 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
         ),
         children: [
           const SizedBox(height: 6),
+          TextField(
+            controller: _targetFoodCostController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: l10n.recipesTargetFoodCostLabel(defaultTargetFc),
+            ),
+          ),
+          const SizedBox(height: 12),
           TextField(
             controller: _qFactorController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -475,7 +437,7 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
     if (!mounted) return;
     switch (result) {
       case Ok<Recipe>(:final value):
-        Navigator.of(context).pop(value);
+        widget.onSaved(value);
       case Err<Recipe>(:final failure):
         setState(() {
           _saving = false;

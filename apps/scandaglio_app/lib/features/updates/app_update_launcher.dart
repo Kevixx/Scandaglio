@@ -38,6 +38,10 @@ abstract interface class AppUpdateLauncher {
 
   /// Opens [releaseUrl] in the system browser.
   Future<bool> openReleasePage(Uri releaseUrl);
+
+  /// Terminates the current desktop process cleanly once an updater handoff is
+  /// waiting to swap/relaunch the updated build.
+  Future<void> exitForRestart();
 }
 
 /// Default OS implementation backed by [DesktopUpdateInstaller] and `Process`
@@ -162,6 +166,14 @@ final class PlatformAppUpdateLauncher implements AppUpdateLauncher {
       return false;
     }
     return false;
+  }
+
+  @override
+  Future<void> exitForRestart() async {
+    // Allow one brief frame for the "Restarting Scandaglio…" state to paint
+    // before exiting cleanly so the detached updater opens a single window.
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    exit(0);
   }
 
   String? _findUpdaterScript() {

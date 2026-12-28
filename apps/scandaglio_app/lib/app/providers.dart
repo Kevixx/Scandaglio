@@ -138,6 +138,15 @@ final saveRecipeWithIngredientsProvider = Provider<SaveRecipeWithIngredients>(
   ),
 );
 
+final updateRecipeLineAndIngredientProvider =
+    Provider<UpdateRecipeLineAndIngredient>(
+      (ref) => UpdateRecipeLineAndIngredient(
+        saveIngredient: ref.watch(saveIngredientProvider),
+        savePurchase: ref.watch(savePurchaseProvider),
+        saveRecipe: ref.watch(saveRecipeProvider),
+      ),
+    );
+
 final deleteRecipeProvider = Provider<DeleteRecipe>(
   (ref) => DeleteRecipe(
     repository: ref.watch(recipeRepositoryProvider),

@@ -1,44 +1,45 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/providers.dart';
-import 'package:scandaglio_app/features/ingredients/presentation/ingredient_form_dialog.dart';
+import 'package:scandaglio_app/features/ingredients/presentation/ingredient_editor_card.dart';
 import 'package:scandaglio_app/features/purchases/presentation/purchase_line_draft.dart';
 import 'package:scandaglio_app/features/purchases/presentation/purchase_line_editor_card.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/date_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/inline_editor_card.dart';
 import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
 import 'package:scandaglio_app/shared/widgets/validation_banner.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
-/// Opens a dialog to create or edit a [Purchase] (shopping list).
-Future<Purchase?> showPurchaseFormDialog(
-  BuildContext context, {
-  Purchase? initial,
-}) => showDialog<Purchase>(
-  context: context,
-  builder: (_) => PurchaseFormDialog(initial: initial),
-);
-
-/// Shopping list editor with pack pricing and inline ingredient creation
+/// In-place inline editor card for creating or editing a [Purchase]
+/// (shopping list) with pack pricing and inline ingredient creation
 /// (US-201, US-202).
-class PurchaseFormDialog extends ConsumerStatefulWidget {
-  const PurchaseFormDialog({this.initial, super.key});
+class PurchaseEditorCard extends ConsumerStatefulWidget {
+  const PurchaseEditorCard({
+    required this.onSaved,
+    required this.onCancel,
+    this.initial,
+    super.key,
+  });
 
   final Purchase? initial;
+  final ValueChanged<Purchase> onSaved;
+  final VoidCallback onCancel;
 
   @override
-  ConsumerState<PurchaseFormDialog> createState() => _PurchaseFormDialogState();
+  ConsumerState<PurchaseEditorCard> createState() => _PurchaseEditorCardState();
 }
 
-class _PurchaseFormDialogState extends ConsumerState<PurchaseFormDialog> {
+class _PurchaseEditorCardState extends ConsumerState<PurchaseEditorCard> {
   late final TextEditingController _supplierController;
   late final TextEditingController _noteController;
   late DateTime _purchasedAt;
   final List<PurchaseLineDraft> _drafts = [];
   List<String> _errors = const [];
   bool _saving = false;
+  bool _creatingIngredient = false;
 
   @override
   void initState() {
@@ -84,64 +85,43 @@ class _PurchaseFormDialogState extends ConsumerState<PurchaseFormDialog> {
     final currency =
         ref.watch(workspaceProvider).asData?.value.currency ?? 'EUR';
 
-    final isCompact = MediaQuery.sizeOf(context).width < 560;
-    final horizontalPad = isCompact ? 16.0 : 24.0;
-
-    return AlertDialog(
-      titlePadding: EdgeInsetsDirectional.fromSTEB(
-        horizontalPad,
-        20,
-        horizontalPad,
-        0,
+    return InlineEditorCard(
+      title: widget.initial == null
+          ? l10n.purchasesFormNewTitle
+          : l10n.purchasesFormEditTitle,
+      saving: _saving,
+      onCancel: widget.onCancel,
+      onSave: _submit,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ValidationBanner(messages: _errors),
+          if (_errors.isNotEmpty) const SizedBox(height: 12),
+          _buildHeaderFields(l10n, locale),
+          const SizedBox(height: 16),
+          _buildLinesHeader(l10n),
+          if (_creatingIngredient) ...[
+            const SizedBox(height: 10),
+            IngredientEditorCard(
+              key: const ValueKey('inline-purchase-create-ingredient'),
+              subtle: true,
+              onSaved: _onIngredientCreated,
+              onCancel: () => setState(() => _creatingIngredient = false),
+            ),
+          ],
+          const SizedBox(height: 10),
+          for (var i = 0; i < _drafts.length; i++)
+            PurchaseLineEditorCard(
+              draft: _drafts[i],
+              ingredients: ingredients,
+              currency: currency,
+              canRemove: _drafts.length > 1,
+              onChanged: () => setState(() {}),
+              onRemove: () => setState(() => _drafts.removeAt(i).dispose()),
+            ),
+        ],
       ),
-      contentPadding: EdgeInsetsDirectional.fromSTEB(
-        horizontalPad,
-        14,
-        horizontalPad,
-        16,
-      ),
-      title: Text(
-        widget.initial == null
-            ? l10n.purchasesFormNewTitle
-            : l10n.purchasesFormEditTitle,
-      ),
-      content: SizedBox(
-        width: 680,
-        child: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.only(top: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ValidationBanner(messages: _errors),
-              if (_errors.isNotEmpty) const SizedBox(height: 12),
-              _buildHeaderFields(l10n, locale),
-              const SizedBox(height: 16),
-              _buildLinesHeader(l10n),
-              const SizedBox(height: 10),
-              for (var i = 0; i < _drafts.length; i++)
-                PurchaseLineEditorCard(
-                  draft: _drafts[i],
-                  ingredients: ingredients,
-                  currency: currency,
-                  canRemove: _drafts.length > 1,
-                  onChanged: () => setState(() {}),
-                  onRemove: () => setState(() => _drafts.removeAt(i).dispose()),
-                ),
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: Text(l10n.commonCancel),
-        ),
-        FilledButton(
-          onPressed: _saving ? null : _submit,
-          child: Text(l10n.commonSave),
-        ),
-      ],
     );
   }
 
@@ -205,7 +185,8 @@ class _PurchaseFormDialogState extends ConsumerState<PurchaseFormDialog> {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         TextButton.icon(
-          onPressed: _createIngredientInline,
+          onPressed: () =>
+              setState(() => _creatingIngredient = !_creatingIngredient),
           icon: const Icon(Icons.add_circle_outline, size: 18),
           label: Text(l10n.purchasesNewIngredientInline),
         ),
@@ -228,10 +209,9 @@ class _PurchaseFormDialogState extends ConsumerState<PurchaseFormDialog> {
     if (picked != null) setState(() => _purchasedAt = picked.toUtc());
   }
 
-  Future<void> _createIngredientInline() async {
-    final created = await showIngredientFormDialog(context);
-    if (created == null || !mounted) return;
+  void _onIngredientCreated(Ingredient created) {
     setState(() {
+      _creatingIngredient = false;
       final target = _drafts.where((d) => d.ingredientId == null).firstOrNull;
       final unit = PurchaseLineEditorCard.defaultPackUnit(created.dimension);
       if (target != null) {
@@ -289,7 +269,7 @@ class _PurchaseFormDialogState extends ConsumerState<PurchaseFormDialog> {
     if (!mounted) return;
     switch (result) {
       case Ok<Purchase>(:final value):
-        Navigator.of(context).pop(value);
+        widget.onSaved(value);
       case Err<Purchase>(:final failure):
         setState(() {
           _saving = false;

@@ -81,8 +81,29 @@ else
 fi
 
 report_status "restarting|100"
-sleep 0.4
-pkill -x "${APP_NAME%.app}" 2>/dev/null || true
+if [[ -n "${SCANDAGLIO_APP_PID:-}" ]]; then
+  for _ in $(seq 1 25); do
+    kill -0 "$SCANDAGLIO_APP_PID" 2>/dev/null || break
+    sleep 0.2
+  done
+  if kill -0 "$SCANDAGLIO_APP_PID" 2>/dev/null; then
+    kill -TERM "$SCANDAGLIO_APP_PID" 2>/dev/null || true
+    for _ in $(seq 1 15); do
+      kill -0 "$SCANDAGLIO_APP_PID" 2>/dev/null || break
+      sleep 0.2
+    done
+  fi
+  if kill -0 "$SCANDAGLIO_APP_PID" 2>/dev/null; then
+    kill -KILL "$SCANDAGLIO_APP_PID" 2>/dev/null || true
+    sleep 0.2
+  fi
+else
+  pkill -x "${APP_NAME%.app}" 2>/dev/null || true
+  for _ in $(seq 1 25); do
+    pgrep -x "${APP_NAME%.app}" >/dev/null 2>&1 || break
+    sleep 0.2
+  done
+fi
 rm -rf "$INSTALL_DIR/$APP_NAME"
 ditto "$APP_SRC" "$INSTALL_DIR/$APP_NAME"
 xattr -dr com.apple.quarantine "$INSTALL_DIR/$APP_NAME" 2>/dev/null || true

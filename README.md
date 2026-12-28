@@ -117,6 +117,23 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 ## Changelog
 
 ### 2026-12-28
+- **In-place inline editing across the entire app (no modal overlay editors):**
+  - Replaced all floating `AlertDialog` editor popups with a shared [`InlineEditorCard`](apps/scandaglio_app/lib/shared/widgets/inline_editor_card.dart) embedded directly inside each list or detail screen so mobile keyboards scroll the full page naturally:
+    - **Ingredients (`IngredientEditorCard`):** tapping **Edit** transforms that ingredient card in place; **New ingredient** opens an inline card at the top of the list (and inside **Purchases**, **Create ingredient** expands inline above bought items without a nested popup).
+    - **Purchases (`PurchaseEditorCard`):** tapping **Edit** transforms that shopping list card in place; **New purchase** opens inline at the top of the list.
+    - **Recipes & AI draft (`RecipeEditorCard`, `AiRecipeAssistantCard`):** **New recipe** and **AI draft** open inline at the top of **Recipes** (handing AI drafts straight into the inline recipe editor); tapping **Edit** on a recipe detail page switches the screen cleanly into inline edit mode.
+    - **Cost & scaling (`CostingLineInlineEditor`):** tapping any ingredient row expands that row in place to edit name, dose, AP price, and usable yield %.
+- **Compact inline recipe target food cost override & cleaner pricing card (`US-409`):**
+  - Removed the redundant standalone **Target food cost % for this recipe** card and removed the `20% / 25% / 28% / 30% / 35%` food-cost percentage preset chips from `PricingCalculatorCard`, leaving only the clean interconnected **Menu price incl. VAT ↔ Food cost (%)** fields with **Save menu price** right-aligned on both phone and desktop.
+  - Recipes always default to the restaurant's target food cost % (`Default: 30%` pill in the calculator header); tapping the pill opens a compact `RecipeTargetInlineEditor` to rewrite the override when needed, with a one-tap **Use default (`30%`)** reset action whenever customized.
+  - Tucked the optional **Target food cost %** field into **More options** inside `RecipeFormDialog` alongside Q-factor % and notes (auto-expanding if already customized).
+- **Inline single-ingredient & price editor in Cost & scaling:**
+  - Added pure Dart `UpdateRecipeLineAndIngredient` use case (`scandaglio_core`) updating one recipe line's dose along with its ingredient name, usable yield %, and AP unit price (automatically keeping the ingredient's latest purchase line price in sync while preserving pack stock quantities).
+  - Made every `CostingLineTile` in `CostingTab` tappable with a subtle edit affordance opening `CostingLineEditDialog` (EN/IT localized, live `qty × usable price = line cost` preview, responsive on 390px phones at `1.5×` font scale).
+  - Turned the recipe detail hero KPI bar into a single-row horizontal strip on compact phone widths (`< 560 px`) so large text sizes (`1.5×`) keep generous unobstructed room for the Costing, Pricing, and Stock tabs.
+- **Coordinated desktop self-exit + PID-awaited relaunch (`US-906`):**
+  - Added `AppUpdateLauncher.exitForRestart()` and wired `AppUpdateController` to cleanly close SQLite (`syncDatabaseProvider`) and self-exit on desktop once the updater reaches `restarting` (never leaving two windows open after an update).
+  - Passed exact `SCANDAGLIO_APP_PID` from `DesktopUpdateInstaller` into `update-scandaglio` (`scripts/install-linux.sh`, `scripts/update-scandaglio.sh`) and the detached macOS/Windows swap helpers so every OS waits for the old PID to exit (with `TERM`/`KILL` fallback, plus broadened `scandaglio` + `scandaglio_app` fallback for manual Linux CLI runs) before launching the updated app.
 - **Portrait workflow graph tree-rail connectors in How it works:**
   - Added [`mermaid_compact_rail_painters.dart`](apps/scandaglio_app/lib/features/guide/presentation/mermaid_compact_rail_painters.dart) and updated `MermaidFlowchartView`'s compact portrait layout so **AI draft**, **Ingredients**, and **Purchases** each connect directly into a continuous left-hand rail entering **Recipes (Central hub)** with accurate dashed/solid/two-way arrows (and **Pricing & profit** + **Stock & leftovers** both branch directly out of **Recipes**), instead of drawing a single ambiguous arrow beneath the bottom card.
 - **Fixed cloud account deletion (`delete-account` 500 / Postgres `42501`, `US-806`):**

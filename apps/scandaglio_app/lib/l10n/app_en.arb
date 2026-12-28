@@ -693,7 +693,7 @@
       }
     }
   },
-  "recipesMoreOptionsLabel": "More options (Q-factor %, notes)",
+  "recipesMoreOptionsLabel": "More options (target food cost %, Q-factor %, notes)",
   "@recipesMoreOptionsLabel": {
     "description": "Collapsed advanced options toggle in the recipe calculator."
   },
@@ -783,6 +783,32 @@
   "costingTopDriverBadge": "Top cost",
   "@costingTopDriverBadge": {
     "description": "Badge highlighting the most expensive ingredient line(s) in a recipe."
+  },
+  "costingEditLineTitle": "Edit ingredient & price",
+  "@costingEditLineTitle": {
+    "description": "Dialog title when tapping a single ingredient line inside the Cost & scaling tab."
+  },
+  "costingEditLineTooltip": "Edit {name}",
+  "@costingEditLineTooltip": {
+    "description": "Tooltip and semantic label on a tappable ingredient row in the Cost & scaling breakdown.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "costingEditLinePurchasePriceNote": "Changing the price also updates this ingredient's latest purchase cost (stock stays unchanged).",
+  "@costingEditLinePurchasePriceNote": {
+    "description": "Info caption shown when editing the price of an ingredient that has purchase receipts."
+  },
+  "costingEditLineBaseYieldHint": "Dose is for the base recipe ({portions}).",
+  "@costingEditLineBaseYieldHint": {
+    "description": "Helper shown under quantity in the single-ingredient editor when the recipe base yield is more than 1 portion.",
+    "placeholders": {
+      "portions": {
+        "type": "String"
+      }
+    }
   },
   "costingShareLabel": "{percent} of cost",
   "@costingShareLabel": {
