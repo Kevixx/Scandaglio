@@ -61,93 +61,140 @@ class RecipeLineEditorRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: p.border),
       ),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          _buildIngredientAutocomplete(context, l10n, p),
-          SizedBox(
-            width: 108,
-            child: TextField(
-              controller: draft.quantityController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              onChanged: (_) => onChanged(),
-              decoration: InputDecoration(labelText: l10n.recipesQuantityLabel),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final textScale = MediaQuery.textScalerOf(
+            context,
+          ).scale(1).clamp(1.0, 3.0);
+          final effectiveWidth = constraints.maxWidth / textScale;
+          final ingredientField = _buildIngredientAutocomplete(
+            context,
+            l10n,
+            p,
+          );
+          final quantityField = TextField(
+            controller: draft.quantityController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (_) => onChanged(),
+            decoration: InputDecoration(labelText: l10n.recipesQuantityLabel),
+          );
+          final unitField = AppSelectField<Unit>(
+            label: l10n.purchasesUnitLabel,
+            value: currentUnit,
+            options: [
+              for (final unit in availableUnits)
+                SelectOption(value: unit, label: localizer.unit(unit)),
+            ],
+            onChanged: (value) {
+              draft.unit = value;
+              if (matched == null &&
+                  draft.priceUnit.dimension != value.dimension) {
+                draft.priceUnit = RecipeLineDraft.defaultPriceUnitFor(
+                  value.dimension,
+                );
+              }
+              onChanged();
+            },
+          );
+          final unitPriceField = TextField(
+            controller: draft.unitPriceController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (_) => onChanged(),
+            decoration: InputDecoration(
+              labelText: l10n.recipesUnitPriceLabel(currency),
             ),
-          ),
-          SizedBox(
-            width: 96,
-            child: AppSelectField<Unit>(
-              label: l10n.purchasesUnitLabel,
-              value: currentUnit,
-              options: [
-                for (final unit in availableUnits)
-                  SelectOption(value: unit, label: localizer.unit(unit)),
+          );
+          final pricePerField = AppSelectField<Unit>(
+            label: l10n.recipesPricePerLabel,
+            value: currentPriceUnit,
+            options: [
+              for (final unit in priceUnits)
+                SelectOption(value: unit, label: localizer.unit(unit)),
+            ],
+            onChanged: (value) {
+              draft.priceUnit = value;
+              onChanged();
+            },
+          );
+          final costText = Text(
+            lineCost == null ? '—' : MoneyFormatter(locale).format(lineCost),
+            textAlign: TextAlign.end,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              color: lineCost == null ? p.inkMuted : p.accent,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          );
+          final removeButton = canRemove
+              ? IconButton(
+                  tooltip: l10n.commonRemove,
+                  onPressed: onRemove,
+                  icon: Semantics(
+                    label: l10n.commonRemove,
+                    child: const Icon(Icons.delete_outline, size: 20),
+                  ),
+                )
+              : null;
+
+          if (effectiveWidth >= 600) {
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                SizedBox(width: 215, child: ingredientField),
+                SizedBox(width: 108, child: quantityField),
+                SizedBox(width: 100, child: unitField),
+                SizedBox(width: 118, child: unitPriceField),
+                SizedBox(width: 98, child: pricePerField),
+                SizedBox(width: 72, child: costText),
+                ?removeButton,
               ],
-              onChanged: (value) {
-                draft.unit = value;
-                if (matched == null &&
-                    draft.priceUnit.dimension != value.dimension) {
-                  draft.priceUnit = RecipeLineDraft.defaultPriceUnitFor(
-                    value.dimension,
-                  );
-                }
-                onChanged();
-              },
-            ),
-          ),
-          SizedBox(
-            width: 112,
-            child: TextField(
-              controller: draft.unitPriceController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
+            );
+          }
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: ingredientField),
+                  if (removeButton != null) ...[
+                    const SizedBox(width: 4),
+                    removeButton,
+                  ],
+                ],
               ),
-              onChanged: (_) => onChanged(),
-              decoration: InputDecoration(
-                labelText: l10n.recipesUnitPriceLabel(currency),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(flex: 3, child: quantityField),
+                  const SizedBox(width: 8),
+                  Expanded(flex: 2, child: unitField),
+                ],
               ),
-            ),
-          ),
-          SizedBox(
-            width: 92,
-            child: AppSelectField<Unit>(
-              label: l10n.recipesPricePerLabel,
-              value: currentPriceUnit,
-              options: [
-                for (final unit in priceUnits)
-                  SelectOption(value: unit, label: localizer.unit(unit)),
+              const SizedBox(height: 10),
+              if (effectiveWidth < 250) ...[
+                unitPriceField,
+                const SizedBox(height: 10),
+                pricePerField,
+              ] else
+                Row(
+                  children: [
+                    Expanded(flex: 3, child: unitPriceField),
+                    const SizedBox(width: 8),
+                    Expanded(flex: 2, child: pricePerField),
+                  ],
+                ),
+              if (lineCost != null) ...[
+                const SizedBox(height: 6),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: costText,
+                ),
               ],
-              onChanged: (value) {
-                draft.priceUnit = value;
-                onChanged();
-              },
-            ),
-          ),
-          SizedBox(
-            width: 72,
-            child: Text(
-              lineCost == null ? '—' : MoneyFormatter(locale).format(lineCost),
-              textAlign: TextAlign.end,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                color: lineCost == null ? p.inkMuted : p.accent,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-          if (canRemove)
-            IconButton(
-              tooltip: l10n.commonRemove,
-              onPressed: onRemove,
-              icon: Semantics(
-                label: l10n.commonRemove,
-                child: const Icon(Icons.delete_outline, size: 20),
-              ),
-            ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -156,69 +203,66 @@ class RecipeLineEditorRow extends StatelessWidget {
     BuildContext context,
     AppLocalizations l10n,
     AppPalette p,
-  ) => SizedBox(
-    width: 215,
-    child: RawAutocomplete<Ingredient>(
-      textEditingController: draft.nameController,
-      focusNode: draft.nameFocusNode,
-      displayStringForOption: (ing) => ing.name,
-      optionsBuilder: (value) {
-        final needle = value.text.trim().toLowerCase();
-        if (needle.isEmpty) return ingredients.take(8);
-        return ingredients
-            .where((ing) => ing.name.toLowerCase().contains(needle))
-            .take(8);
-      },
-      onSelected: _selectIngredient,
-      fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) =>
-          TextField(
-            controller: controller,
-            focusNode: focusNode,
-            decoration: InputDecoration(
-              labelText: l10n.recipesIngredientNameLabel,
-            ),
-            onChanged: (text) {
-              final exact = _findByName(text);
-              if (exact != null) {
-                _selectIngredient(exact, overwriteText: false);
-              } else {
-                draft.ingredientId = null;
-                onChanged();
-              }
-            },
+  ) => RawAutocomplete<Ingredient>(
+    textEditingController: draft.nameController,
+    focusNode: draft.nameFocusNode,
+    displayStringForOption: (ing) => ing.name,
+    optionsBuilder: (value) {
+      final needle = value.text.trim().toLowerCase();
+      if (needle.isEmpty) return ingredients.take(8);
+      return ingredients
+          .where((ing) => ing.name.toLowerCase().contains(needle))
+          .take(8);
+    },
+    onSelected: _selectIngredient,
+    fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) =>
+        TextField(
+          controller: controller,
+          focusNode: focusNode,
+          decoration: InputDecoration(
+            labelText: l10n.recipesIngredientNameLabel,
           ),
-      optionsViewBuilder: (context, onSelected, options) => Align(
-        alignment: AlignmentDirectional.topStart,
-        child: Material(
-          elevation: 6,
-          color: p.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-            side: BorderSide(color: p.border),
-          ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 220, maxWidth: 240),
-            child: ListView.builder(
-              padding: const EdgeInsetsDirectional.symmetric(vertical: 4),
-              shrinkWrap: true,
-              itemCount: options.length,
-              itemBuilder: (context, index) {
-                final option = options.elementAt(index);
-                return InkWell(
-                  onTap: () => onSelected(option),
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.symmetric(
-                      horizontal: 12,
-                      vertical: 9,
-                    ),
-                    child: Text(
-                      option.name,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
+          onChanged: (text) {
+            final exact = _findByName(text);
+            if (exact != null) {
+              _selectIngredient(exact, overwriteText: false);
+            } else {
+              draft.ingredientId = null;
+              onChanged();
+            }
+          },
+        ),
+    optionsViewBuilder: (context, onSelected, options) => Align(
+      alignment: AlignmentDirectional.topStart,
+      child: Material(
+        elevation: 6,
+        color: p.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: p.border),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 220, maxWidth: 260),
+          child: ListView.builder(
+            padding: const EdgeInsetsDirectional.symmetric(vertical: 4),
+            shrinkWrap: true,
+            itemCount: options.length,
+            itemBuilder: (context, index) {
+              final option = options.elementAt(index);
+              return InkWell(
+                onTap: () => onSelected(option),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: 12,
+                    vertical: 9,
                   ),
-                );
-              },
-            ),
+                  child: Text(
+                    option.name,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),

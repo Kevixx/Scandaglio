@@ -41,6 +41,16 @@ final class FakeSignedOutSyncGateway
   }) async => const AuthFailure(AuthFailureCode.invalidCredentials);
 
   @override
+  Future<AuthFailureCode?> resetPasswordForEmail({
+    required String email,
+  }) async => AuthFailureCode.notConfigured;
+
+  @override
+  Future<AuthFailureCode?> updatePassword({
+    required String newPassword,
+  }) async => AuthFailureCode.notConfigured;
+
+  @override
   Future<void> signOut() async {}
 
   @override

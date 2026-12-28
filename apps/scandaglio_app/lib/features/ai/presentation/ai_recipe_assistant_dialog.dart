@@ -2,13 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_palette.dart';
-import 'package:scandaglio_app/features/ai/presentation/ai_settings_card.dart';
+import 'package:scandaglio_app/features/ai/presentation/ai_error_localizer.dart';
 import 'package:scandaglio_app/features/ai/providers.dart';
 import 'package:scandaglio_app/features/sync/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/money_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/quantity_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
 import 'package:scandaglio_app/shared/widgets/status_pill.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
@@ -58,35 +59,25 @@ class _AiRecipeAssistantDialogState
     final configured =
         config.isConfigured(syncConfig: syncConfig) && !needsSignIn;
 
-    final activeModel = config.effectiveModel;
-    final activeLabel = activeModel.isEmpty
-        ? localizeAiPreset(l10n, config.preset)
-        : '${localizeAiPreset(l10n, config.preset)} · $activeModel';
+    final isCompact = MediaQuery.sizeOf(context).width < 560;
+    final horizontalPad = isCompact ? 16.0 : 20.0;
 
     return AlertDialog(
-      titlePadding: const EdgeInsetsDirectional.fromSTEB(20, 16, 12, 8),
-      contentPadding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 12),
+      titlePadding: EdgeInsetsDirectional.fromSTEB(horizontalPad, 16, 12, 8),
+      contentPadding: EdgeInsetsDirectional.fromSTEB(
+        horizontalPad,
+        8,
+        horizontalPad,
+        12,
+      ),
       title: Row(
         children: [
           Icon(Icons.auto_awesome_outlined, size: 20, color: p.accent),
           const SizedBox(width: 8),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.aiChatTitle,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                Text(
-                  activeLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: p.inkMuted),
-                ),
-              ],
+            child: Text(
+              l10n.aiChatTitle,
+              style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
           if (chat.messages.isNotEmpty)
@@ -97,14 +88,6 @@ class _AiRecipeAssistantDialogState
                   ? null
                   : () => ref.read(aiRecipeChatProvider.notifier).clear(),
             ),
-          IconButton(
-            tooltip: l10n.aiChatConfigureTooltip,
-            icon: const Icon(Icons.tune_outlined, size: 20),
-            onPressed: () {
-              Navigator.of(context).pop();
-              context.go('/settings');
-            },
-          ),
           IconButton(
             tooltip: l10n.commonCancel,
             icon: const Icon(Icons.close_rounded, size: 20),
@@ -121,7 +104,6 @@ class _AiRecipeAssistantDialogState
             if (needsSignIn)
               _buildSetupBanner(
                 context,
-                l10n,
                 p,
                 message: l10n.aiChatSignInBanner,
                 actionLabel: l10n.aiChatSignInButton,
@@ -129,10 +111,8 @@ class _AiRecipeAssistantDialogState
             else if (!configured)
               _buildSetupBanner(
                 context,
-                l10n,
                 p,
                 message: l10n.aiChatSetupBanner,
-                actionLabel: l10n.aiChatOpenSettingsButton,
               ),
             Expanded(
               child: chat.messages.isEmpty
@@ -206,10 +186,9 @@ class _AiRecipeAssistantDialogState
 
   Widget _buildSetupBanner(
     BuildContext context,
-    AppLocalizations l10n,
     AppPalette p, {
     required String message,
-    required String actionLabel,
+    String? actionLabel,
   }) => Container(
     margin: const EdgeInsetsDirectional.only(bottom: 10),
     padding: const EdgeInsetsDirectional.all(12),
@@ -228,13 +207,14 @@ class _AiRecipeAssistantDialogState
           message,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(color: p.ink),
         ),
-        OutlinedButton(
-          onPressed: () {
-            Navigator.of(context).pop();
-            context.go('/settings');
-          },
-          child: Text(actionLabel),
-        ),
+        if (actionLabel != null)
+          OutlinedButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              context.go('/settings');
+            },
+            child: Text(actionLabel),
+          ),
       ],
     ),
   );
@@ -443,26 +423,25 @@ class _DraftPreviewCard extends StatelessWidget {
           for (final line in draft.lines)
             Padding(
               padding: const EdgeInsetsDirectional.only(bottom: 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${qtyFmt.format(line.quantity)} ${line.ingredientName}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: p.ink,
-                      ),
-                    ),
+              child: ResponsiveHeader(
+                stackBelow: 240,
+                verticalGap: 2,
+                leading: Text(
+                  '${qtyFmt.format(line.quantity)} ${line.ingredientName}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: p.ink,
                   ),
-                  if (line.unitPrice != null && line.priceUnit != null)
-                    Text(
-                      '${moneyFmt.format(line.unitPrice!)}/'
-                      '${localizer.unit(line.priceUnit!)}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: p.inkMuted,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                ],
+                ),
+                trailing: (line.unitPrice != null && line.priceUnit != null)
+                    ? Text(
+                        '${moneyFmt.format(line.unitPrice!)}/'
+                        '${localizer.unit(line.priceUnit!)}',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: p.inkMuted,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      )
+                    : null,
               ),
             ),
           const SizedBox(height: 10),

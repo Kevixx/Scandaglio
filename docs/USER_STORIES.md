@@ -138,6 +138,7 @@ Persona: **Chef/Owner** — runs a restaurant kitchen, buys groceries, writes re
 | US-804 | As an owner, I want to invite staff with roles (owner, chef, viewer).                                                                                | LATER    | ⬜     |
 | US-805 | As an owner, I want multiple workspaces (several restaurants).                                                                                       | LATER    | ⬜     |
 | US-806 | As a user, I want to safely reset my local device database and/or permanently delete my Supabase cloud account and cloud workspaces from Settings.   | NEXT     | ✅     |
+| US-807 | As a user, I want to reset a forgotten password via email (completing the reset on our hosted web page) and change my password while signed in.      | NEXT     | ✅     |
 
 ## E9 — Platforms & distribution
 

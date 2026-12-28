@@ -25,7 +25,11 @@ final class _FakeGateway implements CloudAuthGateway, RemoteSyncGateway {
   bool requireEmailConfirmation;
   bool offline = false;
   AuthFailureCode? deleteAccountError;
+  AuthFailureCode? resetPasswordError;
+  AuthFailureCode? updatePasswordError;
   int deleteAccountCalls = 0;
+  final List<String> resetPasswordEmails = [];
+  final List<String> updatedPasswords = [];
   final List<Map<String, Object?>> cloudWorkspaces;
   final SyncPayload pullPayload;
   final List<SyncPayload> pushedPayloads = [];
@@ -68,6 +72,22 @@ final class _FakeGateway implements CloudAuthGateway, RemoteSyncGateway {
       return AuthConfirmationRequired(email);
     }
     return signIn(email: email, password: password);
+  }
+
+  @override
+  Future<AuthFailureCode?> resetPasswordForEmail({
+    required String email,
+  }) async {
+    resetPasswordEmails.add(email);
+    return resetPasswordError;
+  }
+
+  @override
+  Future<AuthFailureCode?> updatePassword({
+    required String newPassword,
+  }) async {
+    updatedPasswords.add(newPassword);
+    return updatePasswordError;
   }
 
   @override
@@ -684,6 +704,188 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
         await db.close();
+      },
+    );
+
+    testWidgets(
+      'supports Forgot password email reset when signed out and Change '
+      'password when signed in (US-807)',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final db = ScandaglioDatabase(
+          DatabaseConnection(NativeDatabase.memory()),
+        );
+        final gateway = _FakeGateway();
+        try {
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                databaseProvider.overrideWithValue(db),
+                syncDatabaseProvider.overrideWithValue(db),
+                clockProvider.overrideWithValue(
+                  FakeClock(DateTime.utc(2026, 12, 28, 12)),
+                ),
+                idGeneratorProvider.overrideWithValue(
+                  SequentialIdGenerator(prefix: 'pw'),
+                ),
+                initialPreferencesProvider.overrideWithValue(
+                  const AppPreferences(locale: Locale('en')),
+                ),
+                preferencesStoreProvider.overrideWithValue(
+                  InMemoryPreferencesStore(),
+                ),
+                releaseFeedReaderProvider.overrideWithValue(
+                  FakeReleaseFeedReader(),
+                ),
+                initialSyncConfigProvider.overrideWithValue(
+                  const SyncConfig(
+                    url: 'https://demo.supabase.co',
+                    publishableKey: 'sb_publishable_demo',
+                  ),
+                ),
+                syncConfigStoreProvider.overrideWithValue(
+                  InMemorySyncConfigStore(),
+                ),
+                authSessionStoreProvider.overrideWithValue(
+                  InMemoryAuthSessionStore(),
+                ),
+                syncClientFactoryProvider.overrideWithValue(
+                  (_, _) => (auth: gateway, remote: gateway),
+                ),
+              ],
+              child: const ScandaglioApp(initialLocation: '/settings'),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final settingsScrollable = find
+              .descendant(
+                of: find.byType(ListView).last,
+                matching: find.byType(Scrollable),
+              )
+              .first;
+
+          await tester.scrollUntilVisible(
+            find.text('Forgot password?'),
+            300,
+            scrollable: settingsScrollable,
+          );
+          await tester.pumpAndSettle();
+
+          // Pre-fill email in login card -> dialog picks it up automatically.
+          await tester.enterText(
+            find.widgetWithText(TextField, 'Email'),
+            'chef@osteria.it',
+          );
+          await tester.tap(find.text('Forgot password?'));
+          await tester.pumpAndSettle();
+          expect(find.text('Reset your password'), findsOneWidget);
+
+          // Rate-limited response displays localized error inside dialog.
+          gateway.resetPasswordError = AuthFailureCode.rateLimited;
+          await tester.tap(find.text('Send reset link'));
+          await tester.pumpAndSettle();
+          expect(
+            find.textContaining('wait a minute'),
+            findsOneWidget,
+          );
+
+          // Successful send closes dialog and shows confirmation notice.
+          gateway.resetPasswordError = null;
+          await tester.tap(find.text('Send reset link'));
+          await tester.pumpAndSettle();
+          expect(gateway.resetPasswordEmails, [
+            'chef@osteria.it',
+            'chef@osteria.it',
+          ]);
+          expect(
+            find.textContaining('password reset link is on its way'),
+            findsOneWidget,
+          );
+
+          // Sign in and verify Change password dialog validations & success.
+          await tester.enterText(
+            find.widgetWithText(TextField, 'Password'),
+            'oldpass123',
+          );
+          await tester.ensureVisible(
+            find.widgetWithText(FilledButton, 'Sign in'),
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+          await tester.pumpAndSettle();
+
+          expect(gateway.currentUser?.email, 'chef@osteria.it');
+          await tester.scrollUntilVisible(
+            find.text('Change password'),
+            -200,
+            scrollable: settingsScrollable,
+          );
+          await tester.pumpAndSettle();
+          expect(find.text('Signed in as chef@osteria.it'), findsOneWidget);
+          await tester.tap(find.text('Change password'));
+          await tester.pumpAndSettle();
+
+          // Rejects mismatched passwords locally.
+          await tester.enterText(
+            find.widgetWithText(TextField, 'New password'),
+            'newpass123',
+          );
+          await tester.enterText(
+            find.widgetWithText(TextField, 'Confirm new password'),
+            'different123',
+          );
+          await tester.tap(
+            find.descendant(
+              of: find.byType(AlertDialog),
+              matching: find.widgetWithText(FilledButton, 'Save'),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.text('Passwords do not match.'), findsOneWidget);
+
+          // Handles Supabase same_password rejection cleanly.
+          await tester.enterText(
+            find.widgetWithText(TextField, 'Confirm new password'),
+            'newpass123',
+          );
+          gateway.updatePasswordError = AuthFailureCode.samePassword;
+          await tester.tap(
+            find.descendant(
+              of: find.byType(AlertDialog),
+              matching: find.widgetWithText(FilledButton, 'Save'),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.textContaining('different from your current one'),
+            findsOneWidget,
+          );
+
+          // Succeeds cleanly and shows localized snackbar.
+          gateway.updatePasswordError = null;
+          await tester.tap(
+            find.descendant(
+              of: find.byType(AlertDialog),
+              matching: find.widgetWithText(FilledButton, 'Save'),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(gateway.updatedPasswords, ['newpass123', 'newpass123']);
+          expect(find.text('Password updated.'), findsOneWidget);
+
+          // Sign out before closing DB so Drift table watchers stop cleanly.
+          await tester.tap(find.text('Sign out'));
+          await tester.pumpAndSettle();
+        } finally {
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pumpAndSettle();
+          await db.close();
+        }
       },
     );
   });

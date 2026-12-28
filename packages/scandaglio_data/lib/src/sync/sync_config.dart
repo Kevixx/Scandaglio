@@ -26,6 +26,7 @@ final class SyncConfig {
     required this.url,
     required this.publishableKey,
     this.environment = SyncEnvironment.prod,
+    this.emailRedirectUrl = defaultEmailRedirectUrl,
   });
 
   /// Reads compile-time `--dart-define` / `.env` values.
@@ -46,6 +47,7 @@ final class SyncConfig {
     const prodKey = String.fromEnvironment('SUPABASE_PROD_PUBLISHABLE_KEY');
     const localUrl = String.fromEnvironment('SUPABASE_LOCAL_URL');
     const localKey = String.fromEnvironment('SUPABASE_LOCAL_PUBLISHABLE_KEY');
+    const authRedirectUrl = String.fromEnvironment('AUTH_REDIRECT_URL');
 
     return SyncConfig.resolve(
       rawEnvironment: rawEnv,
@@ -55,6 +57,7 @@ final class SyncConfig {
       prodKey: prodKey,
       localUrl: localUrl,
       localKey: localKey,
+      emailRedirectUrl: authRedirectUrl,
     );
   }
 
@@ -68,6 +71,7 @@ final class SyncConfig {
     String? prodKey,
     String? localUrl,
     String? localKey,
+    String? emailRedirectUrl,
   }) {
     final env = parseEnvironment(rawEnvironment);
     final dUrl = (directUrl ?? '').trim();
@@ -76,6 +80,10 @@ final class SyncConfig {
     final pKey = (prodKey ?? '').trim();
     final lUrl = (localUrl ?? '').trim();
     final lKey = (localKey ?? '').trim();
+    final rawRedirect = (emailRedirectUrl ?? '').trim();
+    final redirect = rawRedirect.isNotEmpty
+        ? rawRedirect
+        : defaultEmailRedirectUrl;
 
     switch (env) {
       case SyncEnvironment.offline:
@@ -83,17 +91,20 @@ final class SyncConfig {
           url: '',
           publishableKey: '',
           environment: SyncEnvironment.offline,
+          emailRedirectUrl: null,
         );
       case SyncEnvironment.local:
         return SyncConfig(
           url: lUrl.isNotEmpty ? lUrl : dUrl,
           publishableKey: lKey.isNotEmpty ? lKey : dKey,
           environment: SyncEnvironment.local,
+          emailRedirectUrl: redirect,
         );
       case SyncEnvironment.prod:
         return SyncConfig(
           url: dUrl.isNotEmpty ? dUrl : pUrl,
           publishableKey: dKey.isNotEmpty ? dKey : pKey,
+          emailRedirectUrl: redirect,
         );
     }
   }
@@ -113,6 +124,10 @@ final class SyncConfig {
         _ => SyncEnvironment.prod,
       };
 
+  /// Default hosted landing page for Supabase Auth confirmation links.
+  static const String defaultEmailRedirectUrl =
+      'https://kevixx.github.io/Scandaglio/';
+
   /// Empty unconfigured placeholder.
   static const SyncConfig empty = SyncConfig(url: '', publishableKey: '');
 
@@ -124,6 +139,9 @@ final class SyncConfig {
 
   /// Active target environment (`prod`, `local`, or `offline`).
   final SyncEnvironment environment;
+
+  /// Redirect URL passed to Supabase Auth for confirmation emails.
+  final String? emailRedirectUrl;
 
   /// Whether cloud sync was explicitly disabled via `SCANDAGLIO_ENV=offline`.
   bool get isOfflineOnly => environment == SyncEnvironment.offline;
@@ -148,10 +166,12 @@ final class SyncConfig {
       other is SyncConfig &&
       other.url == url &&
       other.publishableKey == publishableKey &&
-      other.environment == environment;
+      other.environment == environment &&
+      other.emailRedirectUrl == emailRedirectUrl;
 
   @override
-  int get hashCode => Object.hash(url, publishableKey, environment);
+  int get hashCode =>
+      Object.hash(url, publishableKey, environment, emailRedirectUrl);
 }
 
 /// Persistence port for optional runtime [SyncConfig] overrides.

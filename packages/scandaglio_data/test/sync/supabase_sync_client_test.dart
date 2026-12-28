@@ -12,6 +12,7 @@ final class _StubSupabaseServer {
 
   final HttpServer _server;
   final List<String> recordedRequests = [];
+  String? lastAuthRedirectTo;
 
   int? forceAuthStatus;
   Map<String, Object?>? forceAuthBody;
@@ -64,6 +65,7 @@ final class _StubSupabaseServer {
     String path,
     String bodyText,
   ) async {
+    lastAuthRedirectTo = req.uri.queryParameters['redirect_to'];
     req.response.headers.contentType = ContentType.json;
     if (forceAuthStatus != null) {
       req.response.statusCode = forceAuthStatus!;
@@ -74,6 +76,30 @@ final class _StubSupabaseServer {
 
     if (path.endsWith('/logout')) {
       req.response.statusCode = 204;
+      await req.response.close();
+      return;
+    }
+
+    if (path.endsWith('/recover')) {
+      req.response.statusCode = 200;
+      req.response.write('{}');
+      await req.response.close();
+      return;
+    }
+
+    if (path.endsWith('/user') && req.method == 'PUT') {
+      req.response.statusCode = 200;
+      req.response.write(
+        jsonEncode({
+          'id': 'user-1',
+          'aud': 'authenticated',
+          'role': 'authenticated',
+          'email': 'chef@osteria.it',
+          'app_metadata': <String, Object?>{},
+          'user_metadata': <String, Object?>{},
+          'created_at': '2026-12-24T10:00:00Z',
+        }),
+      );
       await req.response.close();
       return;
     }
@@ -305,12 +331,13 @@ void main() {
 
     test('signUp handles immediate session, email confirmation, and duplicate '
         'account responses', () async {
-      // 1. Immediate session
+      // 1. Immediate session — passes hosted confirmation landing page URL.
       final direct = await client.signUp(
         email: 'new@osteria.it',
         password: 'password123',
       );
       expect(direct, isA<AuthSignedIn>());
+      expect(server.lastAuthRedirectTo, SyncConfig.defaultEmailRedirectUrl);
 
       // 2. Email confirmation required (no session, non-empty identities)
       server
@@ -362,6 +389,64 @@ void main() {
           'code',
           AuthFailureCode.userAlreadyExists,
         ),
+      );
+    });
+
+    test('resetPasswordForEmail sends redirect_to and maps rate limits, and '
+        'updatePassword updates signed-in credentials', () async {
+      // 1. Blank email fails locally without network call.
+      expect(
+        await client.resetPasswordForEmail(email: '   '),
+        AuthFailureCode.invalidEmail,
+      );
+
+      // 2. Valid recovery email posts to /auth/v1/recover with redirect_to.
+      expect(
+        await client.resetPasswordForEmail(email: 'chef@osteria.it'),
+        isNull,
+      );
+      expect(server.recordedRequests, contains('POST /auth/v1/recover'));
+      expect(server.lastAuthRedirectTo, SyncConfig.defaultEmailRedirectUrl);
+
+      // 3. Rate-limited recovery maps cleanly.
+      server
+        ..forceAuthStatus = 429
+        ..forceAuthBody = {
+          'error_code': 'over_email_send_rate_limit',
+          'msg': 'For security purposes, you can only request this after 60s',
+        };
+      expect(
+        await client.resetPasswordForEmail(email: 'chef@osteria.it'),
+        AuthFailureCode.rateLimited,
+      );
+
+      // 4. updatePassword requires an active session.
+      server
+        ..forceAuthStatus = null
+        ..forceAuthBody = null;
+      expect(
+        await client.updatePassword(newPassword: 'new-secret-123'),
+        AuthFailureCode.invalidCredentials,
+      );
+
+      // 5. Once signed in, updatePassword calls PUT /auth/v1/user.
+      await client.signIn(email: 'chef@osteria.it', password: 'secret');
+      expect(
+        await client.updatePassword(newPassword: 'new-secret-123'),
+        isNull,
+      );
+      expect(server.recordedRequests, contains('PUT /auth/v1/user'));
+
+      // 6. Same-password rejection maps cleanly.
+      server
+        ..forceAuthStatus = 422
+        ..forceAuthBody = {
+          'error_code': 'same_password',
+          'msg': 'New password should be different from the old password',
+        };
+      expect(
+        await client.updatePassword(newPassword: 'new-secret-123'),
+        AuthFailureCode.samePassword,
       );
     });
 

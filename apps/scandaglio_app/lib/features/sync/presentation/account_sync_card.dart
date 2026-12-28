@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_palette.dart';
+import 'package:scandaglio_app/features/sync/presentation/password_dialogs.dart';
 import 'package:scandaglio_app/features/sync/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/date_formatter.dart';
@@ -136,6 +137,11 @@ class _AccountSyncCardState extends ConsumerState<AccountSyncCard> {
               ),
             ),
             OutlinedButton.icon(
+              onPressed: syncing ? null : _changePassword,
+              icon: const Icon(Icons.key_outlined, size: 18),
+              label: Text(l10n.syncChangePasswordButton),
+            ),
+            OutlinedButton.icon(
               onPressed: syncing ? null : _signOut,
               icon: const Icon(Icons.logout_rounded, size: 18),
               label: Text(l10n.syncSignOutButton),
@@ -163,11 +169,25 @@ class _AccountSyncCardState extends ConsumerState<AccountSyncCard> {
           segments: [
             ButtonSegment(
               value: _AuthMode.signIn,
-              label: Text(l10n.syncModeSignIn),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  l10n.syncModeSignIn,
+                  maxLines: 1,
+                  softWrap: false,
+                ),
+              ),
             ),
             ButtonSegment(
               value: _AuthMode.signUp,
-              label: Text(l10n.syncModeSignUp),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  l10n.syncModeSignUp,
+                  maxLines: 1,
+                  softWrap: false,
+                ),
+              ),
             ),
           ],
           selected: {_mode},
@@ -224,22 +244,32 @@ class _AccountSyncCardState extends ConsumerState<AccountSyncCard> {
           ),
         ),
         const SizedBox(height: 14),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: FilledButton(
-            onPressed: _submitting ? null : _submitAuth,
-            child: _submitting
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(
-                    _mode == _AuthMode.signIn
-                        ? l10n.syncSignInButton
-                        : l10n.syncSignUpButton,
-                  ),
-          ),
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            FilledButton(
+              onPressed: _submitting ? null : _submitAuth,
+              child: _submitting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(
+                      _mode == _AuthMode.signIn
+                          ? l10n.syncSignInButton
+                          : l10n.syncSignUpButton,
+                    ),
+            ),
+            if (_mode == _AuthMode.signIn)
+              TextButton(
+                onPressed: _submitting ? null : _openForgotPassword,
+                child: Text(l10n.syncForgotPasswordButton),
+              ),
+          ],
         ),
       ],
     );
@@ -283,9 +313,32 @@ class _AccountSyncCardState extends ConsumerState<AccountSyncCard> {
       case AuthFailure(:final code):
         setState(() {
           _submitting = false;
-          _errorMessage = _localizeAuthFailure(l10n, code);
+          _errorMessage = localizeAuthFailure(l10n, code);
         });
     }
+  }
+
+  Future<void> _openForgotPassword() async {
+    final l10n = AppLocalizations.of(context)!; // App always installs l10n.
+    final sentEmail = await showForgotPasswordDialog(
+      context,
+      initialEmail: _emailController.text.trim(),
+    );
+    if (!mounted || sentEmail == null) return;
+    _emailController.text = sentEmail;
+    setState(() {
+      _errorMessage = null;
+      _infoMessage = l10n.syncResetEmailSentNotice(sentEmail);
+    });
+  }
+
+  Future<void> _changePassword() async {
+    final l10n = AppLocalizations.of(context)!; // App always installs l10n.
+    final updated = await showChangePasswordDialog(context);
+    if (!mounted || updated != true) return;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(l10n.syncPasswordUpdatedSnack)));
   }
 
   Future<void> _syncNow() async {
@@ -305,18 +358,6 @@ class _AccountSyncCardState extends ConsumerState<AccountSyncCard> {
       ..clearSnackBars()
       ..showSnackBar(SnackBar(content: Text(l10n.syncSignedOutSnack)));
   }
-
-  String _localizeAuthFailure(AppLocalizations l10n, AuthFailureCode code) =>
-      switch (code) {
-        AuthFailureCode.invalidCredentials => l10n.syncAuthInvalidCredentials,
-        AuthFailureCode.emailNotConfirmed => l10n.syncAuthEmailNotConfirmed,
-        AuthFailureCode.userAlreadyExists => l10n.syncAuthUserAlreadyExists,
-        AuthFailureCode.weakPassword => l10n.syncAuthWeakPassword,
-        AuthFailureCode.invalidEmail => l10n.syncAuthInvalidEmail,
-        AuthFailureCode.network => l10n.syncAuthNetworkError,
-        AuthFailureCode.notConfigured => l10n.syncAuthNotConfigured,
-        AuthFailureCode.unknown => l10n.syncAuthUnknownError,
-      };
 }
 
 class _SyncStatusPill extends StatelessWidget {

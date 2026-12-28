@@ -1221,6 +1221,30 @@ abstract class AppLocalizations {
   /// **'Analyze your menu price'**
   String get pricingAnalyzerTitle;
 
+  /// Title of the unified interconnected menu price and food cost % calculator card.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu price & food cost'**
+  String get pricingCalculatorTitle;
+
+  /// Helper text explaining that menu price and food cost % are linked bidirectionally.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust either the menu price or the food cost % — the other updates live.'**
+  String get pricingCalculatorSubtitle;
+
+  /// Input field label for adjusting the dish food cost percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Food cost (%)'**
+  String get pricingFoodCostFieldLabel;
+
+  /// Tooltip on the bidirectional link icon between Menu price and Food cost %.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu price and food cost % stay linked live'**
+  String get pricingLinkedTooltip;
+
   /// Input field for testing or saving a menu selling price.
   ///
   /// In en, this message translates to:
@@ -2157,11 +2181,23 @@ abstract class AppLocalizations {
   /// **'Password is too short — use at least 6 characters.'**
   String get syncAuthWeakPassword;
 
+  /// Error shown when a user tries to update their password to the same password.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password different from your current one.'**
+  String get syncAuthSamePassword;
+
   /// Error shown when the email format is invalid.
   ///
   /// In en, this message translates to:
   /// **'Enter a valid email address.'**
   String get syncAuthInvalidEmail;
+
+  /// Error shown when Supabase rate-limits confirmation or password reset emails.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a minute before requesting another email.'**
+  String get syncAuthRateLimited;
 
   /// Error shown when authentication fails due to no internet connectivity.
   ///
@@ -2192,6 +2228,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter both email and password.'**
   String get syncEmailPasswordRequired;
+
+  /// Button below sign-in form opening the password reset dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get syncForgotPasswordButton;
+
+  /// Title of the Forgot password dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get syncForgotPasswordDialogTitle;
+
+  /// Explanation inside the Forgot password dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your account email and we\'ll send you a reset link. Open the link from your inbox to choose a new password, then return here to sign in.'**
+  String get syncForgotPasswordDialogBody;
+
+  /// Confirm button sending the password reset email.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get syncForgotPasswordSendButton;
+
+  /// Notice shown after requesting a password reset email.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for {email}, a password reset link is on its way. Open it to set a new password, then sign in.'**
+  String syncResetEmailSentNotice(String email);
+
+  /// Button shown when signed in to update the account password.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get syncChangePasswordButton;
+
+  /// Title of the Change password dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get syncChangePasswordDialogTitle;
+
+  /// Input label for the new password.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get syncNewPasswordLabel;
+
+  /// Input label for confirming the new password.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get syncConfirmPasswordLabel;
+
+  /// Validation error when new password and confirmation do not match.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get syncPasswordMismatchError;
+
+  /// Snackbar shown after successfully changing the password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated.'**
+  String get syncPasswordUpdatedSnack;
 
   /// Short single-word label for the Guide tab in the phone bottom navigation bar.
   ///
@@ -2340,7 +2442,7 @@ abstract class AppLocalizations {
   /// Short platform hint shown in Settings on Linux.
   ///
   /// In en, this message translates to:
-  /// **'Open the release notes or run the command below inside your Scandaglio folder to rebuild and update.'**
+  /// **'Runs update-scandaglio in the background to rebuild and reopen Scandaglio, or run the command below from any terminal.'**
   String get updateHintLinux;
 
   /// Fallback platform hint shown in Settings on other platforms.
@@ -2390,6 +2492,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI draft'**
   String get recipesAiDraftButton;
+
+  /// Compact label for the AI recipe draft button on narrow phone screens.
+  ///
+  /// In en, this message translates to:
+  /// **'AI'**
+  String get recipesAiShortButton;
 
   /// Settings card title for configuring the AI recipe assistant endpoint.
   ///
@@ -2616,7 +2724,7 @@ abstract class AppLocalizations {
   /// Notice shown inside the AI chat dialog when built-in Scandaglio Cloud AI is active while signed out.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to your Scandaglio account in Settings to use built-in Cloud AI (no API key needed), or pick your own provider.'**
+  /// **'Sign in to your Scandaglio account in Settings to use the AI recipe assistant.'**
   String get aiChatSignInBanner;
 
   /// Button opening Settings to sign in for built-in Cloud AI.
@@ -2628,7 +2736,7 @@ abstract class AppLocalizations {
   /// Notice shown inside the AI chat dialog when no endpoint is configured yet.
   ///
   /// In en, this message translates to:
-  /// **'Choose a free model or local Ollama in Settings to start drafting recipes.'**
+  /// **'AI recipe drafting requires an active Scandaglio Cloud connection.'**
   String get aiChatSetupBanner;
 
   /// Button opening Settings from the AI chat setup banner.
@@ -2700,7 +2808,7 @@ abstract class AppLocalizations {
   /// Error when trying to use AI before configuring an endpoint.
   ///
   /// In en, this message translates to:
-  /// **'Configure an AI provider, model, and API key (or Ollama) in Settings first.'**
+  /// **'AI recipe assistant is not available in offline-only builds.'**
   String get aiErrorNotConfigured;
 
   /// Error when Scandaglio Cloud AI is chosen while signed out.

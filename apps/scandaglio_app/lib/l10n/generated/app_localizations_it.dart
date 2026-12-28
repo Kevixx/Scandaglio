@@ -724,6 +724,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pricingAnalyzerTitle => 'Analizza il tuo prezzo di menu';
 
   @override
+  String get pricingCalculatorTitle => 'Prezzo di menu e food cost';
+
+  @override
+  String get pricingCalculatorSubtitle =>
+      'Modifica il prezzo di menu oppure il food cost %: l\'altro si aggiorna in tempo reale.';
+
+  @override
+  String get pricingFoodCostFieldLabel => 'Food cost (%)';
+
+  @override
+  String get pricingLinkedTooltip =>
+      'Prezzo di menu e food cost % si aggiornano insieme';
+
+  @override
   String pricingMenuPriceInputLabel(Object currency) {
     return 'Prezzo di menu IVA incl. ($currency)';
   }
@@ -1272,7 +1286,15 @@ class AppLocalizationsIt extends AppLocalizations {
       'Password troppo corta — usa almeno 6 caratteri.';
 
   @override
+  String get syncAuthSamePassword =>
+      'Scegli una password diversa da quella attuale.';
+
+  @override
   String get syncAuthInvalidEmail => 'Inserisci un indirizzo email valido.';
+
+  @override
+  String get syncAuthRateLimited =>
+      'Attendi un minuto prima di richiedere un\'altra email.';
 
   @override
   String get syncAuthNetworkError =>
@@ -1292,6 +1314,42 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get syncEmailPasswordRequired => 'Inserisci sia email che password.';
+
+  @override
+  String get syncForgotPasswordButton => 'Password dimenticata?';
+
+  @override
+  String get syncForgotPasswordDialogTitle => 'Reimposta la password';
+
+  @override
+  String get syncForgotPasswordDialogBody =>
+      'Inserisci l\'email del tuo account per ricevere il link di recupero. Apri il link dalla tua casella per scegliere una nuova password, poi torna qui per accedere.';
+
+  @override
+  String get syncForgotPasswordSendButton => 'Invia link di recupero';
+
+  @override
+  String syncResetEmailSentNotice(String email) {
+    return 'Se esiste un account per $email, abbiamo inviato il link di recupero. Aprilo per impostare una nuova password, poi accedi.';
+  }
+
+  @override
+  String get syncChangePasswordButton => 'Cambia password';
+
+  @override
+  String get syncChangePasswordDialogTitle => 'Cambia password';
+
+  @override
+  String get syncNewPasswordLabel => 'Nuova password';
+
+  @override
+  String get syncConfirmPasswordLabel => 'Conferma nuova password';
+
+  @override
+  String get syncPasswordMismatchError => 'Le password non coincidono.';
+
+  @override
+  String get syncPasswordUpdatedSnack => 'Password aggiornata.';
 
   @override
   String get navGuideShort => 'Guida';
@@ -1381,7 +1439,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get updateHintLinux =>
-      'Apri le note di rilascio oppure esegui il comando qui sotto nella cartella di Scandaglio per aggiornare.';
+      'Avvia update-scandaglio in background per ricompilare e riaprire Scandaglio, oppure esegui il comando qui sotto da qualsiasi terminale.';
 
   @override
   String get updateHintGeneric => 'Scarica l\'ultima versione da GitHub.';
@@ -1411,6 +1469,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get recipesAiDraftButton => 'Bozza AI';
+
+  @override
+  String get recipesAiShortButton => 'AI';
 
   @override
   String get aiSettingsTitle => 'Assistente ricette AI';
@@ -1539,14 +1600,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aiChatSignInBanner =>
-      'Accedi al tuo account Scandaglio nelle Impostazioni per usare l\'IA Cloud integrata (senza chiave API), oppure scegli un altro provider.';
+      'Accedi al tuo account Scandaglio nelle Impostazioni per usare l\'assistente ricette AI.';
 
   @override
   String get aiChatSignInButton => 'Accedi';
 
   @override
   String get aiChatSetupBanner =>
-      'Scegli un modello gratuito o Ollama locale nelle Impostazioni per iniziare.';
+      'La creazione di ricette con AI richiede una connessione attiva a Scandaglio Cloud.';
 
   @override
   String get aiChatOpenSettingsButton => 'Configura';
@@ -1586,7 +1647,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aiErrorNotConfigured =>
-      'Configura prima un provider AI, un modello e una chiave API (o Ollama) nelle Impostazioni.';
+      'L\'assistente ricette AI non è disponibile nelle build solo offline.';
 
   @override
   String get aiErrorAuthRequired =>

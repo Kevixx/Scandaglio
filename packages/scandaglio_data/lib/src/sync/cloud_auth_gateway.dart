@@ -127,6 +127,16 @@ abstract interface class CloudAuthGateway {
     required String password,
   });
 
+  /// Sends a password-recovery email pointing to the configured reset page.
+  ///
+  /// Returns `null` on success or an [AuthFailureCode] on failure.
+  Future<AuthFailureCode?> resetPasswordForEmail({required String email});
+
+  /// Updates the signed-in user's password.
+  ///
+  /// Returns `null` on success or an [AuthFailureCode] on failure.
+  Future<AuthFailureCode?> updatePassword({required String newPassword});
+
   /// Signs out locally and revokes the active session if reachable.
   Future<void> signOut();
 

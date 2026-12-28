@@ -24,14 +24,15 @@ class EmptyStateView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final p = AppPalette.of(context);
+    final isCompact = MediaQuery.sizeOf(context).width < 480;
 
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsetsDirectional.all(24),
+        padding: EdgeInsetsDirectional.all(isCompact ? 16 : 24),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: Container(
-            padding: const EdgeInsetsDirectional.all(28),
+            padding: EdgeInsetsDirectional.all(isCompact ? 20 : 28),
             decoration: BoxDecoration(
               color: p.surface,
               borderRadius: BorderRadius.circular(18),

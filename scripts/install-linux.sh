@@ -9,12 +9,15 @@ set -euo pipefail
 #   ./scripts/install-linux.sh offline     # builds offline-only release
 #   ./scripts/install-linux.sh --uninstall # removes installed files (keeps DB)
 
+export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
+
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 APP_DIR="$ROOT_DIR/apps/scandaglio_app"
 ENV_FILE="$ROOT_DIR/.env"
 
 INSTALL_DIR="$HOME/.local/opt/scandaglio"
 BIN_LINK="$HOME/.local/bin/scandaglio"
+UPDATE_BIN="$HOME/.local/bin/update-scandaglio"
 DESKTOP_DIR="$HOME/.local/share/applications"
 DESKTOP_FILE="$DESKTOP_DIR/com.scandaglio.scandaglio_app.desktop"
 ICON_THEME_DIR="$HOME/.local/share/icons/hicolor"
@@ -32,7 +35,7 @@ refresh_desktop_caches() {
 
 if [[ "${1:-}" == "--uninstall" ]]; then
   rm -rf "$INSTALL_DIR"
-  rm -f "$BIN_LINK" "$DESKTOP_FILE" "$ICON_PNG" "$ICON_SVG"
+  rm -f "$BIN_LINK" "$UPDATE_BIN" "$DESKTOP_FILE" "$ICON_PNG" "$ICON_SVG"
   refresh_desktop_caches
   echo "Uninstalled Scandaglio from ~/.local/ (local data in ~/.local/share/com.scandaglio.scandaglio_app/ was preserved)."
   exit 0
@@ -95,6 +98,63 @@ mv "$STAGE_DIR" "$INSTALL_DIR"
 
 ln -sf "$INSTALL_DIR/scandaglio_app" "$BIN_LINK"
 
+# Install a global `update-scandaglio` helper (atomic swap so running it can
+# safely update itself) that works from any directory and supports `--relaunch`.
+QUOTED_ROOT="$(printf '%q' "$ROOT_DIR")"
+QUOTED_MODE="$(printf '%q' "$MODE")"
+UPDATE_TMP="${UPDATE_BIN}.tmp.$$"
+cat <<EOF > "$UPDATE_TMP"
+#!/usr/bin/env bash
+set -euo pipefail
+
+export PATH="\$HOME/.local/share/mise/shims:\$HOME/.local/bin:\$PATH"
+REPO_DIR=$QUOTED_ROOT
+DEFAULT_MODE=$QUOTED_MODE
+
+RELAUNCH=false
+MODE="\$DEFAULT_MODE"
+for arg in "\$@"; do
+  case "\$arg" in
+    --relaunch) RELAUNCH=true ;;
+    prod|local|offline) MODE="\$arg" ;;
+    *)
+      echo "Usage: update-scandaglio [prod|local|offline] [--relaunch]" >&2
+      exit 1
+      ;;
+  esac
+done
+
+LOG_FILE="/tmp/scandaglio-update.log"
+notify() {
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send -a "Scandaglio" "\$1" "\$2" 2>/dev/null || true
+  fi
+}
+
+if [[ "\$RELAUNCH" == true ]]; then
+  exec >"\$LOG_FILE" 2>&1
+  trap 'notify "Scandaglio update failed" "See \$LOG_FILE for details."' ERR
+  notify "Updating Scandaglio…" "Pulling latest release and rebuilding in the background."
+fi
+
+if [[ ! -d "\$REPO_DIR/.git" ]]; then
+  echo "Error: Scandaglio repository not found at \$REPO_DIR" >&2
+  exit 1
+fi
+
+git -C "\$REPO_DIR" pull --ff-only --tags
+"\$REPO_DIR/scripts/install-linux.sh" "\$MODE"
+
+if [[ "\$RELAUNCH" == true ]]; then
+  pkill -x scandaglio_app 2>/dev/null || true
+  sleep 0.3
+  nohup "\$HOME/.local/bin/scandaglio" >/dev/null 2>&1 </dev/null &
+  notify "Scandaglio updated" "Reopened with the latest version."
+fi
+EOF
+chmod +x "$UPDATE_TMP"
+mv -f "$UPDATE_TMP" "$UPDATE_BIN"
+
 cp "$APP_DIR/assets/images/scandaglio_icon_512.png" "$ICON_PNG"
 cp "$APP_DIR/assets/images/scandaglio_logo.svg" "$ICON_SVG"
 
@@ -117,4 +177,5 @@ echo ""
 echo "Installed Scandaglio!"
 echo "  Launcher: Scandaglio (Super + Space)"
 echo "  Terminal: scandaglio"
+echo "  Updater:  update-scandaglio"
 echo "  Bundle:   $INSTALL_DIR"

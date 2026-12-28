@@ -25,8 +25,21 @@ class GuideScreen extends StatelessWidget {
         ? 'assets/diagrams/workflow_it.mmd'
         : 'assets/diagrams/workflow_en.mmd';
 
+    final isCompact = MediaQuery.sizeOf(context).width < 560;
+
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.guideTitle)),
+      appBar: AppBar(
+        title: isCompact
+            ? MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.2,
+                child: Text(
+                  l10n.guideTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              )
+            : Text(l10n.guideTitle),
+      ),
       body: Align(
         alignment: AlignmentDirectional.topCenter,
         child: ConstrainedBox(

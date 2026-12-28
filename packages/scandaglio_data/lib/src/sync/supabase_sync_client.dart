@@ -134,6 +134,7 @@ final class SupabaseSyncClient implements CloudAuthGateway, RemoteSyncGateway {
       final response = await _client.auth.signUp(
         email: trimmedEmail,
         password: password,
+        emailRedirectTo: _config.emailRedirectUrl,
       );
       final session = response.session;
       if (session != null) {
@@ -163,6 +164,61 @@ final class SupabaseSyncClient implements CloudAuthGateway, RemoteSyncGateway {
         return AuthFailure(AuthFailureCode.network, e.toString());
       }
       return AuthFailure(AuthFailureCode.unknown, e.toString());
+    }
+  }
+
+  @override
+  Future<AuthFailureCode?> resetPasswordForEmail({
+    required String email,
+  }) async {
+    if (!_config.isConfigured) return AuthFailureCode.notConfigured;
+    final trimmedEmail = email.trim();
+    if (trimmedEmail.isEmpty) return AuthFailureCode.invalidEmail;
+
+    try {
+      await _client.auth.resetPasswordForEmail(
+        trimmedEmail,
+        redirectTo: _config.emailRedirectUrl,
+      );
+      return null;
+    } on AuthRetryableFetchException {
+      return AuthFailureCode.network;
+    } on SocketException {
+      return AuthFailureCode.network;
+    } on AuthException catch (e) {
+      return _mapAuthException(e);
+    } on Object catch (e) {
+      if (_isNetworkError(e)) return AuthFailureCode.network;
+      return AuthFailureCode.unknown;
+    }
+  }
+
+  @override
+  Future<AuthFailureCode?> updatePassword({
+    required String newPassword,
+  }) async {
+    if (!_config.isConfigured) return AuthFailureCode.notConfigured;
+    if (_client.auth.currentSession == null) {
+      await restoreSession();
+    }
+    if (_client.auth.currentSession == null) {
+      return AuthFailureCode.invalidCredentials;
+    }
+
+    try {
+      await _client.auth.updateUser(UserAttributes(password: newPassword));
+      return null;
+    } on AuthSessionMissingException {
+      return AuthFailureCode.invalidCredentials;
+    } on AuthRetryableFetchException {
+      return AuthFailureCode.network;
+    } on SocketException {
+      return AuthFailureCode.network;
+    } on AuthException catch (e) {
+      return _mapAuthException(e);
+    } on Object catch (e) {
+      if (_isNetworkError(e)) return AuthFailureCode.network;
+      return AuthFailureCode.unknown;
     }
   }
 
@@ -514,7 +570,18 @@ final class SupabaseSyncClient implements CloudAuthGateway, RemoteSyncGateway {
 
   static AuthFailureCode _mapAuthException(AuthException e) {
     final code = (e.code ?? '').toLowerCase();
+    final status = (e.statusCode ?? '').trim();
     final msg = e.message.toLowerCase();
+    if (code == 'over_email_send_rate_limit' ||
+        code == 'over_request_rate_limit' ||
+        status == '429' ||
+        msg.contains('rate limit') ||
+        msg.contains('security purposes')) {
+      return AuthFailureCode.rateLimited;
+    }
+    if (code == 'same_password' || msg.contains('different from the old')) {
+      return AuthFailureCode.samePassword;
+    }
     if (code == 'invalid_credentials' || msg.contains('invalid login')) {
       return AuthFailureCode.invalidCredentials;
     }

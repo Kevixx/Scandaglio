@@ -50,43 +50,97 @@ class PurchaseLineEditorCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                _buildIngredientDropdown(selected, l10n),
-                _buildNumericField(
-                  width: 80,
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final textScale = MediaQuery.textScalerOf(
+                  context,
+                ).scale(1).clamp(1.0, 3.0);
+                final effectiveWidth = constraints.maxWidth / textScale;
+                final ingredientField = _buildIngredientDropdown(
+                  selected,
+                  l10n,
+                );
+                final packsField = _buildNumericField(
                   controller: draft.packCountController,
                   label: l10n.purchasesPackCountLabel,
-                ),
-                _buildNumericField(
-                  width: 96,
+                );
+                final sizeField = _buildNumericField(
                   controller: draft.packSizeController,
                   label: l10n.purchasesPackSizeLabel,
-                ),
-                _buildUnitDropdown(
+                );
+                final unitField = _buildUnitDropdown(
                   currentUnit,
                   availableUnits,
                   localizer,
                   l10n,
-                ),
-                _buildNumericField(
-                  width: 120,
+                );
+                final totalField = _buildNumericField(
                   controller: draft.totalPriceController,
                   label: l10n.purchasesTotalPriceLabel(currency),
-                ),
-                if (canRemove)
-                  IconButton(
-                    tooltip: l10n.commonRemove,
-                    onPressed: onRemove,
-                    icon: Semantics(
-                      label: l10n.commonRemove,
-                      child: const Icon(Icons.delete_outline),
+                );
+                final removeButton = canRemove
+                    ? IconButton(
+                        tooltip: l10n.commonRemove,
+                        onPressed: onRemove,
+                        icon: Semantics(
+                          label: l10n.commonRemove,
+                          child: const Icon(Icons.delete_outline),
+                        ),
+                      )
+                    : null;
+
+                if (effectiveWidth >= 560) {
+                  return Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      SizedBox(width: 210, child: ingredientField),
+                      SizedBox(width: 96, child: packsField),
+                      SizedBox(width: 112, child: sizeField),
+                      SizedBox(width: 116, child: unitField),
+                      SizedBox(width: 140, child: totalField),
+                      ?removeButton,
+                    ],
+                  );
+                }
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: ingredientField),
+                        if (removeButton != null) ...[
+                          const SizedBox(width: 4),
+                          removeButton,
+                        ],
+                      ],
                     ),
-                  ),
-              ],
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(child: packsField),
+                        const SizedBox(width: 8),
+                        Expanded(child: sizeField),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    if (effectiveWidth < 250) ...[
+                      unitField,
+                      const SizedBox(height: 10),
+                      totalField,
+                    ] else
+                      Row(
+                        children: [
+                          Expanded(flex: 2, child: unitField),
+                          const SizedBox(width: 8),
+                          Expanded(flex: 3, child: totalField),
+                        ],
+                      ),
+                  ],
+                );
+              },
             ),
             if (preview != null) ...[
               const SizedBox(height: 6),
@@ -105,25 +159,22 @@ class PurchaseLineEditorCard extends StatelessWidget {
   }
 
   Widget _buildIngredientDropdown(Ingredient? selected, AppLocalizations l10n) {
-    return SizedBox(
-      width: 200,
-      child: AppSelectField<String>(
-        label: l10n.purchasesIngredientLabel,
-        value: selected?.id,
-        options: [
-          for (final ing in ingredients)
-            SelectOption(value: ing.id, label: ing.name),
-        ],
-        onChanged: (value) {
-          final changed = value != draft.ingredientId;
-          final chosen = ingredients.where((i) => i.id == value).firstOrNull;
-          draft.ingredientId = value;
-          if (chosen != null && (changed || !chosen.acceptsUnit(draft.unit))) {
-            draft.unit = defaultPackUnit(chosen.dimension);
-          }
-          onChanged();
-        },
-      ),
+    return AppSelectField<String>(
+      label: l10n.purchasesIngredientLabel,
+      value: selected?.id,
+      options: [
+        for (final ing in ingredients)
+          SelectOption(value: ing.id, label: ing.name),
+      ],
+      onChanged: (value) {
+        final changed = value != draft.ingredientId;
+        final chosen = ingredients.where((i) => i.id == value).firstOrNull;
+        draft.ingredientId = value;
+        if (chosen != null && (changed || !chosen.acceptsUnit(draft.unit))) {
+          draft.unit = defaultPackUnit(chosen.dimension);
+        }
+        onChanged();
+      },
     );
   }
 
@@ -132,34 +183,27 @@ class PurchaseLineEditorCard extends StatelessWidget {
     List<Unit> availableUnits,
     DomainLocalizer localizer,
     AppLocalizations l10n,
-  ) => SizedBox(
-    width: 112,
-    child: AppSelectField<Unit>(
-      label: l10n.purchasesUnitLabel,
-      value: currentUnit,
-      options: [
-        for (final unit in availableUnits)
-          SelectOption(value: unit, label: localizer.unit(unit)),
-      ],
-      onChanged: (value) {
-        draft.unit = value;
-        onChanged();
-      },
-    ),
+  ) => AppSelectField<Unit>(
+    label: l10n.purchasesUnitLabel,
+    value: currentUnit,
+    options: [
+      for (final unit in availableUnits)
+        SelectOption(value: unit, label: localizer.unit(unit)),
+    ],
+    onChanged: (value) {
+      draft.unit = value;
+      onChanged();
+    },
   );
 
   Widget _buildNumericField({
-    required double width,
     required TextEditingController controller,
     required String label,
-  }) => SizedBox(
-    width: width,
-    child: TextField(
-      controller: controller,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      onChanged: (_) => onChanged(),
-      decoration: InputDecoration(labelText: label),
-    ),
+  }) => TextField(
+    controller: controller,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    onChanged: (_) => onChanged(),
+    decoration: InputDecoration(labelText: label),
   );
 
   String? _unitCostPreview(

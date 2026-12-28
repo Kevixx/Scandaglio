@@ -31,7 +31,7 @@ Restaurant-grade **food costing** built around a fast, direct **dish food cost c
 | Sync between devices (Supabase Postgres + Auth + local-first Drift sync) | ✅ Done (`US-802` / `US-803`, ADR 0002) |
 | AI recipe assistant (switchable OpenAI-compatible + Supabase Edge Function) | ✅ Done (`US-308`, [`docs/AI_PROVIDERS.md`](docs/AI_PROVIDERS.md)) |
 
-Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (39/64 stories done — all MVP stories + Italian + theme switcher + font size multiplier + E1 unit conversions & filtering + per-recipe target food cost % + automated macOS/iOS CI releases + discreet in-app update check + AI recipe assistant + Supabase local-first multi-device sync & account/local-DB deletion complete).
+Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (40/65 stories done — all MVP stories + Italian + theme switcher + font size multiplier + E1 unit conversions & filtering + per-recipe target food cost % + automated macOS/iOS CI releases + discreet in-app update check + AI recipe assistant + Supabase local-first multi-device sync, forgot/change password & account/local-DB deletion complete).
 
 ## Features
 
@@ -115,6 +115,30 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 5. **Beyond** — Android/Windows releases, menu engineering, invoice scanning.
 
 ## Changelog
+
+### 2026-12-28
+- **Responsive titles, dialogs, forms, and AppBars on narrow phones & enlarged fonts (`US-706`):**
+  - Added reusable `ResponsiveHeader` widget that evaluates `constraints.maxWidth / textScale` and stacks trailing pills/buttons cleanly beneath titles before titles can collapse into vertical 1-character columns (fixing `SectionCard`, `PurchaseFormDialog`, `RecipeFormDialog`, `PurchaseCard`, `IngredientCard`, `IngredientFilterBar`, `RecipeListCard`, `CostingLineTile`, `CostingTab` summary rows, and `AiRecipeAssistantDialog` drafts).
+  - Updated `AppTheme.dialogTheme` (`insetPadding: 16px`), compact dialog padding, and top scroll padding inside form `SingleChildScrollView`s so floating field labels (e.g. *Supplier / store*) are never clipped at the top edge.
+  - Replaced cramped fixed-width fields in `PurchaseFormDialog`, `PurchaseLineEditorCard`, `RecipeFormDialog`, `RecipeLineEditorRow`, `IngredientFormDialog`, and `IngredientFilterBar` with responsive `LayoutBuilder` grids so labels like *Packs* never truncate to *Pa…*.
+  - Applied compact mobile `AppBar` titles & clamped action scaling across `RecipesScreen`, `PurchasesScreen`, `IngredientsScreen`, `RecipeDetailScreen`, `SettingsScreen`, and `GuideScreen`, plus flexible `StatusPill` wrapping and compact `EmptyStateView` padding.
+  - Added EN + IT narrow-phone (`390×844`) `1.5×` text-scale widget regression tests in `mobile_responsive_layout_test.dart`.
+- **Zero-config built-in AI for end users (`US-308`):**
+  - Removed the developer-facing AI provider/API-key card from `SettingsScreen` and the provider/settings chrome from `AiRecipeAssistantDialog` so normal users simply sign in and use the built-in Scandaglio Cloud AI (Featherless `google/gemma-4-31B-it`), while keeping the full switchable provider engine in `scandaglio_data` and `supabase/functions/recipe-assistant` for code/server-side changes later.
+- **Unified interconnected Menu price ↔ Food cost % calculator:**
+  - Replaced the separate **Suggest a selling price** (with unnecessary *Add % on cost* markup mode) and **Analyze your menu price** cards in `PricingTab` with one live, two-way `PricingCalculatorCard`: editing **Menu price incl. VAT** immediately recalculates **Food cost %**, and editing **Food cost %** (or tapping a quick `%` chip) immediately recalculates **Menu price incl. VAT**, **Net price**, **VAT**, **Profit / plate**, and the live math formula.
+  - Removed the *Added % on cost* KPI and *Add % on cost* formula equation from `PricingTab` and `ScandaglioFormulas.suggestPriceSymbolic`.
+- **More visible bordered AI button on mobile & desktop (`US-308`):**
+  - Styled the **AI draft** button in `RecipesScreen` with a soft terracotta fill and subtle accent border on both desktop and phone, replacing the borderless sparkle icon on narrow screens with a compact bordered `✨ AI` button (`recipesAiShortButton`) while keeping the full tooltip (`AI draft` / `Bozza AI`).
+- **Forgot / Reset password & Change password (`US-807`):**
+  - Added `resetPasswordForEmail` (`POST /auth/v1/recover` with `redirect_to`) and `updatePassword` (`PUT /auth/v1/user`) across `CloudAuthGateway`, `SupabaseSyncClient`, and `CloudSyncController`, plus structured `rateLimited` and `samePassword` auth failure codes.
+  - Upgraded [`site/index.html`](site/index.html) (EN/IT, Light/Dark) to detect Supabase recovery links (`#access_token=...&type=recovery`), strip tokens from the URL bar immediately, render an inline **Set a new password** form calling Supabase Auth `PUT /auth/v1/user`, and revoke the temporary browser session afterwards.
+  - Added **Forgot password?** (signed out) and **Change password** (signed in) dialogs in `AccountSyncCard` + `password_dialogs.dart` with full EN/IT localizations and unit/widget tests.
+- **Email confirmation redirect URL (`emailRedirectTo`):**
+  - Updated `SyncConfig` (`defaultEmailRedirectUrl = https://kevixx.github.io/Scandaglio/`, overridable via `AUTH_REDIRECT_URL`) and `SupabaseSyncClient.signUp` so sign-up confirmation emails explicitly redirect to Scandaglio's hosted GitHub Pages confirmation page instead of falling back to `localhost:3000`.
+- **Global `update-scandaglio` CLI & 1-click in-app updater on Linux (Omarchy):**
+  - Updated [`scripts/install-linux.sh`](scripts/install-linux.sh) to atomically install `~/.local/bin/update-scandaglio` (remembering the repo path so `update-scandaglio` works from `~` or any directory, with `--relaunch` + desktop notification support and clean removal on `--uninstall`).
+  - Wired `PlatformAppUpdateLauncher` and `AppUpdateCard` on Linux to run `update-scandaglio --relaunch` directly via **Update now**, show **Release notes**, and copy `update-scandaglio` instead of a repo-relative `git pull` command.
 
 ### 2026-12-26
 - **Stable top position for App & updates in Settings (`US-906`):**

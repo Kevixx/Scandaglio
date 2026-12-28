@@ -147,16 +147,6 @@ final class ScandaglioFormulas {
     return FormulaSpec(
       equations: [
         MathEquationLine(
-          caption: l10n.mathOptionMarkupLabel,
-          node: const MathRow([
-            MathSym('P', sub: 'net'),
-            MathOp('=', accent: true),
-            MathSym('C'),
-            MathOp('·'),
-            MathGroup(MathRow([MathText('1'), MathOp('+'), MathSym('m')])),
-          ]),
-        ),
-        MathEquationLine(
           caption: l10n.mathOptionFoodCostLabel,
           node: const MathRow([
             MathSym('P', sub: 'net'),
@@ -183,10 +173,6 @@ final class ScandaglioFormulas {
           description: l10n.mathSymPlateCost,
         ),
         MathLegendItem(
-          symbol: const MathSym('m'),
-          description: l10n.mathSymMarkup,
-        ),
-        MathLegendItem(
           symbol: const MathSym('FC'),
           description: l10n.mathSymTargetFc,
         ),
@@ -194,50 +180,6 @@ final class ScandaglioFormulas {
       ],
     );
   }
-
-  /// Live substituted price suggestion from added % on cost.
-  static List<MathEquationLine> suggestMarkupLive({
-    required String cost,
-    required String markupPercent,
-    required String net,
-    required String vatPercent,
-    required String gross,
-  }) => [
-    MathEquationLine(
-      node: MathRow([
-        const MathSym('P', sub: 'net'),
-        const MathOp('=', accent: true),
-        MathText(cost),
-        const MathOp('·'),
-        MathGroup(
-          MathRow([
-            const MathText('1'),
-            const MathOp('+'),
-            MathText(markupPercent),
-          ]),
-        ),
-        const MathOp('=', accent: true),
-        MathText(net, bold: true),
-      ]),
-    ),
-    MathEquationLine(
-      node: MathRow([
-        const MathSym('P', sub: 'menu'),
-        const MathOp('=', accent: true),
-        MathText(net),
-        const MathOp('·'),
-        MathGroup(
-          MathRow([
-            const MathText('1'),
-            const MathOp('+'),
-            MathText(vatPercent),
-          ]),
-        ),
-        const MathOp('=', accent: true),
-        MathText(gross, bold: true, accent: true),
-      ]),
-    ),
-  ];
 
   /// Live substituted price suggestion from target food cost %.
   static List<MathEquationLine> suggestFoodCostLive({

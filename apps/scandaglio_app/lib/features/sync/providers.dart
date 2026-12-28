@@ -170,6 +170,27 @@ final class CloudSyncController extends Notifier<SyncStatus> {
     return result;
   }
 
+  /// Sends a password-recovery email to [email].
+  ///
+  /// Returns `null` on success or an [AuthFailureCode] on failure.
+  Future<AuthFailureCode?> resetPassword({required String email}) async {
+    if (!_config.isConfigured) return AuthFailureCode.notConfigured;
+    if (_auth == null) {
+      await _bindClient(_config);
+    }
+    return _auth!.resetPasswordForEmail(email: email);
+  }
+
+  /// Updates the signed-in user's password.
+  ///
+  /// Returns `null` on success or an [AuthFailureCode] on failure.
+  Future<AuthFailureCode?> updatePassword({required String newPassword}) async {
+    if (!_config.isConfigured || _auth == null) {
+      return AuthFailureCode.notConfigured;
+    }
+    return _auth!.updatePassword(newPassword: newPassword);
+  }
+
   /// Signs out of the cloud account while keeping all local SQLite data intact.
   Future<void> signOut() async {
     _stopWatchers();

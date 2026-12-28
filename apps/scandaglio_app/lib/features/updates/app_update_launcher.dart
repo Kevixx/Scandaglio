@@ -55,7 +55,8 @@ final class PlatformAppUpdateLauncher implements AppUpdateLauncher {
   Future<UpdateLaunchOutcome> triggerUpdate(ReleaseInfo release) async {
     switch (platform) {
       case UpdatePlatformKind.macos:
-        final scriptPath = _findMacUpdaterScript();
+      case UpdatePlatformKind.linux:
+        final scriptPath = _findUpdaterScript();
         if (scriptPath != null) {
           try {
             await Process.start(
@@ -79,7 +80,6 @@ final class PlatformAppUpdateLauncher implements AppUpdateLauncher {
             ? UpdateLaunchOutcome.openedFallbackPage
             : UpdateLaunchOutcome.failed;
 
-      case UpdatePlatformKind.linux:
       case UpdatePlatformKind.other:
         return (await openReleasePage(release.htmlUrl))
             ? UpdateLaunchOutcome.launched
@@ -115,13 +115,13 @@ final class PlatformAppUpdateLauncher implements AppUpdateLauncher {
     return false;
   }
 
-  String? _findMacUpdaterScript() {
+  String? _findUpdaterScript() {
     final home = Platform.environment['HOME'];
     final candidates = [
       if (home != null && home.isNotEmpty)
         p.join(home, '.local', 'bin', 'update-scandaglio'),
       '/usr/local/bin/update-scandaglio',
-      '/opt/homebrew/bin/update-scandaglio',
+      if (Platform.isMacOS) '/opt/homebrew/bin/update-scandaglio',
     ];
     for (final candidate in candidates) {
       if (File(candidate).existsSync()) return candidate;

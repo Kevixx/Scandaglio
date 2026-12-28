@@ -1,0 +1,271 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:scandaglio_app/app/app_preferences.dart';
+import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
+import 'package:scandaglio_core/scandaglio_core.dart';
+import 'package:scandaglio_data/scandaglio_data.dart';
+
+import '../helpers/test_app_harness.dart';
+
+void main() {
+  const phoneSize = Size(390, 844);
+
+  group('ResponsiveHeader', () {
+    testWidgets('lays out side-by-side when wide and stacks when cramped', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 600,
+                child: ResponsiveHeader(
+                  stackBelow: 380,
+                  leading: const Text('Bought items'),
+                  trailing: OutlinedButton(
+                    onPressed: () {},
+                    child: const Text('Add item'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final wideTitle = tester.getRect(find.text('Bought items'));
+      final wideButton = tester.getRect(find.text('Add item'));
+      expect(wideTitle.width, greaterThan(200));
+      expect(wideButton.left, greaterThan(wideTitle.right));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(1.5)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 300,
+                child: ResponsiveHeader(
+                  stackBelow: 380,
+                  leading: const Text('Bought items'),
+                  trailing: OutlinedButton(
+                    onPressed: () {},
+                    child: const Text('Add item'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final stackedTitle = tester.getRect(find.text('Bought items'));
+      final stackedButton = tester.getRect(find.text('Add item'));
+      expect(stackedTitle.width, greaterThan(200));
+      expect(stackedTitle.height, lessThan(60));
+      expect(stackedButton.top, greaterThanOrEqualTo(stackedTitle.bottom));
+    });
+  });
+
+  group('Narrow phone (390x844) with 1.5x text scale', () {
+    for (final localeCode in ['en', 'it']) {
+      final isItalian = localeCode == 'it';
+
+      testWidgets(
+        'renders Purchases screen and Edit shopping list cleanly ($localeCode)',
+        (tester) async {
+          final harness = TestAppHarness(
+            initialPreferences: AppPreferences(
+              locale: Locale(localeCode),
+              textScaleFactor: 1.5,
+            ),
+          );
+          await harness.pump(tester, surfaceSize: phoneSize);
+
+          // Load sample data so cards & edit dialogs are populated.
+          final loadSampleLabel = isItalian
+              ? 'Carica esempio Carbonara'
+              : 'Load Carbonara sample';
+          await tester.ensureVisible(find.text(loadSampleLabel));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(loadSampleLabel));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          // Switch to Purchases tab via bottom nav bar.
+          final purchasesNavLabel = isItalian ? 'Acquisti' : 'Purchases';
+          await tester.tap(find.text(purchasesNavLabel).last);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          // Verify PurchaseCard supplier title & ingredient name are not
+          // vertically letter-stacked.
+          final supplierLabel = isItalian ? 'Mercato locale' : 'Local Market';
+          final supplierRect = tester.getRect(find.text(supplierLabel));
+          expect(supplierRect.width, greaterThan(150));
+          expect(supplierRect.height, lessThan(70));
+
+          final spaghettiRect = tester.getRect(find.text('Spaghetti'));
+          expect(spaghettiRect.width, greaterThan(100));
+          expect(spaghettiRect.height, lessThan(70));
+
+          // Open Edit shopping list dialog (exact screen reported by user).
+          await tester.tap(find.byIcon(Icons.edit_outlined).first);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          final dialogRect = tester.getRect(find.byType(AlertDialog));
+          final headingLabel = isItalian
+              ? 'Articoli acquistati'
+              : 'Bought items';
+          final headingFinder = find.text(headingLabel);
+          await tester.ensureVisible(headingFinder);
+          await tester.pumpAndSettle();
+
+          final headingRect = tester.getRect(headingFinder);
+          expect(headingRect.width, greaterThan(180));
+          expect(headingRect.height, lessThan(70));
+
+          // Both action buttons sit completely inside the dialog (no clipping).
+          final addLineLabel = isItalian ? 'Aggiungi articolo' : 'Add item';
+          final createIngLabel = isItalian
+              ? 'Crea ingrediente'
+              : 'Create ingredient';
+          final addLineRect = tester.getRect(find.text(addLineLabel));
+          final createIngRect = tester.getRect(find.text(createIngLabel));
+          expect(addLineRect.right, lessThanOrEqualTo(dialogRect.right));
+          expect(createIngRect.right, lessThanOrEqualTo(dialogRect.right));
+
+          // Packs field gets generous width (never cramped to 80px "Pa...").
+          final packsLabel = isItalian ? 'Confezioni' : 'Packs';
+          final packsField = find.ancestor(
+            of: find.text(packsLabel),
+            matching: find.byType(TextField),
+          );
+          await tester.ensureVisible(packsField.first);
+          await tester.pumpAndSettle();
+          expect(tester.getSize(packsField.first).width, greaterThan(110));
+          expect(tester.takeException(), isNull);
+        },
+      );
+
+      testWidgets(
+        'renders Recipes, RecipeFormDialog, detail tabs, Ingredients, '
+        'Settings, and Guide without overflow ($localeCode)',
+        (tester) async {
+          final harness = TestAppHarness(
+            initialPreferences: AppPreferences(
+              locale: Locale(localeCode),
+              textScaleFactor: 1.5,
+            ),
+            releaseFeed: FakeReleaseFeedReader(
+              release: ReleaseInfo(
+                tagName: 'v0.9.0',
+                version: SemanticVersion(0, 9, 0),
+                htmlUrl: Uri.parse('https://example.com/releases/v0.9.0'),
+                publishedAt: DateTime.utc(2026, 12, 28),
+              ),
+            ),
+            initialSyncConfig: const SyncConfig(
+              url: 'https://demo.supabase.co',
+              publishableKey: 'sb_publishable_demo',
+            ),
+          );
+          await harness.pump(tester, surfaceSize: phoneSize);
+
+          final loadSampleLabel = isItalian
+              ? 'Carica esempio Carbonara'
+              : 'Load Carbonara sample';
+          await tester.ensureVisible(find.text(loadSampleLabel));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(loadSampleLabel));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          // Recipe list card title gets generous horizontal space.
+          final recipeTitleRect = tester.getRect(
+            find.text('Spaghetti alla carbonara'),
+          );
+          expect(recipeTitleRect.width, greaterThan(180));
+
+          // Open New Recipe form dialog and verify ingredients heading is wide.
+          final addRecipeLabel = isItalian ? 'Nuova ricetta' : 'New recipe';
+          await tester.tap(find.text(addRecipeLabel));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          final linesHeading = isItalian
+              ? 'Ingredienti (quantità utili / pulite)'
+              : 'Ingredients (usable / cleaned amounts)';
+          await tester.ensureVisible(find.text(linesHeading));
+          await tester.pumpAndSettle();
+          final linesRect = tester.getRect(find.text(linesHeading));
+          expect(linesRect.width, greaterThan(180));
+
+          final cancelLabel = isItalian ? 'Annulla' : 'Cancel';
+          await tester.tap(find.text(cancelLabel));
+          await tester.pumpAndSettle();
+
+          // Open recipe detail & visit all three tabs.
+          await tester.tap(find.text('Spaghetti alla carbonara'));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          final pricingTab = isItalian
+              ? 'Prezzo e guadagno'
+              : 'Pricing & profit';
+          await tester.tap(find.text(pricingTab));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          final stockTab = isItalian ? 'Scorte e avanzi' : 'Stock & leftovers';
+          await tester.tap(find.text(stockTab));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          // Ingredients screen + IngredientFormDialog.
+          final ingredientsNav = isItalian ? 'Ingredienti' : 'Ingredients';
+          await tester.tap(find.text(ingredientsNav).last);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          final addIngredientLabel = isItalian
+              ? 'Nuovo ingrediente'
+              : 'New ingredient';
+          await tester.tap(find.text(addIngredientLabel));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          await tester.tap(find.text(cancelLabel));
+          await tester.pumpAndSettle();
+
+          // Settings screen with update card, kitchen defaults, sync card.
+          final settingsNav = isItalian ? 'Impostazioni' : 'Settings';
+          await tester.tap(find.text(settingsNav).last);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          final updateTitle = isItalian
+              ? 'App e aggiornamenti'
+              : 'App & updates';
+          final updateTitleRect = tester.getRect(find.text(updateTitle));
+          expect(updateTitleRect.width, greaterThan(180));
+          expect(updateTitleRect.height, lessThan(70));
+
+          // Guide screen.
+          final guideNav = isItalian ? 'Guida' : 'Guide';
+          await tester.tap(find.text(guideNav).last);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  });
+}

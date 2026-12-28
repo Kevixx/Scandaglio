@@ -18,3 +18,4 @@ env/*.json
 .vscode/
 *.iml
 .DS_Store
+ideas.md

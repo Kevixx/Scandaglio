@@ -42,9 +42,11 @@ Future<void> main() async {
       : envSyncConfig.isConfigured
       ? envSyncConfig
       : (await syncConfigStore.load() ?? SyncConfig.empty);
-  final initialAiConfig =
-      await aiConfigStore.load() ??
-      AiEndpointConfig.fromEnvironment(syncConfig: initialSyncConfig);
+  // Always use the app-configured Cloud AI endpoint (Featherless via Supabase
+  // Edge Function by default); end users never need to manage AI API keys.
+  final initialAiConfig = AiEndpointConfig.fromEnvironment(
+    syncConfig: initialSyncConfig,
+  );
   final initialPrefs = await prefsStore.load();
   final database = ScandaglioDatabase(
     NativeDatabase.createInBackground(dbFile),

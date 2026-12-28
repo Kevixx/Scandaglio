@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/app/providers.dart';
-import 'package:scandaglio_app/features/ai/presentation/ai_settings_card.dart';
 import 'package:scandaglio_app/features/settings/presentation/text_scale_selector.dart';
 import 'package:scandaglio_app/features/sync/presentation/account_sync_card.dart';
 import 'package:scandaglio_app/features/sync/presentation/data_privacy_card.dart';
@@ -53,8 +52,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.
     final workspaceAsync = ref.watch(workspaceProvider);
 
+    final isCompact = MediaQuery.sizeOf(context).width < 560;
+
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsTitle)),
+      appBar: AppBar(
+        title: isCompact
+            ? MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.2,
+                child: Text(
+                  l10n.settingsTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              )
+            : Text(l10n.settingsTitle),
+      ),
       body: workspaceAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => Center(child: Text(l10n.commonErrorGeneric)),
@@ -203,8 +215,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             const SizedBox(height: 16),
             const AccountSyncCard(),
-            const SizedBox(height: 16),
-            const AiSettingsCard(),
             const SizedBox(height: 16),
             const DataPrivacyCard(),
           ],

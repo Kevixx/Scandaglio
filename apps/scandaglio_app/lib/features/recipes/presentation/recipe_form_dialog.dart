@@ -9,6 +9,7 @@ import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
 import 'package:scandaglio_app/shared/widgets/validation_banner.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
@@ -175,7 +176,22 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
         ? '30%'
         : PercentageFormatter(locale).formatCompact(workspace.targetFoodCost);
 
+    final isCompact = MediaQuery.sizeOf(context).width < 560;
+    final horizontalPad = isCompact ? 16.0 : 24.0;
+
     return AlertDialog(
+      titlePadding: EdgeInsetsDirectional.fromSTEB(
+        horizontalPad,
+        20,
+        horizontalPad,
+        0,
+      ),
+      contentPadding: EdgeInsetsDirectional.fromSTEB(
+        horizontalPad,
+        14,
+        horizontalPad,
+        16,
+      ),
       title: Text(
         widget.initial == null
             ? l10n.recipesFormNewTitle
@@ -184,6 +200,7 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
       content: SizedBox(
         width: 780,
         child: SingleChildScrollView(
+          padding: const EdgeInsetsDirectional.only(top: 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -244,75 +261,83 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
     AppLocalizations l10n,
     String currency,
     String defaultTargetFc,
-  ) => Column(
-    children: [
-      TextField(
-        controller: _nameController,
-        autofocus: true,
-        textInputAction: TextInputAction.next,
-        decoration: InputDecoration(labelText: l10n.recipesNameLabel),
+  ) {
+    final portionsField = TextField(
+      controller: _portionsController,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      onChanged: (_) => setState(() {}),
+      decoration: InputDecoration(labelText: l10n.recipesPortionsLabel),
+    );
+    final menuPriceField = TextField(
+      controller: _menuPriceController,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      onChanged: (_) => setState(() {}),
+      decoration: InputDecoration(
+        labelText: l10n.recipesMenuPriceLabel(currency),
       ),
-      const SizedBox(height: 12),
-      Wrap(
-        spacing: 12,
-        runSpacing: 12,
-        children: [
-          SizedBox(
-            width: 150,
-            child: TextField(
-              controller: _portionsController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(labelText: l10n.recipesPortionsLabel),
-            ),
-          ),
-          SizedBox(
-            width: 240,
-            child: TextField(
-              controller: _menuPriceController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                labelText: l10n.recipesMenuPriceLabel(currency),
-              ),
-            ),
-          ),
-          SizedBox(
-            width: 280,
-            child: TextField(
-              controller: _targetFoodCostController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                labelText: l10n.recipesTargetFoodCostLabel(defaultTargetFc),
-              ),
-            ),
-          ),
-        ],
+    );
+    final targetField = TextField(
+      controller: _targetFoodCostController,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      onChanged: (_) => setState(() {}),
+      decoration: InputDecoration(
+        labelText: l10n.recipesTargetFoodCostLabel(defaultTargetFc),
       ),
-    ],
-  );
+    );
 
-  Widget _buildLinesHeader(AppLocalizations l10n) => Row(
-    children: [
-      Expanded(
-        child: Text(
-          l10n.recipesLinesHeading,
-          style: Theme.of(context).textTheme.titleSmall,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: _nameController,
+          autofocus: true,
+          textInputAction: TextInputAction.next,
+          decoration: InputDecoration(labelText: l10n.recipesNameLabel),
         ),
-      ),
-      OutlinedButton.icon(
-        onPressed: () => setState(() => _drafts.add(RecipeLineDraft())),
-        icon: const Icon(Icons.add, size: 18),
-        label: Text(l10n.recipesAddLine),
-      ),
-    ],
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final textScale = MediaQuery.textScalerOf(
+              context,
+            ).scale(1).clamp(1.0, 3.0);
+            if (constraints.maxWidth / textScale < 520) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  portionsField,
+                  const SizedBox(height: 12),
+                  menuPriceField,
+                  const SizedBox(height: 12),
+                  targetField,
+                ],
+              );
+            }
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                SizedBox(width: 150, child: portionsField),
+                SizedBox(width: 240, child: menuPriceField),
+                SizedBox(width: 280, child: targetField),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLinesHeader(AppLocalizations l10n) => ResponsiveHeader(
+    stackBelow: 440,
+    leading: Text(
+      l10n.recipesLinesHeading,
+      style: Theme.of(context).textTheme.titleSmall,
+    ),
+    trailing: OutlinedButton.icon(
+      onPressed: () => setState(() => _drafts.add(RecipeLineDraft())),
+      icon: const Icon(Icons.add, size: 18),
+      label: Text(l10n.recipesAddLine),
+    ),
   );
 
   Widget _buildMoreOptions(

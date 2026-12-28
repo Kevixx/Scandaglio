@@ -13,8 +13,7 @@ import 'package:scandaglio_app/shared/widgets/status_pill.dart';
 class AppUpdateCard extends ConsumerWidget {
   const AppUpdateCard({super.key});
 
-  static const String _linuxUpdateCommand =
-      'git pull && ./scripts/install-linux.sh';
+  static const String _linuxUpdateCommand = 'update-scandaglio';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -116,6 +115,7 @@ class AppUpdateCard extends ConsumerWidget {
                         label: Text(_platformButtonLabel(l10n, platform)),
                       ),
                       if (platform == UpdatePlatformKind.macos ||
+                          platform == UpdatePlatformKind.linux ||
                           platform == UpdatePlatformKind.ios)
                         OutlinedButton.icon(
                           onPressed: () => ref
@@ -161,9 +161,9 @@ class AppUpdateCard extends ConsumerWidget {
   }
 
   IconData _platformIcon(UpdatePlatformKind platform) => switch (platform) {
-    UpdatePlatformKind.macos => Icons.system_update_alt_rounded,
-    UpdatePlatformKind.ios => Icons.open_in_new_rounded,
-    UpdatePlatformKind.linux ||
+    UpdatePlatformKind.macos ||
+    UpdatePlatformKind.linux => Icons.system_update_alt_rounded,
+    UpdatePlatformKind.ios ||
     UpdatePlatformKind.other => Icons.open_in_new_rounded,
   };
 
@@ -171,9 +171,9 @@ class AppUpdateCard extends ConsumerWidget {
     AppLocalizations l10n,
     UpdatePlatformKind platform,
   ) => switch (platform) {
-    UpdatePlatformKind.macos => l10n.updateActionMacos,
+    UpdatePlatformKind.macos ||
+    UpdatePlatformKind.linux => l10n.updateActionMacos,
     UpdatePlatformKind.ios => l10n.updateActionIos,
-    UpdatePlatformKind.linux ||
     UpdatePlatformKind.other => l10n.updateActionOpenRelease,
   };
 
@@ -195,9 +195,15 @@ class AppUpdateCard extends ConsumerWidget {
     if (!context.mounted) return;
 
     final message = switch ((platform, outcome)) {
-      (UpdatePlatformKind.macos, UpdateLaunchOutcome.launched) =>
+      (
+        UpdatePlatformKind.macos || UpdatePlatformKind.linux,
+        UpdateLaunchOutcome.launched,
+      ) =>
         l10n.updateMacosStartedSnack,
-      (UpdatePlatformKind.macos, UpdateLaunchOutcome.openedFallbackPage) =>
+      (
+        UpdatePlatformKind.macos || UpdatePlatformKind.linux,
+        UpdateLaunchOutcome.openedFallbackPage,
+      ) =>
         l10n.updateMacosFallbackSnack,
       (UpdatePlatformKind.ios, UpdateLaunchOutcome.openedFallbackPage) =>
         l10n.updateIosFallbackSnack,

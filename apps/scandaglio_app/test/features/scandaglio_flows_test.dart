@@ -51,35 +51,53 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('€20.39'), findsWidgets);
 
-      // Switch to Pricing & profit tab.
+      // Switch to Pricing & profit tab (unified interconnected calculator).
       await tester.tap(find.text('Pricing & profit'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Add % on cost'), findsOneWidget);
+      expect(find.text('Add % on cost'), findsNothing);
+      expect(find.text('Added % on cost'), findsNothing);
       expect(find.text('€10.91'), findsWidgets);
       expect(find.text('€8.87'), findsWidgets);
-      expect(find.text('434.9%'), findsOneWidget);
       expect(find.textContaining('Margin'), findsNothing);
-      expect(find.byType(MathFormulaBlock), findsNWidgets(2));
+      expect(find.byType(MathFormulaBlock), findsOneWidget);
 
-      // Switch suggester to Target food cost % and enter 28%.
-      await tester.tap(find.text('Target food cost %'));
-      await tester.pumpAndSettle();
+      // Food cost % field starts synced with saved €12.00 menu price (18.7%).
+      final menuField = tester.widget<TextField>(
+        find.widgetWithText(TextField, 'Menu price incl. VAT (EUR)'),
+      );
+      final foodCostField = tester.widget<TextField>(
+        find.widgetWithText(TextField, 'Food cost (%)'),
+      );
+      expect(menuField.controller?.text, '12.00');
+      expect(foodCostField.controller?.text, '18.7');
+
+      // Editing Food cost % to 28% immediately updates Menu price to €8.01.
       await tester.enterText(
-        find.widgetWithText(
-          TextField,
-          'Target food cost % of net price (e.g. 28)',
-        ),
+        find.widgetWithText(TextField, 'Food cost (%)'),
         '28',
       );
       await tester.pumpAndSettle();
+      expect(menuField.controller?.text, '8.01');
       expect(find.text('€7.28'), findsWidgets);
       expect(find.text('€8.01'), findsWidgets);
 
-      // Apply suggested price as menu price.
-      await tester.ensureVisible(find.text('Use as menu price'));
+      // Editing Menu price to €10.00 immediately updates Food cost % to 22.4%.
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Menu price incl. VAT (EUR)'),
+        '10',
+      );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Use as menu price'));
+      expect(foodCostField.controller?.text, '22.4');
+
+      // Tap quick 28% chip -> Menu price jumps back to 8.01 and saves cleanly.
+      await tester.tap(find.widgetWithText(ChoiceChip, '28%').first);
+      await tester.pumpAndSettle();
+      expect(menuField.controller?.text, '8.01');
+
+      await tester.ensureVisible(find.text('Save menu price'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save menu price'));
       await tester.pumpAndSettle();
       expect(find.text('Menu price updated.'), findsOneWidget);
 
@@ -367,7 +385,13 @@ void main() {
 
       expect(find.byType(MobileBottomNavBar), findsOneWidget);
       expect(find.byType(DesktopSidebar), findsNothing);
-      expect(find.text('Ricette'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(MobileBottomNavBar),
+          matching: find.text('Ricette'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Guida'), findsOneWidget);
       expect(find.text('Impostazioni'), findsOneWidget);
       expect(AppLocalizations.supportedLocales, contains(const Locale('en')));
@@ -423,6 +447,8 @@ void main() {
     expect(find.text('Within your 30% food cost target.'), findsOneWidget);
 
     // Rejects invalid percentage cleanly.
+    await tester.ensureVisible(find.text('Save target'));
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextField, 'Recipe target food cost (%)'),
       '105',
@@ -439,6 +465,8 @@ void main() {
       find.widgetWithText(TextField, 'Recipe target food cost (%)'),
       '15',
     );
+    await tester.ensureVisible(find.text('Save target'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save target'));
     await tester.pumpAndSettle();
 
@@ -446,16 +474,20 @@ void main() {
     expect(find.text('Custom: 15%'), findsOneWidget);
     expect(find.text('Above your 15% food cost target.'), findsOneWidget);
 
-    // Price suggester defaults to this recipe's 15% target in food cost mode.
-    await tester.tap(find.text('Target food cost %'));
+    // Custom 15% target appears in the interconnected calculator's quick chips
+    // and tapping it computes the matching menu price live.
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, '15%'));
     await tester.pumpAndSettle();
-    final suggesterField = tester.widget<TextField>(
-      find.widgetWithText(
-        TextField,
-        'Target food cost % of net price (e.g. 28)',
-      ),
+    await tester.tap(find.widgetWithText(ChoiceChip, '15%'));
+    await tester.pumpAndSettle();
+    final foodCostField = tester.widget<TextField>(
+      find.widgetWithText(TextField, 'Food cost (%)'),
     );
-    expect(suggesterField.controller?.text, '15');
+    final menuField = tester.widget<TextField>(
+      find.widgetWithText(TextField, 'Menu price incl. VAT (EUR)'),
+    );
+    expect(foodCostField.controller?.text, '15');
+    expect(menuField.controller?.text, '14.96');
 
     // Back to Recipes list shows the custom Target 15% badge.
     await tester.tap(find.text('Recipes'));
@@ -468,6 +500,8 @@ void main() {
     await tester.tap(find.text('Pricing & profit'));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Use default (30%)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Use default (30%)'));
     await tester.pumpAndSettle();
     expect(find.text('Default: 30%'), findsOneWidget);

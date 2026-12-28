@@ -994,6 +994,22 @@
   "@pricingAnalyzerTitle": {
     "description": "Card title for analyzing a menu price."
   },
+  "pricingCalculatorTitle": "Menu price & food cost",
+  "@pricingCalculatorTitle": {
+    "description": "Title of the unified interconnected menu price and food cost % calculator card."
+  },
+  "pricingCalculatorSubtitle": "Adjust either the menu price or the food cost % — the other updates live.",
+  "@pricingCalculatorSubtitle": {
+    "description": "Helper text explaining that menu price and food cost % are linked bidirectionally."
+  },
+  "pricingFoodCostFieldLabel": "Food cost (%)",
+  "@pricingFoodCostFieldLabel": {
+    "description": "Input field label for adjusting the dish food cost percentage."
+  },
+  "pricingLinkedTooltip": "Menu price and food cost % stay linked live",
+  "@pricingLinkedTooltip": {
+    "description": "Tooltip on the bidirectional link icon between Menu price and Food cost %."
+  },
   "pricingMenuPriceInputLabel": "Menu price incl. VAT ({currency})",
   "@pricingMenuPriceInputLabel": {
     "description": "Input field for testing or saving a menu selling price."
@@ -1681,9 +1697,17 @@
   "@syncAuthWeakPassword": {
     "description": "Error shown when Supabase rejects a weak password."
   },
+  "syncAuthSamePassword": "Choose a password different from your current one.",
+  "@syncAuthSamePassword": {
+    "description": "Error shown when a user tries to update their password to the same password."
+  },
   "syncAuthInvalidEmail": "Enter a valid email address.",
   "@syncAuthInvalidEmail": {
     "description": "Error shown when the email format is invalid."
+  },
+  "syncAuthRateLimited": "Please wait a minute before requesting another email.",
+  "@syncAuthRateLimited": {
+    "description": "Error shown when Supabase rate-limits confirmation or password reset emails."
   },
   "syncAuthNetworkError": "Cannot reach Supabase right now. Check your internet connection.",
   "@syncAuthNetworkError": {
@@ -1704,6 +1728,55 @@
   "syncEmailPasswordRequired": "Enter both email and password.",
   "@syncEmailPasswordRequired": {
     "description": "Validation error when email or password is left blank."
+  },
+  "syncForgotPasswordButton": "Forgot password?",
+  "@syncForgotPasswordButton": {
+    "description": "Button below sign-in form opening the password reset dialog."
+  },
+  "syncForgotPasswordDialogTitle": "Reset your password",
+  "@syncForgotPasswordDialogTitle": {
+    "description": "Title of the Forgot password dialog."
+  },
+  "syncForgotPasswordDialogBody": "Enter your account email and we'll send you a reset link. Open the link from your inbox to choose a new password, then return here to sign in.",
+  "@syncForgotPasswordDialogBody": {
+    "description": "Explanation inside the Forgot password dialog."
+  },
+  "syncForgotPasswordSendButton": "Send reset link",
+  "@syncForgotPasswordSendButton": {
+    "description": "Confirm button sending the password reset email."
+  },
+  "syncResetEmailSentNotice": "If an account exists for {email}, a password reset link is on its way. Open it to set a new password, then sign in.",
+  "@syncResetEmailSentNotice": {
+    "description": "Notice shown after requesting a password reset email.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "syncChangePasswordButton": "Change password",
+  "@syncChangePasswordButton": {
+    "description": "Button shown when signed in to update the account password."
+  },
+  "syncChangePasswordDialogTitle": "Change password",
+  "@syncChangePasswordDialogTitle": {
+    "description": "Title of the Change password dialog."
+  },
+  "syncNewPasswordLabel": "New password",
+  "@syncNewPasswordLabel": {
+    "description": "Input label for the new password."
+  },
+  "syncConfirmPasswordLabel": "Confirm new password",
+  "@syncConfirmPasswordLabel": {
+    "description": "Input label for confirming the new password."
+  },
+  "syncPasswordMismatchError": "Passwords do not match.",
+  "@syncPasswordMismatchError": {
+    "description": "Validation error when new password and confirmation do not match."
+  },
+  "syncPasswordUpdatedSnack": "Password updated.",
+  "@syncPasswordUpdatedSnack": {
+    "description": "Snackbar shown after successfully changing the password."
   },
   "navGuideShort": "Guide",
   "@navGuideShort": {
@@ -1826,7 +1899,7 @@
   "@updateHintIos": {
     "description": "Short platform hint shown in Settings on iOS."
   },
-  "updateHintLinux": "Open the release notes or run the command below inside your Scandaglio folder to rebuild and update.",
+  "updateHintLinux": "Runs update-scandaglio in the background to rebuild and reopen Scandaglio, or run the command below from any terminal.",
   "@updateHintLinux": {
     "description": "Short platform hint shown in Settings on Linux."
   },
@@ -1861,6 +1934,10 @@
   "recipesAiDraftButton": "AI draft",
   "@recipesAiDraftButton": {
     "description": "Button on the Recipes screen that opens the AI recipe draft assistant."
+  },
+  "recipesAiShortButton": "AI",
+  "@recipesAiShortButton": {
+    "description": "Compact label for the AI recipe draft button on narrow phone screens."
   },
   "aiSettingsTitle": "AI recipe assistant",
   "@aiSettingsTitle": {
@@ -2010,7 +2087,7 @@
   "@aiChatConfigureTooltip": {
     "description": "Tooltip to open Settings and switch AI provider/model."
   },
-  "aiChatSignInBanner": "Sign in to your Scandaglio account in Settings to use built-in Cloud AI (no API key needed), or pick your own provider.",
+  "aiChatSignInBanner": "Sign in to your Scandaglio account in Settings to use the AI recipe assistant.",
   "@aiChatSignInBanner": {
     "description": "Notice shown inside the AI chat dialog when built-in Scandaglio Cloud AI is active while signed out."
   },
@@ -2018,7 +2095,7 @@
   "@aiChatSignInButton": {
     "description": "Button opening Settings to sign in for built-in Cloud AI."
   },
-  "aiChatSetupBanner": "Choose a free model or local Ollama in Settings to start drafting recipes.",
+  "aiChatSetupBanner": "AI recipe drafting requires an active Scandaglio Cloud connection.",
   "@aiChatSetupBanner": {
     "description": "Notice shown inside the AI chat dialog when no endpoint is configured yet."
   },
@@ -2071,7 +2148,7 @@
   "@aiDraftEditAndSaveButton": {
     "description": "Button that opens an AI recipe draft pre-filled inside the editable Recipe Editor."
   },
-  "aiErrorNotConfigured": "Configure an AI provider, model, and API key (or Ollama) in Settings first.",
+  "aiErrorNotConfigured": "AI recipe assistant is not available in offline-only builds.",
   "@aiErrorNotConfigured": {
     "description": "Error when trying to use AI before configuring an endpoint."
   },

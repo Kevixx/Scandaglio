@@ -181,6 +181,7 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
       content: SizedBox(
         width: 460,
         child: SingleChildScrollView(
+          padding: const EdgeInsetsDirectional.only(top: 6),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

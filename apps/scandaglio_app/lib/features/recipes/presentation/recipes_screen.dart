@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scandaglio_app/app/app_palette.dart';
 import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/app/sample_data_seeder.dart';
 import 'package:scandaglio_app/features/ai/presentation/ai_recipe_assistant_dialog.dart';
@@ -26,38 +27,75 @@ class RecipesScreen extends ConsumerWidget {
       ..watch(allIngredientsMapProvider)
       ..watch(purchasesProvider);
 
+    final p = AppPalette.of(context);
     final isCompact = MediaQuery.sizeOf(context).width < 560;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.recipesTitle),
-        actions: [
-          if (isCompact)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 10),
-              child: IconButton(
-                tooltip: l10n.recipesAiDraftButton,
-                onPressed: () => _draftWithAi(context),
-                icon: const Icon(Icons.auto_awesome_outlined),
-              ),
-            )
-          else
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 14),
-              child: OutlinedButton.icon(
-                onPressed: () => _draftWithAi(context),
-                icon: const Icon(Icons.auto_awesome_outlined, size: 18),
-                label: Text(l10n.recipesAiDraftButton),
-              ),
+    final aiButtonStyle = OutlinedButton.styleFrom(
+      foregroundColor: p.accent,
+      backgroundColor: p.accentSoft,
+      side: BorderSide(color: p.accent.withValues(alpha: 0.45), width: 1.2),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      padding: isCompact
+          ? const EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 8)
+          : const EdgeInsetsDirectional.symmetric(horizontal: 16, vertical: 12),
+      minimumSize: const Size(48, 42),
+    );
+    final addButtonStyle = isCompact
+        ? FilledButton.styleFrom(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 12,
+              vertical: 8,
             ),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 12),
-            child: FilledButton.icon(
-              onPressed: () => _createRecipe(context),
-              icon: const Icon(Icons.add),
-              label: Text(l10n.recipesAddButton),
+            minimumSize: const Size(48, 42),
+          )
+        : null;
+    final actions = [
+      Padding(
+        padding: EdgeInsetsDirectional.only(end: isCompact ? 8 : 14),
+        child: Tooltip(
+          message: l10n.recipesAiDraftButton,
+          child: OutlinedButton.icon(
+            style: aiButtonStyle,
+            onPressed: () => _draftWithAi(context),
+            icon: Icon(
+              Icons.auto_awesome_rounded,
+              size: isCompact ? 17 : 18,
+            ),
+            label: Text(
+              isCompact ? l10n.recipesAiShortButton : l10n.recipesAiDraftButton,
             ),
           ),
-        ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsetsDirectional.only(end: 12),
+        child: FilledButton.icon(
+          style: addButtonStyle,
+          onPressed: () => _createRecipe(context),
+          icon: Icon(Icons.add, size: isCompact ? 18 : 20),
+          label: Text(l10n.recipesAddButton),
+        ),
+      ),
+    ];
+    return Scaffold(
+      appBar: AppBar(
+        title: isCompact
+            ? MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.2,
+                child: Text(
+                  l10n.navRecipes,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              )
+            : Text(l10n.recipesTitle),
+        actions: isCompact
+            ? [
+                MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.15,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+                ),
+              ]
+            : actions,
       ),
       body: recipesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),

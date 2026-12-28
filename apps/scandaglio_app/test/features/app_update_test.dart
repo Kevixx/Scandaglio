@@ -176,7 +176,8 @@ void main() {
     );
 
     testWidgets(
-      'shows Linux release button and copyable rebuild command',
+      'shows Linux Update now button, release notes, and copyable global '
+      'update-scandaglio command',
       (tester) async {
         String? copiedText;
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -204,19 +205,25 @@ void main() {
         );
         await harness.pump(tester, initialLocation: '/settings');
 
-        expect(find.text('Open release'), findsOneWidget);
+        expect(find.text('Update now'), findsOneWidget);
+        expect(find.text('Release notes'), findsOneWidget);
+        expect(find.text('update-scandaglio'), findsOneWidget);
+
+        await tester.tap(find.text('Update now'));
+        await tester.pumpAndSettle();
+        expect(launcher.triggeredReleases, [v030]);
         expect(
-          find.text('git pull && ./scripts/install-linux.sh'),
+          find.textContaining('Updating Scandaglio'),
           findsOneWidget,
         );
 
-        await tester.tap(find.text('Open release'));
+        await tester.tap(find.text('Release notes'));
         await tester.pumpAndSettle();
-        expect(launcher.triggeredReleases, [v030]);
+        expect(launcher.openedUrls, [v030.htmlUrl]);
 
         await tester.tap(find.byTooltip('Copy command'));
         await tester.pumpAndSettle();
-        expect(copiedText, 'git pull && ./scripts/install-linux.sh');
+        expect(copiedText, 'update-scandaglio');
         expect(
           find.text('Update command copied to clipboard.'),
           findsOneWidget,

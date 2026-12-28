@@ -174,6 +174,16 @@ final class _FakeAuthGateway implements CloudAuthGateway {
   }) => signIn(email: email, password: password);
 
   @override
+  Future<AuthFailureCode?> resetPasswordForEmail({
+    required String email,
+  }) async => null;
+
+  @override
+  Future<AuthFailureCode?> updatePassword({
+    required String newPassword,
+  }) async => null;
+
+  @override
   Future<void> signOut() async {
     _user = null;
     _controller.add(null);

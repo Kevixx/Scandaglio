@@ -142,7 +142,7 @@ Build a native Linux release and install the bundle, icons, terminal command (`s
 ./scripts/install-linux.sh --uninstall
 ```
 
-Your local SQLite database lives in `~/.local/share/com.scandaglio.scandaglio_app/` (outside `~/.local/opt/scandaglio/`), so re-running `./scripts/install-linux.sh` preserves all data.
+Your local SQLite database lives in `~/.local/share/com.scandaglio.scandaglio_app/` (outside `~/.local/opt/scandaglio/`), so re-running `./scripts/install-linux.sh` (or running `update-scandaglio` from any directory) preserves all data.
 
 ---
 
@@ -161,6 +161,7 @@ If you no longer have the repo cloned, remove the files manually:
 ```bash
 rm -rf ~/.local/opt/scandaglio \
   ~/.local/bin/scandaglio \
+  ~/.local/bin/update-scandaglio \
   ~/.local/share/applications/com.scandaglio.scandaglio_app.desktop \
   ~/.local/share/icons/hicolor/512x512/apps/scandaglio.png \
   ~/.local/share/icons/hicolor/scalable/apps/scandaglio.svg

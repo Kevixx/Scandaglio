@@ -35,11 +35,38 @@ class RecipeDetailScreen extends ConsumerWidget {
       );
     }
 
+    final isCompact = MediaQuery.sizeOf(context).width < 560;
+    final tabBar = TabBar(
+      tabs: [
+        Tab(
+          icon: const Icon(Icons.calculate_outlined, size: 18),
+          text: l10n.recipesTabCosting,
+        ),
+        Tab(
+          icon: const Icon(Icons.sell_outlined, size: 18),
+          text: l10n.recipesTabPricing,
+        ),
+        Tab(
+          icon: const Icon(Icons.inventory_2_outlined, size: 18),
+          text: l10n.recipesTabProduction,
+        ),
+      ],
+    );
+
     return DefaultTabController(
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(snapshot.recipe.name),
+          title: isCompact
+              ? MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.2,
+                  child: Text(
+                    snapshot.recipe.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                )
+              : Text(snapshot.recipe.name),
           actions: [
             IconButton(
               tooltip: l10n.commonEdit,
@@ -72,22 +99,12 @@ class RecipeDetailScreen extends ConsumerWidget {
                   bottom: BorderSide(color: p.border),
                 ),
               ),
-              child: TabBar(
-                tabs: [
-                  Tab(
-                    icon: const Icon(Icons.calculate_outlined, size: 18),
-                    text: l10n.recipesTabCosting,
-                  ),
-                  Tab(
-                    icon: const Icon(Icons.sell_outlined, size: 18),
-                    text: l10n.recipesTabPricing,
-                  ),
-                  Tab(
-                    icon: const Icon(Icons.inventory_2_outlined, size: 18),
-                    text: l10n.recipesTabProduction,
-                  ),
-                ],
-              ),
+              child: isCompact
+                  ? MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.15,
+                      child: tabBar,
+                    )
+                  : tabBar,
             ),
             Expanded(
               child: TabBarView(

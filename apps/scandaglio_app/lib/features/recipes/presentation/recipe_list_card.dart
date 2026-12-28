@@ -5,6 +5,7 @@ import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/money_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
 import 'package:scandaglio_app/shared/widgets/status_pill.dart';
 
 /// Clean editorial summary card for one recipe: dish title + hero plate cost
@@ -48,11 +49,35 @@ class RecipeListCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final textScale = MediaQuery.textScalerOf(
+                    context,
+                  ).scale(1).clamp(1.0, 3.0);
+                  final stacked = constraints.maxWidth / textScale < 340;
+                  final priceBlock = Column(
+                    crossAxisAlignment: stacked
+                        ? CrossAxisAlignment.start
+                        : CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        l10n.recipesCardCostPerPlate,
+                        style: theme.textTheme.labelSmall,
+                      ),
+                      Text(
+                        moneyFmt.format(snapshot.cost.perPortion),
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          color: p.accent,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  );
+                  return ResponsiveHeader(
+                    stackBelow: 340,
+                    verticalGap: 10,
+                    rowCrossAxisAlignment: CrossAxisAlignment.start,
+                    leading: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
@@ -71,25 +96,9 @@ class RecipeListCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        l10n.recipesCardCostPerPlate,
-                        style: theme.textTheme.labelSmall,
-                      ),
-                      Text(
-                        moneyFmt.format(snapshot.cost.perPortion),
-                        style: theme.textTheme.headlineMedium?.copyWith(
-                          color: p.accent,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                    trailing: priceBlock,
+                  );
+                },
               ),
               const SizedBox(height: 14),
               Divider(color: p.border),

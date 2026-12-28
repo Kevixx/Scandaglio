@@ -6,6 +6,7 @@ import 'package:scandaglio_app/shared/formatters/money_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/quantity_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
 import 'package:scandaglio_app/shared/widgets/status_pill.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
@@ -60,40 +61,37 @@ class CostingLineTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      name,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (isTopDriver)
-                      StatusPill(
-                        label: l10n.costingTopDriverBadge,
-                        tone: PillTone.accent,
-                      ),
-                  ],
+          ResponsiveHeader(
+            stackBelow: 280,
+            verticalGap: 4,
+            leading: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  name,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
+                if (isTopDriver)
+                  StatusPill(
+                    label: l10n.costingTopDriverBadge,
+                    tone: PillTone.accent,
+                  ),
+              ],
+            ),
+            trailing: Text(
+              scaledCost == null
+                  ? l10n.commonNoPrice
+                  : moneyFmt.format(scaledCost),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: scaledCost == null ? p.danger : p.ink,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
-              const SizedBox(width: 12),
-              Text(
-                scaledCost == null
-                    ? l10n.commonNoPrice
-                    : moneyFmt.format(scaledCost),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: scaledCost == null ? p.danger : p.ink,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
+            ),
           ),
           const SizedBox(height: 4),
           Text(

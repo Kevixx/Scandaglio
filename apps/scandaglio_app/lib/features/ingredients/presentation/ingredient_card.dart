@@ -5,6 +5,7 @@ import 'package:scandaglio_app/shared/formatters/money_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/quantity_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
 import 'package:scandaglio_app/shared/widgets/status_pill.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
@@ -52,101 +53,98 @@ class IngredientCard extends StatelessWidget {
         horizontal: 16,
         vertical: 14,
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          ResponsiveHeader(
+            stackBelow: 340,
+            verticalGap: 6,
+            stackedTrailingAlignment: CrossAxisAlignment.end,
+            leading: Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      ingredient.name,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    if (ingredient.category.isNotEmpty)
-                      StatusPill(label: ingredient.category),
-                    StatusPill(
-                      label: l10n.ingredientsYieldBadge(
-                        pctFmt.formatCompact(ingredient.yieldRate),
-                      ),
-                      tone: ingredient.yieldRate == Percentage.hundred
-                          ? PillTone.neutral
-                          : PillTone.accent,
-                    ),
-                    if (ingredient.densityGPerMl != null)
-                      StatusPill(
-                        label: l10n.ingredientsDensityBadge(
-                          qtyFmt.formatDecimal(
-                            ingredient.densityGPerMl!, // Checked non-null.
-                          ),
-                        ),
-                      ),
-                    if (ingredient.gramsPerPiece != null)
-                      StatusPill(
-                        label: l10n.ingredientsPieceWeightBadge(
-                          qtyFmt.formatDecimal(
-                            ingredient.gramsPerPiece!, // Checked non-null.
-                          ),
-                        ),
-                      ),
-                  ],
+                Text(ingredient.name, style: theme.textTheme.titleMedium),
+                if (ingredient.category.isNotEmpty)
+                  StatusPill(label: ingredient.category),
+                StatusPill(
+                  label: l10n.ingredientsYieldBadge(
+                    pctFmt.formatCompact(ingredient.yieldRate),
+                  ),
+                  tone: ingredient.yieldRate == Percentage.hundred
+                      ? PillTone.neutral
+                      : PillTone.accent,
                 ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 18,
-                  runSpacing: 4,
-                  children: [
-                    Text(
-                      costLabel,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: apUnitCost == null ? p.inkMuted : p.accent,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                if (ingredient.densityGPerMl != null)
+                  StatusPill(
+                    label: l10n.ingredientsDensityBadge(
+                      qtyFmt.formatDecimal(
+                        ingredient.densityGPerMl!, // Checked non-null.
                       ),
                     ),
-                    if (!stock.isZero)
-                      Text(
-                        l10n.ingredientsStockLabel(
-                          qtyFmt.formatFriendly(stock),
-                        ),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: p.inkMuted,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                  ),
+                if (ingredient.gramsPerPiece != null)
+                  StatusPill(
+                    label: l10n.ingredientsPieceWeightBadge(
+                      qtyFmt.formatDecimal(
+                        ingredient.gramsPerPiece!, // Checked non-null.
                       ),
-                    if (suppliers.isNotEmpty)
-                      Text(
-                        l10n.ingredientsSuppliersLabel(
-                          (suppliers.toList()..sort()).join(', '),
-                        ),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: p.inkMuted,
-                        ),
-                      ),
-                  ],
+                    ),
+                  ),
+              ],
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  onPressed: onEdit,
+                  tooltip: l10n.commonEdit,
+                  icon: Semantics(
+                    label: l10n.commonEdit,
+                    child: const Icon(Icons.edit_outlined, size: 20),
+                  ),
+                ),
+                IconButton(
+                  onPressed: onDelete,
+                  tooltip: l10n.commonDelete,
+                  icon: Semantics(
+                    label: l10n.commonDelete,
+                    child: const Icon(Icons.delete_outline, size: 20),
+                  ),
                 ),
               ],
             ),
           ),
-          IconButton(
-            onPressed: onEdit,
-            tooltip: l10n.commonEdit,
-            icon: Semantics(
-              label: l10n.commonEdit,
-              child: const Icon(Icons.edit_outlined, size: 20),
-            ),
-          ),
-          IconButton(
-            onPressed: onDelete,
-            tooltip: l10n.commonDelete,
-            icon: Semantics(
-              label: l10n.commonDelete,
-              child: const Icon(Icons.delete_outline, size: 20),
-            ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 18,
+            runSpacing: 4,
+            children: [
+              Text(
+                costLabel,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: apUnitCost == null ? p.inkMuted : p.accent,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              if (!stock.isZero)
+                Text(
+                  l10n.ingredientsStockLabel(qtyFmt.formatFriendly(stock)),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: p.inkMuted,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              if (suppliers.isNotEmpty)
+                Text(
+                  l10n.ingredientsSuppliersLabel(
+                    (suppliers.toList()..sort()).join(', '),
+                  ),
+                  style: theme.textTheme.bodySmall?.copyWith(color: p.inkMuted),
+                ),
+            ],
           ),
         ],
       ),

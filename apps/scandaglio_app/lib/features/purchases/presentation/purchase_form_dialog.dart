@@ -8,6 +8,7 @@ import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/date_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
 import 'package:scandaglio_app/shared/widgets/validation_banner.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
@@ -83,7 +84,22 @@ class _PurchaseFormDialogState extends ConsumerState<PurchaseFormDialog> {
     final currency =
         ref.watch(workspaceProvider).asData?.value.currency ?? 'EUR';
 
+    final isCompact = MediaQuery.sizeOf(context).width < 560;
+    final horizontalPad = isCompact ? 16.0 : 24.0;
+
     return AlertDialog(
+      titlePadding: EdgeInsetsDirectional.fromSTEB(
+        horizontalPad,
+        20,
+        horizontalPad,
+        0,
+      ),
+      contentPadding: EdgeInsetsDirectional.fromSTEB(
+        horizontalPad,
+        14,
+        horizontalPad,
+        16,
+      ),
       title: Text(
         widget.initial == null
             ? l10n.purchasesFormNewTitle
@@ -92,6 +108,7 @@ class _PurchaseFormDialogState extends ConsumerState<PurchaseFormDialog> {
       content: SizedBox(
         width: 680,
         child: SingleChildScrollView(
+          padding: const EdgeInsetsDirectional.only(top: 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -101,7 +118,7 @@ class _PurchaseFormDialogState extends ConsumerState<PurchaseFormDialog> {
               _buildHeaderFields(l10n, locale),
               const SizedBox(height: 16),
               _buildLinesHeader(l10n),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               for (var i = 0; i < _drafts.length; i++)
                 PurchaseLineEditorCard(
                   draft: _drafts[i],
@@ -130,54 +147,75 @@ class _PurchaseFormDialogState extends ConsumerState<PurchaseFormDialog> {
 
   Widget _buildHeaderFields(AppLocalizations l10n, String locale) {
     final dateText = DateFormatter(locale).formatDate(_purchasedAt);
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      children: [
-        SizedBox(
-          width: 240,
-          child: TextField(
-            controller: _supplierController,
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(labelText: l10n.purchasesSupplierLabel),
-          ),
-        ),
-        OutlinedButton.icon(
-          onPressed: _pickDate,
-          icon: const Icon(Icons.calendar_today_outlined, size: 18),
-          label: Text('${l10n.purchasesDateLabel}: $dateText'),
-        ),
-        SizedBox(
-          width: 220,
-          child: TextField(
-            controller: _noteController,
-            decoration: InputDecoration(labelText: l10n.purchasesNoteLabel),
-          ),
-        ),
-      ],
+    final supplierField = TextField(
+      controller: _supplierController,
+      textInputAction: TextInputAction.next,
+      decoration: InputDecoration(labelText: l10n.purchasesSupplierLabel),
+    );
+    final dateButton = OutlinedButton.icon(
+      onPressed: _pickDate,
+      icon: const Icon(Icons.calendar_today_outlined, size: 18),
+      label: Text('${l10n.purchasesDateLabel}: $dateText'),
+    );
+    final noteField = TextField(
+      controller: _noteController,
+      decoration: InputDecoration(labelText: l10n.purchasesNoteLabel),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final textScale = MediaQuery.textScalerOf(
+          context,
+        ).scale(1).clamp(1.0, 3.0);
+        if (constraints.maxWidth / textScale < 500) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              supplierField,
+              const SizedBox(height: 12),
+              dateButton,
+              const SizedBox(height: 12),
+              noteField,
+            ],
+          );
+        }
+        return Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            SizedBox(width: 240, child: supplierField),
+            dateButton,
+            SizedBox(width: 220, child: noteField),
+          ],
+        );
+      },
     );
   }
 
-  Widget _buildLinesHeader(AppLocalizations l10n) => Row(
-    children: [
-      Expanded(
-        child: Text(
-          l10n.purchasesLinesHeading,
-          style: Theme.of(context).textTheme.titleSmall,
+  Widget _buildLinesHeader(AppLocalizations l10n) => ResponsiveHeader(
+    stackBelow: 540,
+    leading: Text(
+      l10n.purchasesLinesHeading,
+      style: Theme.of(context).textTheme.titleSmall,
+    ),
+    trailing: Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        TextButton.icon(
+          onPressed: _createIngredientInline,
+          icon: const Icon(Icons.add_circle_outline, size: 18),
+          label: Text(l10n.purchasesNewIngredientInline),
         ),
-      ),
-      TextButton.icon(
-        onPressed: _createIngredientInline,
-        icon: const Icon(Icons.add_circle_outline, size: 18),
-        label: Text(l10n.purchasesNewIngredientInline),
-      ),
-      const SizedBox(width: 4),
-      OutlinedButton.icon(
-        onPressed: () => setState(() => _drafts.add(PurchaseLineDraft())),
-        icon: const Icon(Icons.add, size: 18),
-        label: Text(l10n.purchasesAddLine),
-      ),
-    ],
+        OutlinedButton.icon(
+          onPressed: () => setState(() => _drafts.add(PurchaseLineDraft())),
+          icon: const Icon(Icons.add, size: 18),
+          label: Text(l10n.purchasesAddLine),
+        ),
+      ],
+    ),
   );
 
   Future<void> _pickDate() async {

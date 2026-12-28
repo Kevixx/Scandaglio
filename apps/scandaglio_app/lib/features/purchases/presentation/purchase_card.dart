@@ -6,6 +6,7 @@ import 'package:scandaglio_app/shared/formatters/date_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/money_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/quantity_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
 /// Clean culinary-ledger card displaying one shopping list ([Purchase]) and
@@ -49,47 +50,49 @@ class PurchaseCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${dateFmt.formatDate(purchase.purchasedAt)} • '
-                      '${l10n.purchasesLineCount(purchase.lines.length)}',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
+          ResponsiveHeader(
+            stackBelow: 380,
+            leading: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: theme.textTheme.titleMedium),
+                const SizedBox(height: 2),
+                Text(
+                  '${dateFmt.formatDate(purchase.purchasedAt)} • '
+                  '${l10n.purchasesLineCount(purchase.lines.length)}',
+                  style: theme.textTheme.bodySmall,
                 ),
-              ),
-              Text(
-                moneyFmt.format(purchase.total),
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: p.accent,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+              ],
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  moneyFmt.format(purchase.total),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: p.accent,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              IconButton(
-                tooltip: l10n.commonEdit,
-                onPressed: onEdit,
-                icon: Semantics(
-                  label: l10n.commonEdit,
-                  child: const Icon(Icons.edit_outlined, size: 20),
+                const SizedBox(width: 6),
+                IconButton(
+                  tooltip: l10n.commonEdit,
+                  onPressed: onEdit,
+                  icon: Semantics(
+                    label: l10n.commonEdit,
+                    child: const Icon(Icons.edit_outlined, size: 20),
+                  ),
                 ),
-              ),
-              IconButton(
-                tooltip: l10n.commonDelete,
-                onPressed: onDelete,
-                icon: Semantics(
-                  label: l10n.commonDelete,
-                  child: const Icon(Icons.delete_outline, size: 20),
+                IconButton(
+                  tooltip: l10n.commonDelete,
+                  onPressed: onDelete,
+                  icon: Semantics(
+                    label: l10n.commonDelete,
+                    child: const Icon(Icons.delete_outline, size: 20),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 10),
           Divider(color: p.border),
@@ -133,36 +136,64 @@ class PurchaseCard extends StatelessWidget {
       line.packSize.dimension,
     );
 
-    return Row(
-      children: [
-        Expanded(child: Text(name, style: theme.textTheme.bodyMedium)),
-        Text(
-          packText,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: p.inkMuted,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-        const SizedBox(width: 14),
-        Text(
-          l10n.purchasesUnitCostPreview(
-            unitPrice.price,
-            localizer.unit(unitPrice.displayUnit),
-          ),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: p.inkMuted,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-        const SizedBox(width: 14),
-        Text(
-          moneyFmt.format(line.totalPrice),
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-      ],
+    final unitCostLabel = l10n.purchasesUnitCostPreview(
+      unitPrice.price,
+      localizer.unit(unitPrice.displayUnit),
+    );
+    final totalText = moneyFmt.format(line.totalPrice);
+    final mutedStyle = theme.textTheme.bodySmall?.copyWith(
+      color: p.inkMuted,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final totalStyle = theme.textTheme.bodyMedium?.copyWith(
+      fontWeight: FontWeight.w700,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final textScale = MediaQuery.textScalerOf(
+          context,
+        ).scale(1).clamp(1.0, 3.0);
+        if (constraints.maxWidth / textScale >= 400) {
+          return Row(
+            children: [
+              Expanded(child: Text(name, style: theme.textTheme.bodyMedium)),
+              const SizedBox(width: 12),
+              Text(packText, style: mutedStyle),
+              const SizedBox(width: 14),
+              Text(unitCostLabel, style: mutedStyle),
+              const SizedBox(width: 14),
+              Text(totalText, style: totalStyle),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ResponsiveHeader(
+              stackBelow: 220,
+              verticalGap: 2,
+              leading: Text(
+                name,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              trailing: Text(totalText, style: totalStyle),
+            ),
+            const SizedBox(height: 2),
+            Wrap(
+              spacing: 10,
+              runSpacing: 2,
+              children: [
+                Text(packText, style: mutedStyle),
+                Text(unitCostLabel, style: mutedStyle),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 }

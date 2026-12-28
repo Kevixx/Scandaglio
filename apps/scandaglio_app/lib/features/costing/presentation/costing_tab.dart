@@ -11,6 +11,7 @@ import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
 import 'package:scandaglio_app/shared/widgets/kpi_tile.dart';
 import 'package:scandaglio_app/shared/widgets/math_formula.dart';
+import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
 import 'package:scandaglio_app/shared/widgets/scandaglio_formulas.dart';
 import 'package:scandaglio_app/shared/widgets/section_card.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
@@ -277,16 +278,16 @@ class _SummaryRow extends StatelessWidget {
             context,
           ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)
         : Theme.of(context).textTheme.bodyMedium;
-    return Row(
-      children: [
-        Expanded(child: Text(label, style: style)),
-        Text(
-          value,
-          style: style?.copyWith(
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
+    return ResponsiveHeader(
+      stackBelow: 240,
+      verticalGap: 2,
+      leading: Text(label, style: style),
+      trailing: Text(
+        value,
+        style: style?.copyWith(
+          fontFeatures: const [FontFeature.tabularFigures()],
         ),
-      ],
+      ),
     );
   }
 }

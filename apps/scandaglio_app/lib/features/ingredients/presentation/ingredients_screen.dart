@@ -41,19 +41,45 @@ class _IngredientsScreenState extends ConsumerState<IngredientsScreen> {
     final filter = ref.watch(ingredientFilterProvider);
     final suppliersByIngredient = ref.watch(suppliersByIngredientProvider);
 
+    final isCompact = MediaQuery.sizeOf(context).width < 560;
+    final addButton = Padding(
+      padding: const EdgeInsetsDirectional.only(end: 12),
+      child: FilledButton.icon(
+        style: isCompact
+            ? FilledButton.styleFrom(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                minimumSize: const Size(48, 42),
+              )
+            : null,
+        onPressed: () => showIngredientFormDialog(context),
+        icon: Icon(Icons.add, size: isCompact ? 18 : 20),
+        label: Text(l10n.ingredientsAddButton),
+      ),
+    );
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.ingredientsTitle),
-        actions: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 12),
-            child: FilledButton.icon(
-              onPressed: () => showIngredientFormDialog(context),
-              icon: const Icon(Icons.add),
-              label: Text(l10n.ingredientsAddButton),
-            ),
-          ),
-        ],
+        title: isCompact
+            ? MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.2,
+                child: Text(
+                  l10n.ingredientsTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              )
+            : Text(l10n.ingredientsTitle),
+        actions: isCompact
+            ? [
+                MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.15,
+                  child: addButton,
+                ),
+              ]
+            : [addButton],
       ),
       body: ingredientsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),

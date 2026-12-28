@@ -96,14 +96,29 @@ class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
     final currency =
         ref.watch(workspaceProvider).asData?.value.currency ?? 'EUR';
     final isEdit = widget.initial != null;
+    final isCompact = MediaQuery.sizeOf(context).width < 560;
+    final horizontalPad = isCompact ? 16.0 : 24.0;
 
     return AlertDialog(
+      titlePadding: EdgeInsetsDirectional.fromSTEB(
+        horizontalPad,
+        20,
+        horizontalPad,
+        0,
+      ),
+      contentPadding: EdgeInsetsDirectional.fromSTEB(
+        horizontalPad,
+        14,
+        horizontalPad,
+        16,
+      ),
       title: Text(
         isEdit ? l10n.ingredientsFormEditTitle : l10n.ingredientsFormNewTitle,
       ),
       content: SizedBox(
         width: 460,
         child: SingleChildScrollView(
+          padding: const EdgeInsetsDirectional.only(top: 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -132,38 +147,49 @@ class _IngredientFormDialogState extends ConsumerState<IngredientFormDialog> {
                 }),
               ),
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _priceController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      textInputAction: TextInputAction.done,
-                      onSubmitted: (_) => _submit(),
-                      decoration: InputDecoration(
-                        labelText: l10n.ingredientsDirectPriceLabel(currency),
-                      ),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final textScale = MediaQuery.textScalerOf(
+                    context,
+                  ).scale(1).clamp(1.0, 3.0);
+                  final priceField = TextField(
+                    controller: _priceController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    width: 112,
-                    child: AppSelectField<Unit>(
-                      label: l10n.ingredientsPriceUnitLabel,
-                      value: _priceUnit,
-                      options: [
-                        for (final unit in _dimension.units)
-                          SelectOption(
-                            value: unit,
-                            label: localizer.unit(unit),
-                          ),
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _submit(),
+                    decoration: InputDecoration(
+                      labelText: l10n.ingredientsDirectPriceLabel(currency),
+                    ),
+                  );
+                  final unitField = AppSelectField<Unit>(
+                    label: l10n.ingredientsPriceUnitLabel,
+                    value: _priceUnit,
+                    options: [
+                      for (final unit in _dimension.units)
+                        SelectOption(value: unit, label: localizer.unit(unit)),
+                    ],
+                    onChanged: (value) => setState(() => _priceUnit = value),
+                  );
+                  if (constraints.maxWidth / textScale < 280) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        priceField,
+                        const SizedBox(height: 12),
+                        unitField,
                       ],
-                      onChanged: (value) => setState(() => _priceUnit = value),
-                    ),
-                  ),
-                ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(flex: 3, child: priceField),
+                      const SizedBox(width: 10),
+                      Expanded(flex: 2, child: unitField),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 14),
               Material(
