@@ -8,6 +8,7 @@ class KpiTile extends StatelessWidget {
     required this.value,
     this.accentColor,
     this.subtitle,
+    this.labelTrailing,
     this.prominent = false,
     super.key,
   });
@@ -16,6 +17,7 @@ class KpiTile extends StatelessWidget {
   final String value;
   final Color? accentColor;
   final String? subtitle;
+  final Widget? labelTrailing;
   final bool prominent;
 
   @override
@@ -41,10 +43,27 @@ class KpiTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            label,
-            style: theme.textTheme.labelSmall?.copyWith(color: p.inkMuted),
-          ),
+          if (labelTrailing == null)
+            Text(
+              label,
+              style: theme.textTheme.labelSmall?.copyWith(color: p.inkMuted),
+            )
+          else
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    label,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: p.inkMuted,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                labelTrailing!,
+              ],
+            ),
           const SizedBox(height: 4),
           Text(
             value,

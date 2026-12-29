@@ -116,6 +116,14 @@ final savePurchaseProvider = Provider<SavePurchase>(
   ),
 );
 
+final savePurchaseWithIngredientsProvider =
+    Provider<SavePurchaseWithIngredients>(
+      (ref) => SavePurchaseWithIngredients(
+        saveIngredient: ref.watch(saveIngredientProvider),
+        savePurchase: ref.watch(savePurchaseProvider),
+      ),
+    );
+
 final deletePurchaseProvider = Provider<DeletePurchase>(
   (ref) => DeletePurchase(
     repository: ref.watch(purchaseRepositoryProvider),

@@ -263,6 +263,30 @@ class AppLocalizationsIt extends AppLocalizations {
       '100% = nessuno scarto, 90% = 10% di scarto.';
 
   @override
+  String ingredientsYieldAmountLabel(String unit) {
+    return 'Quantità utile ($unit)';
+  }
+
+  @override
+  String ingredientsYieldAmountHelper(
+    String usable,
+    String total,
+    String percent,
+  ) {
+    return '$usable utili su $total (= $percent)';
+  }
+
+  @override
+  String ingredientsYieldAmountRangeHelper(String total) {
+    return 'Inserisci una quantità utile fino a $total.';
+  }
+
+  @override
+  String ingredientsYieldAmountExceedsError(String total) {
+    return 'La quantità utile deve essere maggiore di 0 e al massimo $total.';
+  }
+
+  @override
   String ingredientsDirectPriceLabel(String currency) {
     return 'Prezzo ($currency, opzionale)';
   }
@@ -509,7 +533,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get recipesAddLine => 'Aggiungi ingrediente';
 
   @override
-  String get recipesQuantityLabel => 'Quantità utile';
+  String get recipesQuantityLabel => 'Quantità';
 
   @override
   String get recipesIngredientNameLabel =>
@@ -865,6 +889,26 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsDefaultQFactorLabel => 'Fattore Q predefinito (%)';
+
+  @override
+  String get helpVatTitle => 'IVA';
+
+  @override
+  String get helpVatBody =>
+      'Imposta inclusa nei prezzi di menu (es. 10% per la ristorazione in Italia). Scandaglio aggiunge l\'IVA quando suggerisce un prezzo di menu e la scorpora prima di calcolare ricavo netto, guadagno e food cost %.';
+
+  @override
+  String get helpVatTooltip => 'Spiega IVA';
+
+  @override
+  String get helpQFactorTitle => 'Fattore Q (margine condimenti)';
+
+  @override
+  String get helpQFactorBody =>
+      'Piccola percentuale extra (di solito 2–5%) aggiunta al costo degli ingredienti pesati per coprire sale, pepe, olio di cottura o spezie non dosati. Imposta 0% se pesi tutto direttamente.';
+
+  @override
+  String get helpQFactorTooltip => 'Spiega fattore Q';
 
   @override
   String get settingsCostingMethodLabel => 'Metodo di calcolo costo';

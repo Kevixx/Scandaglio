@@ -509,6 +509,34 @@ abstract class AppLocalizations {
   /// **'100% = no waste, 90% = 10% trim loss.'**
   String get ingredientsYieldHelper;
 
+  /// Field label when entering usable yield as a quantity in the preselected unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable amount ({unit})'**
+  String ingredientsYieldAmountLabel(String unit);
+
+  /// Live conversion helper showing the equivalent yield percentage for a usable amount.
+  ///
+  /// In en, this message translates to:
+  /// **'{usable} usable out of {total} (= {percent})'**
+  String ingredientsYieldAmountHelper(
+    String usable,
+    String total,
+    String percent,
+  );
+
+  /// Helper text prompting for a usable amount not exceeding the original quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a usable amount up to {total}.'**
+  String ingredientsYieldAmountRangeHelper(String total);
+
+  /// Validation error shown when the entered usable amount exceeds the original quantity or is non-positive.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable amount must be greater than 0 and at most {total}.'**
+  String ingredientsYieldAmountExceedsError(String total);
+
   /// Optional direct price per unit on an ingredient.
   ///
   /// In en, this message translates to:
@@ -892,10 +920,10 @@ abstract class AppLocalizations {
   /// **'Add ingredient'**
   String get recipesAddLine;
 
-  /// Label for edible-portion quantity on a recipe line.
+  /// Label for ingredient quantity on a recipe line.
   ///
   /// In en, this message translates to:
-  /// **'Usable quantity'**
+  /// **'Quantity'**
   String get recipesQuantityLabel;
 
   /// Autocomplete field label allowing selecting an existing ingredient or typing a new name.
@@ -1448,6 +1476,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Default Q-factor (%)'**
   String get settingsDefaultQFactorLabel;
+
+  /// Popup heading explaining VAT / IVA.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT / Sales tax'**
+  String get helpVatTitle;
+
+  /// Concise popup explanation of how VAT / IVA works in Scandaglio.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales tax included in menu prices (e.g. 10% for Italian restaurant food). Scandaglio adds VAT when suggesting a menu price and removes it before calculating net revenue, profit, and food cost %.'**
+  String get helpVatBody;
+
+  /// Accessible label for the question-mark help button next to VAT.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain VAT'**
+  String get helpVatTooltip;
+
+  /// Popup heading explaining Q-factor.
+  ///
+  /// In en, this message translates to:
+  /// **'Q-factor (seasoning buffer)'**
+  String get helpQFactorTitle;
+
+  /// Concise popup explanation of what Q-factor is and when to use 0%.
+  ///
+  /// In en, this message translates to:
+  /// **'Small percentage buffer (typically 2–5%) added on top of weighed ingredients to cover unmeasured staples like salt, pepper, cooking oil, or herbs. Set to 0% if you weigh everything directly.'**
+  String get helpQFactorBody;
+
+  /// Accessible label for the question-mark help button next to Q-factor.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain Q-factor'**
+  String get helpQFactorTooltip;
 
   /// Label for selecting last price vs weighted average.
   ///

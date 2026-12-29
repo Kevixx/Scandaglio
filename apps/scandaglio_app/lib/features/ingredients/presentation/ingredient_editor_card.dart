@@ -6,9 +6,11 @@ import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
+import 'package:scandaglio_app/shared/formatters/quantity_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
 import 'package:scandaglio_app/shared/widgets/app_select_field.dart';
 import 'package:scandaglio_app/shared/widgets/inline_editor_card.dart';
+import 'package:scandaglio_app/shared/widgets/usable_yield_field.dart';
 import 'package:scandaglio_app/shared/widgets/validation_banner.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
@@ -44,6 +46,7 @@ class _IngredientEditorCardState extends ConsumerState<IngredientEditorCard> {
   late Dimension _dimension;
   late Unit _priceUnit;
   late bool _advancedExpanded;
+  YieldInputMode _yieldMode = YieldInputMode.percent;
   List<String> _errors = const [];
   bool _saving = false;
 
@@ -125,10 +128,10 @@ class _IngredientEditorCardState extends ConsumerState<IngredientEditorCard> {
               for (final dim in Dimension.values)
                 SelectOption(value: dim, label: localizer.dimension(dim)),
             ],
-            onChanged: (value) => setState(() {
-              _dimension = value;
-              _priceUnit = _defaultPriceUnit(value);
-            }),
+            onChanged: (value) => _updatePriceUnit(
+              _defaultPriceUnit(value),
+              nextDimension: value,
+            ),
           ),
           const SizedBox(height: 12),
           _buildPriceRow(l10n, localizer, currency),
@@ -164,7 +167,7 @@ class _IngredientEditorCardState extends ConsumerState<IngredientEditorCard> {
           for (final unit in _dimension.units)
             SelectOption(value: unit, label: localizer.unit(unit)),
         ],
-        onChanged: (value) => setState(() => _priceUnit = value),
+        onChanged: _updatePriceUnit,
       );
       if (constraints.maxWidth / textScale < 280) {
         return Column(
@@ -216,15 +219,27 @@ class _IngredientEditorCardState extends ConsumerState<IngredientEditorCard> {
             ),
           ),
           const SizedBox(height: 12),
-          TextField(
-            controller: _yieldController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              labelText: l10n.ingredientsYieldLabel,
-              helperText: l10n.ingredientsYieldHelper,
-              helperMaxLines: 3,
-            ),
+          Builder(
+            builder: (context) {
+              final locale = Localizations.localeOf(context).toLanguageTag();
+              final refInfo = const YieldCalculator().referenceForUnit(
+                _priceUnit,
+              );
+              final refLabel = QuantityFormatter(
+                locale,
+                l10n,
+              ).format(Quantity(Decimal.one, _priceUnit));
+              return UsableYieldField(
+                controller: _yieldController,
+                mode: _yieldMode,
+                onModeChanged: (next) =>
+                    _switchYieldMode(next, refInfo.referenceAmount),
+                unit: refInfo.unit,
+                referenceAmount: refInfo.referenceAmount,
+                referenceLabel: refLabel,
+                onChanged: () => setState(() {}),
+              );
+            },
           ),
           const SizedBox(height: 12),
           TextField(
@@ -254,13 +269,71 @@ class _IngredientEditorCardState extends ConsumerState<IngredientEditorCard> {
     ),
   );
 
+  void _updatePriceUnit(Unit nextUnit, {Dimension? nextDimension}) {
+    final oldRef = const YieldCalculator().referenceForUnit(_priceUnit);
+    final newRef = const YieldCalculator().referenceForUnit(nextUnit);
+    setState(() {
+      if (_yieldMode == YieldInputMode.unit) {
+        final pctText = UsableYieldField.convertOnModeSwitch(
+          rawText: _yieldController.text,
+          from: YieldInputMode.unit,
+          to: YieldInputMode.percent,
+          referenceAmount: oldRef.referenceAmount,
+        );
+        _yieldController.text = UsableYieldField.convertOnModeSwitch(
+          rawText: pctText,
+          from: YieldInputMode.percent,
+          to: YieldInputMode.unit,
+          referenceAmount: newRef.referenceAmount,
+        );
+      }
+      if (nextDimension != null) _dimension = nextDimension;
+      _priceUnit = nextUnit;
+    });
+  }
+
+  void _switchYieldMode(YieldInputMode next, Decimal refAmount) {
+    if (next == _yieldMode) return;
+    setState(() {
+      _yieldController.text = UsableYieldField.convertOnModeSwitch(
+        rawText: _yieldController.text,
+        from: _yieldMode,
+        to: next,
+        referenceAmount: refAmount,
+      );
+      _yieldMode = next;
+    });
+  }
+
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.
+    final locale = Localizations.localeOf(context).toLanguageTag();
     const parser = DecimalInputParser();
-    final parsedYield = parser.tryParse(_yieldController.text);
-    if (parsedYield == null) {
+    final refInfo = const YieldCalculator().referenceForUnit(_priceUnit);
+    final yieldResolved = UsableYieldField.resolveYield(
+      rawText: _yieldController.text,
+      mode: _yieldMode,
+      referenceAmount: refInfo.referenceAmount,
+    );
+    if (yieldResolved == null) {
       setState(() => _errors = [l10n.validationInvalidNumber]);
       return;
+    }
+    final Percentage yieldRate;
+    switch (yieldResolved) {
+      case Ok<Percentage>(:final value):
+        yieldRate = value;
+      case Err<Percentage>(:final failure):
+        final message = _yieldMode == YieldInputMode.unit
+            ? l10n.ingredientsYieldAmountExceedsError(
+                QuantityFormatter(
+                  locale,
+                  l10n,
+                ).format(Quantity(Decimal.one, _priceUnit)),
+              )
+            : DomainLocalizer(l10n).failureMessages(failure).first;
+        setState(() => _errors = [message]);
+        return;
     }
 
     final workspace = await ref.read(workspaceProvider.future);
@@ -306,7 +379,7 @@ class _IngredientEditorCardState extends ConsumerState<IngredientEditorCard> {
       name: _nameController.text,
       category: _categoryController.text,
       dimension: _dimension,
-      yieldRate: Percentage.fromPercent(parsedYield),
+      yieldRate: yieldRate,
       defaultUnitCost: defaultUnitCost,
       currency: workspace.currency,
       densityGPerMl: densityGPerMl,

@@ -260,6 +260,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ingredientsYieldHelper => '100% = no waste, 90% = 10% trim loss.';
 
   @override
+  String ingredientsYieldAmountLabel(String unit) {
+    return 'Usable amount ($unit)';
+  }
+
+  @override
+  String ingredientsYieldAmountHelper(
+    String usable,
+    String total,
+    String percent,
+  ) {
+    return '$usable usable out of $total (= $percent)';
+  }
+
+  @override
+  String ingredientsYieldAmountRangeHelper(String total) {
+    return 'Enter a usable amount up to $total.';
+  }
+
+  @override
+  String ingredientsYieldAmountExceedsError(String total) {
+    return 'Usable amount must be greater than 0 and at most $total.';
+  }
+
+  @override
   String ingredientsDirectPriceLabel(String currency) {
     return 'Price ($currency, optional)';
   }
@@ -506,7 +530,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recipesAddLine => 'Add ingredient';
 
   @override
-  String get recipesQuantityLabel => 'Usable quantity';
+  String get recipesQuantityLabel => 'Quantity';
 
   @override
   String get recipesIngredientNameLabel => 'Ingredient (pick or type new)';
@@ -859,6 +883,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDefaultQFactorLabel => 'Default Q-factor (%)';
+
+  @override
+  String get helpVatTitle => 'VAT / Sales tax';
+
+  @override
+  String get helpVatBody =>
+      'Sales tax included in menu prices (e.g. 10% for Italian restaurant food). Scandaglio adds VAT when suggesting a menu price and removes it before calculating net revenue, profit, and food cost %.';
+
+  @override
+  String get helpVatTooltip => 'Explain VAT';
+
+  @override
+  String get helpQFactorTitle => 'Q-factor (seasoning buffer)';
+
+  @override
+  String get helpQFactorBody =>
+      'Small percentage buffer (typically 2–5%) added on top of weighed ingredients to cover unmeasured staples like salt, pepper, cooking oil, or herbs. Set to 0% if you weigh everything directly.';
+
+  @override
+  String get helpQFactorTooltip => 'Explain Q-factor';
 
   @override
   String get settingsCostingMethodLabel => 'Ingredient costing method';

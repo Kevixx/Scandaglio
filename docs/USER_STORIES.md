@@ -86,7 +86,7 @@ Persona: **Chef/Owner** — runs a restaurant kitchen, buys groceries, writes re
 | US-402 | As a chef, I want to add a **Q-factor %** (salt, oil, spices) to a recipe or as a workspace default.                                                       | MVP      | ✅     |
 | US-403 | As a chef, I want to enter an **added % on cost** (or target food cost %) and get the suggested net and menu (incl. VAT) price.                            | MVP      | ✅     |
 | US-404 | As a chef, I want to enter my actual menu price and see food cost %, added % on cost, and profit per plate.                                                | MVP      | ✅     |
-| US-405 | As a chef, I want VAT % configurable (default 10 % for Italy) and all % computed on the net price.                                                         | MVP      | ✅     |
+| US-405 | As a chef, I want VAT % configurable (default 0 %, e.g. 10 % for Italy) and all % computed on the net price.                                               | MVP      | ✅     |
 | US-406 | As a chef, I want suggested prices rounded to a chosen ending (.00 / .50 / .90).                                                                           | NEXT     | ⬜     |
 | US-407 | As a chef, I want recipe costs to update automatically when a new purchase changes an ingredient price, with a "cost changed" badge.                       | NEXT     | ⬜     |
 | US-408 | As a chef, I want clear in-app explanations of how Ingredients, Purchases, Recipes and every formula work.                                                 | MVP      | ✅     |

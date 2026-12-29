@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_preferences.dart';
@@ -11,6 +13,7 @@ import 'package:scandaglio_app/shared/widgets/app_select_field.dart';
 import 'package:scandaglio_app/shared/widgets/language_flag.dart';
 import 'package:scandaglio_app/shared/widgets/math_formula.dart';
 import 'package:scandaglio_app/shared/widgets/scandaglio_logo.dart';
+import 'package:scandaglio_app/shared/widgets/usable_yield_field.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
 import '../helpers/test_app_harness.dart';
@@ -34,8 +37,8 @@ void main() {
 
       expect(find.text('Spaghetti alla carbonara'), findsOneWidget);
       expect(find.text('€2.04'), findsOneWidget);
-      expect(find.text('€8.87'), findsOneWidget);
-      expect(find.textContaining('18.7%'), findsOneWidget);
+      expect(find.text('€9.96'), findsOneWidget);
+      expect(find.textContaining('17.0%'), findsOneWidget);
       expect(find.textContaining('10 portions'), findsOneWidget);
       expect(find.textContaining('Margin'), findsNothing);
 
@@ -47,8 +50,12 @@ void main() {
       expect(find.text('Guanciale'), findsOneWidget);
       expect(find.byType(MathFormulaBlock), findsOneWidget);
 
-      // Scale to 10 portions.
-      await tester.tap(find.widgetWithText(ChoiceChip, '10 portions'));
+      // Scale to 10 portions via Target portions field (no preset chips).
+      expect(find.byType(ChoiceChip), findsNothing);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Target portions'),
+        '10',
+      );
       await tester.pumpAndSettle();
       expect(find.text('€20.39'), findsWidgets);
 
@@ -58,12 +65,12 @@ void main() {
 
       expect(find.text('Add % on cost'), findsNothing);
       expect(find.text('Added % on cost'), findsNothing);
-      expect(find.text('€10.91'), findsWidgets);
-      expect(find.text('€8.87'), findsWidgets);
+      expect(find.text('€12.00'), findsWidgets);
+      expect(find.text('€9.96'), findsWidgets);
       expect(find.textContaining('Margin'), findsNothing);
       expect(find.byType(MathFormulaBlock), findsOneWidget);
 
-      // Food cost % field starts synced with saved €12.00 menu price (18.7%).
+      // Food cost % starts synced with €12.00 menu price (17.0% at 0% VAT).
       final menuField = tester.widget<TextField>(
         find.widgetWithText(TextField, 'Menu price incl. VAT (EUR)'),
       );
@@ -71,36 +78,35 @@ void main() {
         find.widgetWithText(TextField, 'Food cost (%)'),
       );
       expect(menuField.controller?.text, '12.00');
-      expect(foodCostField.controller?.text, '18.7');
+      expect(foodCostField.controller?.text, '17');
 
-      // Editing Food cost % to 28% immediately updates Menu price to €8.01.
+      // Editing Food cost % to 28% immediately updates Menu price to €7.28.
       await tester.enterText(
         find.widgetWithText(TextField, 'Food cost (%)'),
         '28',
       );
       await tester.pumpAndSettle();
-      expect(menuField.controller?.text, '8.01');
+      expect(menuField.controller?.text, '7.28');
       expect(find.text('€7.28'), findsWidgets);
-      expect(find.text('€8.01'), findsWidgets);
 
-      // Editing Menu price to €10.00 immediately updates Food cost % to 22.4%.
+      // Editing Menu price to €10.00 immediately updates Food cost % to 20.4%.
       await tester.enterText(
         find.widgetWithText(TextField, 'Menu price incl. VAT (EUR)'),
         '10',
       );
       await tester.pumpAndSettle();
-      expect(foodCostField.controller?.text, '22.4');
+      expect(foodCostField.controller?.text, '20.4');
 
       // No food-cost percentage preset chips — only the direct input field.
       expect(find.byType(ChoiceChip), findsNothing);
 
-      // Re-entering 28% in Food cost (%) updates Menu price to 8.01 and saves.
+      // Re-entering 28% in Food cost (%) updates Menu price to 7.28 and saves.
       await tester.enterText(
         find.widgetWithText(TextField, 'Food cost (%)'),
         '28',
       );
       await tester.pumpAndSettle();
-      expect(menuField.controller?.text, '8.01');
+      expect(menuField.controller?.text, '7.28');
 
       await tester.ensureVisible(find.text('Save menu price'));
       await tester.pumpAndSettle();
@@ -268,9 +274,10 @@ void main() {
         find.widgetWithText(TextField, 'Supplier / store (optional)'),
         'Mercato',
       );
-      await tester.tap(find.byType(AppSelectField<String>));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('San Marzano Tomatoes').last);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Ingredient (pick or type new)'),
+        'San Marzano Tomatoes',
+      );
       await tester.pumpAndSettle();
 
       await tester.enterText(find.widgetWithText(TextField, 'Packs'), '2');
@@ -348,19 +355,27 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.widgetWithText(TextField, 'Usable quantity'),
+      find.widgetWithText(TextField, 'Quantity'),
       '400',
     );
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
     expect(find.text('Cacio e pepe'), findsOneWidget);
-    expect(find.text('€0.25'), findsWidgets);
+    expect(find.text('€0.24'), findsWidgets);
 
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView).last, const Offset(0, -400));
     await tester.pumpAndSettle();
+    final vatField = tester.widget<TextField>(
+      find.widgetWithText(TextField, 'Default VAT / IVA (%)'),
+    );
+    final qFactorField = tester.widget<TextField>(
+      find.widgetWithText(TextField, 'Default Q-factor (%)'),
+    );
+    expect(vatField.controller?.text, '0');
+    expect(qFactorField.controller?.text, '0');
     await tester.enterText(
       find.widgetWithText(TextField, 'Restaurant / workspace name'),
       'Trattoria da Marco',
@@ -522,7 +537,7 @@ void main() {
       find.widgetWithText(TextField, 'Menu price incl. VAT (EUR)'),
     );
     expect(foodCostField.controller?.text, '15');
-    expect(menuField.controller?.text, '14.96');
+    expect(menuField.controller?.text, '13.60');
 
     // Back to Recipes list shows the custom Target 15% badge.
     await tester.tap(find.text('Recipes'));
@@ -599,34 +614,45 @@ void main() {
       expect(find.text('60 g/pc'), findsOneWidget);
 
       // Purchase 1 l Olive oil (€9.10) and 30 pc Eggs (€7.50).
+      // Unified Add item creates new slots at the top (no Create ingredient).
       await tester.tap(find.text('Purchases'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('New purchase').first);
       await tester.pumpAndSettle();
+      expect(find.text('Create ingredient'), findsNothing);
 
-      await tester.tap(find.byType(AppSelectField<String>).first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Olive oil').last);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Ingredient (pick or type new)').first,
+        'Olive oil',
+      );
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextField, 'Line total (EUR)').first,
         '9.10',
       );
 
+      // Add item inserts a fresh empty slot at index 0 (top), above Olive oil.
       await tester.tap(find.text('Add item'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(AppSelectField<String>).last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Eggs').last);
+      final topPurchaseField = tester.widget<TextField>(
+        find.widgetWithText(TextField, 'Ingredient (pick or type new)').first,
+      );
+      expect(topPurchaseField.controller?.text, isEmpty);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Ingredient (pick or type new)').first,
+        'Eggs',
+      );
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.widgetWithText(TextField, 'Pack size').last,
+        find.widgetWithText(TextField, 'Pack size').first,
         '30',
       );
       await tester.enterText(
-        find.widgetWithText(TextField, 'Line total (EUR)').last,
+        find.widgetWithText(TextField, 'Line total (EUR)').first,
         '7.50',
       );
+      await tester.ensureVisible(find.text('Save'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
@@ -647,7 +673,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.widgetWithText(TextField, 'Usable quantity').first,
+        find.widgetWithText(TextField, 'Quantity').first,
         '91',
       );
       await tester.tap(find.byType(AppSelectField<Unit>).first);
@@ -655,25 +681,29 @@ void main() {
       await tester.tap(find.widgetWithText(MenuItemButton, 'g'));
       await tester.pumpAndSettle();
 
-      // Line 2: 120 g Eggs (= 2 pc -> €0.50).
+      // Add ingredient inserts the new slot at the top (index 0): 120 g Eggs.
       await tester.tap(find.text('Add ingredient'));
       await tester.pumpAndSettle();
+      final topRecipeField = tester.widget<TextField>(
+        find.widgetWithText(TextField, 'Ingredient (pick or type new)').first,
+      );
+      expect(topRecipeField.controller?.text, isEmpty);
       await tester.enterText(
-        find.widgetWithText(TextField, 'Ingredient (pick or type new)').last,
+        find.widgetWithText(TextField, 'Ingredient (pick or type new)').first,
         'Eggs',
       );
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.widgetWithText(TextField, 'Usable quantity').last,
+        find.widgetWithText(TextField, 'Quantity').first,
         '120',
       );
-      // Select the Unit field (3rd AppSelectField<Unit> = line 2 qty unit).
-      await tester.tap(find.byType(AppSelectField<Unit>).at(2));
+      // Top line's Unit dropdown is now the first AppSelectField<Unit>.
+      await tester.tap(find.byType(AppSelectField<Unit>).first);
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(MenuItemButton, 'g'));
       await tester.pumpAndSettle();
 
-      // Set Q-factor to 0 inside More options.
+      // Default Q-factor is already 0% inside More options.
       await tester.ensureVisible(
         find.text('More options (target food cost %, Q-factor %, notes)'),
       );
@@ -681,11 +711,10 @@ void main() {
         find.text('More options (target food cost %, Q-factor %, notes)'),
       );
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Q-factor % (blank = default 3%)'),
-        '0',
+      expect(
+        find.widgetWithText(TextField, 'Q-factor % (blank = default 0%)'),
+        findsOneWidget,
       );
-      await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.text('Save'));
       await tester.pumpAndSettle();
@@ -737,9 +766,10 @@ void main() {
         find.widgetWithText(TextField, 'Supplier / store (optional)'),
         'Farm Fresh',
       );
-      await tester.tap(find.byType(AppSelectField<String>));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Basil').last);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Ingredient (pick or type new)'),
+        'Basil',
+      );
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextField, 'Line total (EUR)'),
@@ -829,7 +859,7 @@ void main() {
         'Penne',
       );
       await tester.enterText(
-        find.widgetWithText(TextField, 'Usable quantity'),
+        find.widgetWithText(TextField, 'Quantity'),
         '100',
       );
       await tester.enterText(
@@ -838,10 +868,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Live preview computes €0.30 + 3% Q-factor = €0.31 immediately!
+      // Live preview computes exact €0.30 (with 0% default Q-factor).
       expect(find.text('Live food cost preview'), findsOneWidget);
       expect(find.text('€0.30'), findsWidgets);
-      expect(find.text('€0.31'), findsOneWidget);
 
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
@@ -849,7 +878,7 @@ void main() {
       // Opens recipe detail directly with exact food cost & profit (no fake
       // 0-stock warning!).
       expect(find.text('Pasta al Pomodoro'), findsOneWidget);
-      expect(find.text('€0.31'), findsWidgets);
+      expect(find.text('€0.30'), findsWidgets);
       expect(find.text('Stock allows'), findsNothing);
 
       // Brand-new ingredient was auto-saved to Pantry with its direct price!
@@ -969,12 +998,40 @@ void main() {
       expect(find.text('40 g × €20.00/kg usable = €0.80'), findsOneWidget);
 
       await tester.enterText(
-        find.widgetWithText(TextField, 'Usable quantity'),
+        find.widgetWithText(TextField, 'Quantity'),
         '50',
       );
       await tester.enterText(
         find.widgetWithText(TextField, 'Price (EUR)'),
         '22.50',
+      );
+      await tester.pumpAndSettle();
+
+      // Toggle usable yield from % to preselected unit (g): 90% of 50 g = 45 g.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(SegmentedButton<YieldInputMode>),
+          matching: find.text('g'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('45 g usable out of 50 g (= 90%)'), findsOneWidget);
+
+      // Entering more than the original 50 g quantity shows an inline error.
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Usable amount (g)'),
+        '60',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Usable amount must be greater than 0 and at most 50 g.'),
+        findsOneWidget,
+      );
+
+      // Restore 45 g usable out of 50 g (= 90%): 50 g × €25.00/kg = €1.25.
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Usable amount (g)'),
+        '45',
       );
       await tester.pumpAndSettle();
 
@@ -994,6 +1051,48 @@ void main() {
       // ((1.98 - 0.80 + 1.25) * 1.03 = 2.5029 -> €2.50).
       expect(find.text('€1.25'), findsOneWidget);
       expect(find.text('€2.50'), findsWidgets);
+    },
+  );
+
+  testWidgets(
+    'shows VAT and Q-factor help popups on tap and hover in Settings',
+    (tester) async {
+      final harness = TestAppHarness();
+      await harness.pump(tester, initialLocation: '/settings');
+
+      final vatHelp = find.bySemanticsLabel('Explain VAT');
+      final qFactorHelp = find.bySemanticsLabel('Explain Q-factor');
+      expect(vatHelp, findsOneWidget);
+      expect(qFactorHelp, findsOneWidget);
+
+      // Tap opens VAT popup cleanly (mobile & desktop).
+      await tester.ensureVisible(vatHelp);
+      await tester.pumpAndSettle();
+      await tester.tap(vatHelp);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('VAT / Sales tax'), findsOneWidget);
+      expect(
+        find.textContaining('removes it before calculating net revenue'),
+        findsOneWidget,
+      );
+
+      // Hover opens Q-factor popup cleanly on desktop too.
+      await tester.ensureVisible(qFactorHelp);
+      await tester.pumpAndSettle();
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(qFactorHelp));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Q-factor (seasoning buffer)'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Set to 0% if you weigh everything directly.'),
+        findsOneWidget,
+      );
     },
   );
 }

@@ -12,6 +12,7 @@ import 'package:scandaglio_app/shared/formatters/quantity_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
 import 'package:scandaglio_app/shared/widgets/app_select_field.dart';
 import 'package:scandaglio_app/shared/widgets/inline_editor_card.dart';
+import 'package:scandaglio_app/shared/widgets/usable_yield_field.dart';
 import 'package:scandaglio_app/shared/widgets/validation_banner.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
@@ -49,6 +50,7 @@ class _CostingLineInlineEditorState
   late Unit _priceUnit;
   late String _initialPriceText;
   late Unit _initialPriceUnit;
+  YieldInputMode _yieldMode = YieldInputMode.percent;
   List<String> _errors = const [];
   bool _saving = false;
 
@@ -100,6 +102,18 @@ class _CostingLineInlineEditorState
         .ingredientIds
         .contains(widget.ingredient.id);
     final allowedUnits = widget.ingredient.allowedUnits;
+    final parsedQty = const DecimalInputParser().tryParse(
+      _quantityController.text,
+    );
+    final validRefQty = parsedQty != null && parsedQty.isPositive
+        ? parsedQty
+        : null;
+    final refQtyLabel = validRefQty == null
+        ? null
+        : QuantityFormatter(
+            locale,
+            l10n,
+          ).format(Quantity(validRefQty, _quantityUnit));
     final preview = _livePreview(
       currency: currency,
       locale: locale,
@@ -148,7 +162,7 @@ class _CostingLineInlineEditorState
                   for (final u in allowedUnits)
                     SelectOption(value: u, label: localizer.unit(u)),
                 ],
-                onChanged: (value) => setState(() => _quantityUnit = value),
+                onChanged: _onQuantityUnitChanged,
               ),
             ),
             if (widget.recipe.portions != Decimal.one) ...[
@@ -186,20 +200,16 @@ class _CostingLineInlineEditorState
               ),
             ),
             const SizedBox(height: 12),
-            TextField(
+            UsableYieldField(
               controller: _yieldController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
+              mode: _yieldMode,
+              onModeChanged: (next) => _switchYieldMode(next, validRefQty),
+              unit: _quantityUnit,
+              referenceAmount: validRefQty,
+              referenceLabel: refQtyLabel,
               textInputAction: TextInputAction.done,
-              onChanged: (_) => setState(() {}),
-              onSubmitted: (_) => _submit(),
-              decoration: InputDecoration(
-                labelText: l10n.ingredientsYieldLabel,
-                suffixText: '%',
-                helperText: l10n.ingredientsYieldHelper,
-                helperMaxLines: 3,
-              ),
+              onChanged: () => setState(() {}),
+              onSubmitted: _submit,
             ),
             if (preview != null) ...[
               const SizedBox(height: 12),
@@ -257,6 +267,50 @@ class _CostingLineInlineEditorState
         },
       );
 
+  void _onQuantityUnitChanged(Unit nextUnit) {
+    final prevUnit = _quantityUnit;
+    setState(() {
+      if (_yieldMode == YieldInputMode.unit && prevUnit != nextUnit) {
+        final oldAmount = const DecimalInputParser().tryParse(
+          _yieldController.text,
+        );
+        if (prevUnit.dimension == nextUnit.dimension &&
+            oldAmount != null &&
+            oldAmount.isPositive) {
+          final converted = Quantity(oldAmount, prevUnit).convertTo(nextUnit);
+          _yieldController.text = UsableYieldField.formatEditableAmount(
+            converted.amount,
+          );
+        } else {
+          final prevRef = const DecimalInputParser().tryParse(
+            _quantityController.text,
+          );
+          _yieldController.text = UsableYieldField.convertOnModeSwitch(
+            rawText: _yieldController.text,
+            from: YieldInputMode.unit,
+            to: YieldInputMode.percent,
+            referenceAmount: prevRef,
+          );
+          _yieldMode = YieldInputMode.percent;
+        }
+      }
+      _quantityUnit = nextUnit;
+    });
+  }
+
+  void _switchYieldMode(YieldInputMode next, Decimal? refQty) {
+    if (next == _yieldMode) return;
+    setState(() {
+      _yieldController.text = UsableYieldField.convertOnModeSwitch(
+        rawText: _yieldController.text,
+        from: _yieldMode,
+        to: next,
+        referenceAmount: refQty,
+      );
+      _yieldMode = next;
+    });
+  }
+
   String? _livePreview({
     required String currency,
     required String locale,
@@ -266,14 +320,15 @@ class _CostingLineInlineEditorState
     const parser = DecimalInputParser();
     final qty = parser.tryParse(_quantityController.text);
     final price = parser.tryParse(_priceController.text);
-    final yieldPct = parser.tryParse(_yieldController.text);
     if (qty == null || !qty.isPositive) return null;
     if (price == null || price.isNegative) return null;
-    if (yieldPct == null ||
-        !yieldPct.isPositive ||
-        yieldPct > Decimal.fromInt(100)) {
-      return null;
-    }
+    final yieldResult = UsableYieldField.resolveYield(
+      rawText: _yieldController.text,
+      mode: _yieldMode,
+      referenceAmount: qty,
+    );
+    final yieldRate = yieldResult?.valueOrNull;
+    if (yieldRate == null) return null;
 
     final src = widget.ingredient;
     final ing = Ingredient(
@@ -282,7 +337,7 @@ class _CostingLineInlineEditorState
       name: src.name,
       category: src.category,
       dimension: src.dimension,
-      yieldRate: Percentage.fromPercent(yieldPct),
+      yieldRate: yieldRate,
       defaultUnitCost: src.defaultUnitCost,
       densityGPerMl: src.densityGPerMl,
       gramsPerPiece: src.gramsPerPiece,
@@ -311,12 +366,37 @@ class _CostingLineInlineEditorState
 
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.
+    final locale = Localizations.localeOf(context).toLanguageTag();
     const parser = DecimalInputParser();
     final qty = parser.tryParse(_quantityController.text);
-    final yieldPct = parser.tryParse(_yieldController.text);
-    if (qty == null || yieldPct == null) {
+    if (qty == null) {
       setState(() => _errors = [l10n.validationInvalidNumber]);
       return;
+    }
+    final yieldResolved = UsableYieldField.resolveYield(
+      rawText: _yieldController.text,
+      mode: _yieldMode,
+      referenceAmount: qty,
+    );
+    if (yieldResolved == null) {
+      setState(() => _errors = [l10n.validationInvalidNumber]);
+      return;
+    }
+    final Percentage yieldRate;
+    switch (yieldResolved) {
+      case Ok<Percentage>(:final value):
+        yieldRate = value;
+      case Err<Percentage>(:final failure):
+        final message = _yieldMode == YieldInputMode.unit && qty.isPositive
+            ? l10n.ingredientsYieldAmountExceedsError(
+                QuantityFormatter(
+                  locale,
+                  l10n,
+                ).format(Quantity(qty, _quantityUnit)),
+              )
+            : DomainLocalizer(l10n).failureMessages(failure).first;
+        setState(() => _errors = [message]);
+        return;
     }
 
     final workspace = await ref.read(workspaceProvider.future);
@@ -347,7 +427,7 @@ class _CostingLineInlineEditorState
       currency: workspace.currency,
       name: _nameController.text,
       quantity: Quantity(qty, _quantityUnit),
-      yieldRate: Percentage.fromPercent(yieldPct),
+      yieldRate: yieldRate,
       unitPrice: unitPrice,
       priceUnit: _priceUnit,
       priceChanged: _priceEdited,

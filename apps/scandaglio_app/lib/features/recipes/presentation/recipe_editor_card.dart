@@ -9,6 +9,7 @@ import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/help_info_icon.dart';
 import 'package:scandaglio_app/shared/widgets/inline_editor_card.dart';
 import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
 import 'package:scandaglio_app/shared/widgets/validation_banner.dart';
@@ -168,7 +169,7 @@ class _RecipeEditorCardState extends ConsumerState<RecipeEditorCard> {
     final workspace = ref.watch(workspaceProvider).asData?.value;
     final currency = workspace?.currency ?? 'EUR';
     final defaultQ = workspace == null
-        ? '3%'
+        ? '0%'
         : PercentageFormatter(locale).formatCompact(workspace.defaultQFactor);
     final defaultTargetFc = workspace == null
         ? '30%'
@@ -198,6 +199,7 @@ class _RecipeEditorCardState extends ConsumerState<RecipeEditorCard> {
           const SizedBox(height: 10),
           for (var i = 0; i < _drafts.length; i++)
             RecipeLineEditorRow(
+              key: ValueKey(_drafts[i]),
               draft: _drafts[i],
               ingredients: ingredients,
               apUnitCosts: apUnitCosts,
@@ -286,7 +288,7 @@ class _RecipeEditorCardState extends ConsumerState<RecipeEditorCard> {
       style: Theme.of(context).textTheme.titleSmall,
     ),
     trailing: OutlinedButton.icon(
-      onPressed: () => setState(() => _drafts.add(RecipeLineDraft())),
+      onPressed: () => setState(() => _drafts.insert(0, RecipeLineDraft())),
       icon: const Icon(Icons.add, size: 18),
       label: Text(l10n.recipesAddLine),
     ),
@@ -334,6 +336,11 @@ class _RecipeEditorCardState extends ConsumerState<RecipeEditorCard> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: l10n.recipesQFactorLabel(defaultQ),
+              suffixIcon: HelpInfoIcon(
+                title: l10n.helpQFactorTitle,
+                body: l10n.helpQFactorBody,
+                semanticLabel: l10n.helpQFactorTooltip,
+              ),
             ),
           ),
           const SizedBox(height: 12),

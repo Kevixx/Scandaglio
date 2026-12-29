@@ -6,9 +6,8 @@ import 'package:scandaglio_core/src/workspace/costing_method.dart';
 import 'package:scandaglio_core/src/workspace/workspace.dart';
 import 'package:scandaglio_core/src/workspace/workspace_repository.dart';
 
-/// Returns the local workspace, creating one with sensible Italian
-/// restaurant defaults on first launch (EUR, VAT 10 %, target food cost
-/// 30 %, Q-factor 3 %, last price).
+/// Returns the local workspace, creating one with clean defaults on first
+/// launch (EUR, VAT 0 %, target food cost 30 %, Q-factor 0 %, last price).
 final class EnsureWorkspace {
   /// Creates the use case.
   const EnsureWorkspace({
@@ -33,9 +32,9 @@ final class EnsureWorkspace {
       id: _ids.newId(),
       name: defaultName,
       currency: 'EUR',
-      vatRate: Percentage.fromPercent(Decimal.fromInt(10)),
+      vatRate: Percentage.zero,
       targetFoodCost: Percentage.fromPercent(Decimal.fromInt(30)),
-      defaultQFactor: Percentage.fromPercent(Decimal.fromInt(3)),
+      defaultQFactor: Percentage.zero,
       costingMethod: CostingMethod.lastPrice,
       createdAt: now,
       updatedAt: now,

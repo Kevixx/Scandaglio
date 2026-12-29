@@ -137,15 +137,15 @@ void main() {
           expect(headingRect.width, greaterThan(180));
           expect(headingRect.height, lessThan(70));
 
-          // Both action buttons sit completely inside the inline editor card.
+          // Unified Add item button sits inside the inline editor (no separate
+          // Create ingredient button) and inserts new slots at the top.
           final addLineLabel = isItalian ? 'Aggiungi articolo' : 'Add item';
           final createIngLabel = isItalian
               ? 'Crea ingrediente'
               : 'Create ingredient';
+          expect(find.text(createIngLabel), findsNothing);
           final addLineRect = tester.getRect(find.text(addLineLabel));
-          final createIngRect = tester.getRect(find.text(createIngLabel));
           expect(addLineRect.right, lessThanOrEqualTo(editorRect.right));
-          expect(createIngRect.right, lessThanOrEqualTo(editorRect.right));
 
           // Packs field gets generous width (never cramped to 80px "Pa...").
           final packsLabel = isItalian ? 'Confezioni' : 'Packs';

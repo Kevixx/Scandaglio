@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/providers.dart';
-import 'package:scandaglio_app/features/ingredients/presentation/ingredient_editor_card.dart';
 import 'package:scandaglio_app/features/purchases/presentation/purchase_line_draft.dart';
 import 'package:scandaglio_app/features/purchases/presentation/purchase_line_editor_card.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
@@ -14,8 +13,8 @@ import 'package:scandaglio_app/shared/widgets/validation_banner.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
 /// In-place inline editor card for creating or editing a [Purchase]
-/// (shopping list) with pack pricing and inline ingredient creation
-/// (US-201, US-202).
+/// (shopping list) with unified item/ingredient autocomplete and top-inserted
+/// slots (US-201, US-202).
 class PurchaseEditorCard extends ConsumerStatefulWidget {
   const PurchaseEditorCard({
     required this.onSaved,
@@ -39,21 +38,24 @@ class _PurchaseEditorCardState extends ConsumerState<PurchaseEditorCard> {
   final List<PurchaseLineDraft> _drafts = [];
   List<String> _errors = const [];
   bool _saving = false;
-  bool _creatingIngredient = false;
 
   @override
   void initState() {
     super.initState();
     final initial = widget.initial;
+    final ingredientsById =
+        ref.read(allIngredientsMapProvider).asData?.value ?? const {};
     _supplierController = TextEditingController(text: initial?.supplier ?? '');
     _noteController = TextEditingController(text: initial?.note ?? '');
     _purchasedAt = initial?.purchasedAt ?? ref.read(clockProvider).nowUtc();
     if (initial != null && initial.lines.isNotEmpty) {
       for (final line in initial.lines) {
+        final ing = ingredientsById[line.ingredientId];
         _drafts.add(
           PurchaseLineDraft(
             id: line.id,
             ingredientId: line.ingredientId,
+            ingredientName: ing?.name ?? '',
             packCount: line.packCount.toString(),
             packSize: line.packSize.amount.toString(),
             unit: line.packSize.unit,
@@ -101,18 +103,15 @@ class _PurchaseEditorCardState extends ConsumerState<PurchaseEditorCard> {
           _buildHeaderFields(l10n, locale),
           const SizedBox(height: 16),
           _buildLinesHeader(l10n),
-          if (_creatingIngredient) ...[
-            const SizedBox(height: 10),
-            IngredientEditorCard(
-              key: const ValueKey('inline-purchase-create-ingredient'),
-              subtle: true,
-              onSaved: _onIngredientCreated,
-              onCancel: () => setState(() => _creatingIngredient = false),
-            ),
-          ],
+          const SizedBox(height: 4),
+          Text(
+            l10n.recipesAutoCreateHint,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
           const SizedBox(height: 10),
           for (var i = 0; i < _drafts.length; i++)
             PurchaseLineEditorCard(
+              key: ValueKey(_drafts[i]),
               draft: _drafts[i],
               ingredients: ingredients,
               currency: currency,
@@ -174,28 +173,15 @@ class _PurchaseEditorCardState extends ConsumerState<PurchaseEditorCard> {
   }
 
   Widget _buildLinesHeader(AppLocalizations l10n) => ResponsiveHeader(
-    stackBelow: 540,
+    stackBelow: 440,
     leading: Text(
       l10n.purchasesLinesHeading,
       style: Theme.of(context).textTheme.titleSmall,
     ),
-    trailing: Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        TextButton.icon(
-          onPressed: () =>
-              setState(() => _creatingIngredient = !_creatingIngredient),
-          icon: const Icon(Icons.add_circle_outline, size: 18),
-          label: Text(l10n.purchasesNewIngredientInline),
-        ),
-        OutlinedButton.icon(
-          onPressed: () => setState(() => _drafts.add(PurchaseLineDraft())),
-          icon: const Icon(Icons.add, size: 18),
-          label: Text(l10n.purchasesAddLine),
-        ),
-      ],
+    trailing: OutlinedButton.icon(
+      onPressed: () => setState(() => _drafts.insert(0, PurchaseLineDraft())),
+      icon: const Icon(Icons.add, size: 18),
+      label: Text(l10n.purchasesAddLine),
     ),
   );
 
@@ -209,28 +195,13 @@ class _PurchaseEditorCardState extends ConsumerState<PurchaseEditorCard> {
     if (picked != null) setState(() => _purchasedAt = picked.toUtc());
   }
 
-  void _onIngredientCreated(Ingredient created) {
-    setState(() {
-      _creatingIngredient = false;
-      final target = _drafts.where((d) => d.ingredientId == null).firstOrNull;
-      final unit = PurchaseLineEditorCard.defaultPackUnit(created.dimension);
-      if (target != null) {
-        target
-          ..ingredientId = created.id
-          ..unit = unit;
-      } else {
-        _drafts.add(PurchaseLineDraft(ingredientId: created.id, unit: unit));
-      }
-    });
-  }
-
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.
     const parser = DecimalInputParser();
     final workspace = await ref.read(workspaceProvider.future);
     final ingredientsById = await ref.read(allIngredientsMapProvider.future);
 
-    final inputs = <PurchaseLineInput>[];
+    final inputs = <QuickPurchaseLineInput>[];
     for (final draft in _drafts) {
       final packs = parser.tryParse(draft.packCountController.text);
       final size = parser.tryParse(draft.packSizeController.text);
@@ -240,9 +211,10 @@ class _PurchaseEditorCardState extends ConsumerState<PurchaseEditorCard> {
         return;
       }
       inputs.add(
-        PurchaseLineInput(
+        QuickPurchaseLineInput(
           id: draft.id,
-          ingredientId: draft.ingredientId ?? '',
+          ingredientId: draft.ingredientId,
+          ingredientName: draft.nameController.text,
           packCount: packs,
           packSize: Quantity(size, draft.unit),
           totalPrice: Money(price, workspace.currency),
@@ -255,7 +227,7 @@ class _PurchaseEditorCardState extends ConsumerState<PurchaseEditorCard> {
       _errors = const [];
     });
 
-    final result = await ref.read(savePurchaseProvider)(
+    final result = await ref.read(savePurchaseWithIngredientsProvider)(
       id: widget.initial?.id,
       workspaceId: workspace.id,
       currency: workspace.currency,
@@ -263,7 +235,7 @@ class _PurchaseEditorCardState extends ConsumerState<PurchaseEditorCard> {
       supplier: _supplierController.text,
       note: _noteController.text,
       lines: inputs,
-      ingredientsById: ingredientsById,
+      existingIngredientsById: ingredientsById,
     );
 
     if (!mounted) return;

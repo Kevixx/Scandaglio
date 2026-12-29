@@ -10,6 +10,7 @@ import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/formatters/money_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/help_info_icon.dart';
 import 'package:scandaglio_app/shared/widgets/kpi_tile.dart';
 import 'package:scandaglio_app/shared/widgets/math_formula.dart';
 import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
@@ -261,6 +262,12 @@ class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
                     pctFmt.formatCompact(ws.vatRate),
                   ),
                   value: moneyFmt.format(vatAmount),
+                  labelTrailing: HelpInfoIcon(
+                    title: l10n.helpVatTitle,
+                    body: l10n.helpVatBody,
+                    semanticLabel: l10n.helpVatTooltip,
+                    compact: true,
+                  ),
                 ),
               ],
             ),

@@ -45,7 +45,7 @@ Implemented so far:
 - **Production planning:** max portions possible from purchases, **runs out first** limiting ingredient highlight, and interactive **leftovers / shortages** planner for any target portion count.
 - **Built-in guide & live formulas:** a dedicated **How it works** screen explaining the difference between Ingredients (pantry catalog, no prices), Purchases (where prices & stock live), and Recipes, plus inline help banners and live formula breakdowns across every calculation.
 - **Delete with safety:** straightforward **Delete** actions everywhere (with safety checks preventing accidental deletion of ingredients still used in recipes or purchases).
-- **Settings & i18n:** workspace currency, VAT % (default 10%), target food cost %, default Q-factor %, costing method (*Last price paid* or *Weighted average*), English localization (`AppLocalizations`), locale-aware formatting with `,` and `.` numeric input, light & dark themes.
+- **Settings & i18n:** workspace currency, VAT % (default 0%), target food cost % (default 30%), default Q-factor % (default 0%), costing method (*Last price paid* or *Weighted average*), English & Italian localization (`AppLocalizations`), locale-aware formatting with `,` and `.` numeric input, light & dark themes.
 - **One-click sample:** load the worked *Spaghetti alla carbonara* example from [`docs/DOMAIN.md`](docs/DOMAIN.md) directly from any empty state.
 
 Planned next: Italian localization, sub-recipes, menu overview & PDF/CSV export, macOS/iOS release builds, and PowerSync + Supabase shared-workspace sync.
@@ -115,6 +115,22 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 5. **Beyond** — Android/Windows releases, menu engineering, invoice scanning.
 
 ## Changelog
+
+### 2026-12-29
+- **Unified Purchase item/ingredient entry & top-inserted slots:**
+  - Added pure Dart [`SavePurchaseWithIngredients`](packages/scandaglio_core/lib/src/purchases/save_purchase_with_ingredients.dart) (with unit tests) so typing a new ingredient name directly inside a shopping list automatically creates it in the Pantry when saving.
+  - Replaced the separate **Create ingredient** button + dropdown in `PurchaseEditorCard` / `PurchaseLineEditorCard` with one unified **Add item** button and `Ingredient (pick or type new)` autocomplete field matching `RecipeEditorCard`.
+  - Updated **Add item** (`PurchaseEditorCard`) and **Add ingredient** (`RecipeEditorCard`) to always insert new slots at the **top** of the list (`insert(0, …)`) right underneath the button.
+- **Usable yield `%` ↔ unit toggle & cleaner `Quantity` label:**
+  - Added pure Dart [`YieldCalculator`](packages/scandaglio_core/lib/src/ingredients/yield_calculator.dart) (with unit tests) and reusable [`UsableYieldField`](apps/scandaglio_app/lib/shared/widgets/usable_yield_field.dart) letting chefs toggle usable trim yield between `%` and the preselected unit (bounded to `0 < usable ≤ original quantity`, converting live in both directions).
+  - Wired `UsableYieldField` into `CostingLineInlineEditor` (measured out of the recipe line's `Quantity`) and `IngredientEditorCard` (measured out of `1` price unit in its base unit, e.g. `g` out of `1 kg`), and renamed **Usable quantity** → **Quantity** (IT: **Quantità**).
+- **Removed portion scaler presets:**
+  - Removed the `1 / 4 / 10 / 20 portions` preset chips from **Scale recipe** in `CostingTab`, leaving only the direct **Target portions** input field and base yield caption.
+- **Default VAT and Q-factor set to `0%`:**
+  - Updated [`EnsureWorkspace`](packages/scandaglio_core/lib/src/workspace/ensure_workspace.dart) so new workspaces start with `vatRate: 0%` and `defaultQFactor: 0%` (while keeping `targetFoodCost: 30%`, `currency: EUR`, and full configurability in Settings).
+- **Interactive `?` help popups for VAT and Q-factor:**
+  - Added reusable [`HelpInfoIcon`](apps/scandaglio_app/lib/shared/widgets/help_info_icon.dart) showing a themed multi-line explanation popup on both mouse hover (desktop) and tap/click (mobile & desktop), localized in EN and IT.
+  - Added `?` help icons to **Default VAT / IVA (%)** and **Default Q-factor (%)** in `SettingsScreen`, **Q-factor %** in `RecipeEditorCard`, the **Q-factor** tile & summary row in `CostingTab`, and the **VAT** tile in `PricingCalculatorCard`.
 
 ### 2026-12-28
 - **In-place inline editing across the entire app (no modal overlay editors):**

@@ -10,6 +10,7 @@ import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/formatters/money_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/help_info_icon.dart';
 import 'package:scandaglio_app/shared/widgets/kpi_tile.dart';
 import 'package:scandaglio_app/shared/widgets/math_formula.dart';
 import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
@@ -110,6 +111,12 @@ class _CostingTabState extends ConsumerState<CostingTab> {
                     pctFmt.formatCompact(cost.qFactor),
                   ),
                   value: moneyFmt.format(scaledQFactor),
+                  labelTrailing: HelpInfoIcon(
+                    title: l10n.helpQFactorTitle,
+                    body: l10n.helpQFactorBody,
+                    semanticLabel: l10n.helpQFactorTooltip,
+                    compact: true,
+                  ),
                 ),
               ],
             ),
@@ -171,6 +178,12 @@ class _CostingTabState extends ConsumerState<CostingTab> {
                       pctFmt.formatCompact(cost.qFactor),
                     ),
                     value: moneyFmt.format(scaledQFactor),
+                    labelTrailing: HelpInfoIcon(
+                      title: l10n.helpQFactorTitle,
+                      body: l10n.helpQFactorBody,
+                      semanticLabel: l10n.helpQFactorTooltip,
+                      compact: true,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   _SummaryRow(
@@ -203,12 +216,12 @@ class _CostingTabState extends ConsumerState<CostingTab> {
     DomainLocalizer localizer,
     String locale,
   ) => Wrap(
-    spacing: 8,
+    spacing: 12,
     runSpacing: 8,
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
       SizedBox(
-        width: 150,
+        width: 170,
         child: TextField(
           controller: _portionsController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -223,12 +236,6 @@ class _CostingTabState extends ConsumerState<CostingTab> {
           },
         ),
       ),
-      for (final preset in [1, 4, 10, 20])
-        ChoiceChip(
-          label: Text(l10n.commonPortionsCount(preset)),
-          selected: _targetPortions == Decimal.fromInt(preset),
-          onSelected: (_) => _setPortions(Decimal.fromInt(preset)),
-        ),
       Text(
         l10n.costingBaseYieldLabel(
           localizer.portions(widget.snapshot.recipe.portions, locale),
@@ -237,13 +244,6 @@ class _CostingTabState extends ConsumerState<CostingTab> {
       ),
     ],
   );
-
-  void _setPortions(Decimal value) {
-    setState(() {
-      _targetPortions = value;
-      _portionsController.text = value.toString();
-    });
-  }
 
   Money? _highestLineCost(List<LineCost> lines) {
     Money? best;
@@ -292,11 +292,13 @@ class _SummaryRow extends StatelessWidget {
     required this.label,
     required this.value,
     this.bold = false,
+    this.labelTrailing,
   });
 
   final String label;
   final String value;
   final bool bold;
+  final Widget? labelTrailing;
 
   @override
   Widget build(BuildContext context) {
@@ -305,10 +307,20 @@ class _SummaryRow extends StatelessWidget {
             context,
           ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)
         : Theme.of(context).textTheme.bodyMedium;
+    final leading = labelTrailing == null
+        ? Text(label, style: style)
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: Text(label, style: style)),
+              const SizedBox(width: 4),
+              labelTrailing!,
+            ],
+          );
     return ResponsiveHeader(
       stackBelow: 240,
       verticalGap: 2,
-      leading: Text(label, style: style),
+      leading: leading,
       trailing: Text(
         value,
         style: style?.copyWith(

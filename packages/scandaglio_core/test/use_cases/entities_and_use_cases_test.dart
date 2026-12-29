@@ -748,7 +748,7 @@ void main() {
 
     tearDown(() => repository.dispose());
 
-    test('EnsureWorkspace creates Italian restaurant defaults once', () async {
+    test('EnsureWorkspace creates clean defaults once', () async {
       final ensure = EnsureWorkspace(
         repository: repository,
         clock: clock,
@@ -758,9 +758,9 @@ void main() {
       final first = await ensure(defaultName: 'My Kitchen');
       expect(first.name, 'My Kitchen');
       expect(first.currency, 'EUR');
-      expect(first.vatRate, Percentage.parsePercent('10'));
+      expect(first.vatRate, Percentage.zero);
       expect(first.targetFoodCost, Percentage.parsePercent('30'));
-      expect(first.defaultQFactor, Percentage.parsePercent('3'));
+      expect(first.defaultQFactor, Percentage.zero);
       expect(first.costingMethod, CostingMethod.lastPrice);
 
       final second = await ensure(defaultName: 'Ignored');

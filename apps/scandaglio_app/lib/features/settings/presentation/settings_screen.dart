@@ -11,6 +11,7 @@ import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
 import 'package:scandaglio_app/shared/widgets/app_select_field.dart';
+import 'package:scandaglio_app/shared/widgets/help_info_icon.dart';
 import 'package:scandaglio_app/shared/widgets/info_banner.dart';
 import 'package:scandaglio_app/shared/widgets/language_flag.dart';
 import 'package:scandaglio_app/shared/widgets/section_card.dart';
@@ -158,6 +159,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               textInputAction: TextInputAction.next,
                               decoration: InputDecoration(
                                 labelText: l10n.settingsVatLabel,
+                                suffixIcon: HelpInfoIcon(
+                                  title: l10n.helpVatTitle,
+                                  body: l10n.helpVatBody,
+                                  semanticLabel: l10n.helpVatTooltip,
+                                ),
                               ),
                             ),
                           ),
@@ -185,6 +191,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   ),
                               decoration: InputDecoration(
                                 labelText: l10n.settingsDefaultQFactorLabel,
+                                suffixIcon: HelpInfoIcon(
+                                  title: l10n.helpQFactorTitle,
+                                  body: l10n.helpQFactorBody,
+                                  semanticLabel: l10n.helpQFactorTooltip,
+                                ),
                               ),
                             ),
                           ),

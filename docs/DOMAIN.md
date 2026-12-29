@@ -32,12 +32,12 @@ flowchart TD
 | **Yield %** | `EP / AP`. Guanciale with rind removed ≈ 90 %. Defaults to 100 %. |
 | **Recipe** | List of ingredient lines (EP quantities) and/or sub-recipes, for **N portions** (default 1). |
 | **Sub-recipe** | A recipe used as an ingredient (sauce, dough, stock). Has its own batch yield. |
-| **Q-factor** | % added to cover un-measured items (salt, oil, spices, garnish). Typical 2–5 %. |
+| **Q-factor** | % added to cover un-measured items (salt, oil, spices, garnish). Defaults to 0 % (typical 2–5 % when enabled). |
 | **Food cost (plate cost)** | Cost of ingredients for one portion. |
 | **Food cost %** | Plate cost ÷ **net** selling price. Restaurant target typically 25–35 %; configurable as a workspace default and optionally overridden per recipe (US-409). |
 | **Added % on cost (markup)** | (Net price − cost) ÷ cost. Adding +200 % on a €2 plate sets the net price to €6. |
 | **Profit per plate** | Net price − plate cost (before kitchen overhead). |
-| **VAT (IVA)** | Tax on selling price. Italy restaurant service: usually 10 %. Food cost % and profit are always computed on the **net** (ex-VAT) price. |
+| **VAT (IVA)** | Tax on selling price. Defaults to 0 % (e.g. 10 % for Italy restaurant service). Food cost % and profit are always computed on the **net** (ex-VAT) price. |
 | **Costing method** | How the unit cost of an ingredient is chosen: *last price* (default), *weighted average*, later *FIFO lots*. |
 | **Limiting ingredient** | The ingredient that runs out first and caps how many portions can be produced. |
 

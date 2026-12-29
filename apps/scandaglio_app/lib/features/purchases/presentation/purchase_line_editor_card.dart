@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:scandaglio_app/app/app_palette.dart';
 import 'package:scandaglio_app/features/purchases/presentation/purchase_line_draft.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
@@ -8,7 +9,9 @@ import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
 import 'package:scandaglio_app/shared/widgets/app_select_field.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
-/// Editable card for one line inside a shopping list purchase form.
+/// Editable card for one line inside a shopping list purchase editor:
+/// autocomplete/free-text ingredient (auto-created when new), packs, size,
+/// unit, total price, and live AP unit-cost preview.
 class PurchaseLineEditorCard extends StatelessWidget {
   const PurchaseLineEditorCard({
     required this.draft,
@@ -32,9 +35,8 @@ class PurchaseLineEditorCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.
     final locale = Localizations.localeOf(context).toLanguageTag();
     final localizer = DomainLocalizer(l10n);
-    final selected = ingredients
-        .where((i) => i.id == draft.ingredientId)
-        .firstOrNull;
+    final p = AppPalette.of(context);
+    final selected = _matchedIngredient();
     final availableUnits = selected == null
         ? Unit.values
         : selected.allowedUnits;
@@ -56,9 +58,10 @@ class PurchaseLineEditorCard extends StatelessWidget {
                   context,
                 ).scale(1).clamp(1.0, 3.0);
                 final effectiveWidth = constraints.maxWidth / textScale;
-                final ingredientField = _buildIngredientDropdown(
-                  selected,
+                final ingredientField = _buildIngredientAutocomplete(
+                  context,
                   l10n,
+                  p,
                 );
                 final packsField = _buildNumericField(
                   controller: draft.packCountController,
@@ -95,7 +98,7 @@ class PurchaseLineEditorCard extends StatelessWidget {
                     runSpacing: 8,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      SizedBox(width: 210, child: ingredientField),
+                      SizedBox(width: 215, child: ingredientField),
                       SizedBox(width: 96, child: packsField),
                       SizedBox(width: 112, child: sizeField),
                       SizedBox(width: 116, child: unitField),
@@ -158,24 +161,104 @@ class PurchaseLineEditorCard extends StatelessWidget {
     );
   }
 
-  Widget _buildIngredientDropdown(Ingredient? selected, AppLocalizations l10n) {
-    return AppSelectField<String>(
-      label: l10n.purchasesIngredientLabel,
-      value: selected?.id,
-      options: [
-        for (final ing in ingredients)
-          SelectOption(value: ing.id, label: ing.name),
-      ],
-      onChanged: (value) {
-        final changed = value != draft.ingredientId;
-        final chosen = ingredients.where((i) => i.id == value).firstOrNull;
-        draft.ingredientId = value;
-        if (chosen != null && (changed || !chosen.acceptsUnit(draft.unit))) {
-          draft.unit = defaultPackUnit(chosen.dimension);
-        }
-        onChanged();
-      },
-    );
+  Widget _buildIngredientAutocomplete(
+    BuildContext context,
+    AppLocalizations l10n,
+    AppPalette p,
+  ) => RawAutocomplete<Ingredient>(
+    textEditingController: draft.nameController,
+    focusNode: draft.nameFocusNode,
+    displayStringForOption: (ing) => ing.name,
+    optionsBuilder: (value) {
+      final needle = value.text.trim().toLowerCase();
+      if (needle.isEmpty) return ingredients.take(8);
+      return ingredients
+          .where((ing) => ing.name.toLowerCase().contains(needle))
+          .take(8);
+    },
+    onSelected: _selectIngredient,
+    fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) =>
+        TextField(
+          controller: controller,
+          focusNode: focusNode,
+          decoration: InputDecoration(
+            labelText: l10n.recipesIngredientNameLabel,
+          ),
+          onChanged: (text) {
+            final exact = _findByName(text);
+            if (exact != null) {
+              _selectIngredient(exact, overwriteText: false);
+            } else {
+              draft.ingredientId = null;
+              onChanged();
+            }
+          },
+        ),
+    optionsViewBuilder: (context, onSelected, options) => Align(
+      alignment: AlignmentDirectional.topStart,
+      child: Material(
+        elevation: 6,
+        color: p.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: p.border),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 220, maxWidth: 260),
+          child: ListView.builder(
+            padding: const EdgeInsetsDirectional.symmetric(vertical: 4),
+            shrinkWrap: true,
+            itemCount: options.length,
+            itemBuilder: (context, index) {
+              final option = options.elementAt(index);
+              return InkWell(
+                onTap: () => onSelected(option),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: 12,
+                    vertical: 9,
+                  ),
+                  child: Text(
+                    option.name,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    ),
+  );
+
+  void _selectIngredient(Ingredient chosen, {bool overwriteText = true}) {
+    final changed = draft.ingredientId != chosen.id;
+    draft.ingredientId = chosen.id;
+    if (overwriteText) {
+      draft.nameController.text = chosen.name;
+    }
+    if (changed || !chosen.acceptsUnit(draft.unit)) {
+      draft.unit = defaultPackUnit(chosen.dimension);
+    }
+    onChanged();
+  }
+
+  Ingredient? _matchedIngredient() {
+    final id = draft.ingredientId;
+    if (id != null) {
+      final found = ingredients.where((i) => i.id == id).firstOrNull;
+      if (found != null) return found;
+    }
+    return _findByName(draft.nameController.text);
+  }
+
+  Ingredient? _findByName(String raw) {
+    final lower = raw.trim().toLowerCase();
+    if (lower.isEmpty) return null;
+    for (final ing in ingredients) {
+      if (ing.name.trim().toLowerCase() == lower) return ing;
+    }
+    return null;
   }
 
   Widget _buildUnitDropdown(
@@ -211,7 +294,9 @@ class PurchaseLineEditorCard extends StatelessWidget {
     String locale,
     AppLocalizations l10n,
   ) {
-    if (ingredient == null) return null;
+    if (draft.nameController.text.trim().isEmpty && ingredient == null) {
+      return null;
+    }
     const parser = DecimalInputParser();
     final packs = parser.tryParse(draft.packCountController.text);
     final size = parser.tryParse(draft.packSizeController.text);
@@ -226,7 +311,7 @@ class PurchaseLineEditorCard extends StatelessWidget {
     }
     final line = PurchaseLine(
       id: 'preview',
-      ingredientId: ingredient.id,
+      ingredientId: ingredient?.id ?? 'preview',
       packCount: packs,
       packSize: Quantity(size, draft.unit),
       totalPrice: Money(price, currency),
@@ -234,11 +319,12 @@ class PurchaseLineEditorCard extends StatelessWidget {
     final qtyFmt = QuantityFormatter(locale, l10n);
     final moneyFmt = MoneyFormatter(locale);
     final canConvert =
+        ingredient != null &&
         draft.unit.dimension != ingredient.dimension &&
         ingredient.acceptsUnit(draft.unit);
     final baseQty = canConvert
         ? ingredient.toBaseQuantity(line.totalQuantity)
-        : line.totalQuantity;
+        : line.totalQuantity.toBase();
     final unitCost = line.totalPrice.dividedBy(baseQty.amount);
     final formatted = moneyFmt.formatUnitCost(unitCost, baseQty.dimension);
     final unitName = DomainLocalizer(l10n).unit(formatted.displayUnit);

@@ -309,6 +309,48 @@
   "@ingredientsYieldHelper": {
     "description": "Short helper explaining AP to EP yield percentage."
   },
+  "ingredientsYieldAmountLabel": "Usable amount ({unit})",
+  "@ingredientsYieldAmountLabel": {
+    "description": "Field label when entering usable yield as a quantity in the preselected unit.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "ingredientsYieldAmountHelper": "{usable} usable out of {total} (= {percent})",
+  "@ingredientsYieldAmountHelper": {
+    "description": "Live conversion helper showing the equivalent yield percentage for a usable amount.",
+    "placeholders": {
+      "usable": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "ingredientsYieldAmountRangeHelper": "Enter a usable amount up to {total}.",
+  "@ingredientsYieldAmountRangeHelper": {
+    "description": "Helper text prompting for a usable amount not exceeding the original quantity.",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "ingredientsYieldAmountExceedsError": "Usable amount must be greater than 0 and at most {total}.",
+  "@ingredientsYieldAmountExceedsError": {
+    "description": "Validation error shown when the entered usable amount exceeds the original quantity or is non-positive.",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "ingredientsDirectPriceLabel": "Price ({currency}, optional)",
   "@ingredientsDirectPriceLabel": {
     "description": "Optional direct price per unit on an ingredient.",
@@ -659,9 +701,9 @@
   "@recipesAddLine": {
     "description": "Button to add a line to a recipe."
   },
-  "recipesQuantityLabel": "Usable quantity",
+  "recipesQuantityLabel": "Quantity",
   "@recipesQuantityLabel": {
-    "description": "Label for edible-portion quantity on a recipe line."
+    "description": "Label for ingredient quantity on a recipe line."
   },
   "recipesIngredientNameLabel": "Ingredient (pick or type new)",
   "@recipesIngredientNameLabel": {
@@ -1198,6 +1240,30 @@
   "settingsDefaultQFactorLabel": "Default Q-factor (%)",
   "@settingsDefaultQFactorLabel": {
     "description": "Label for workspace default Q-factor % field."
+  },
+  "helpVatTitle": "VAT / Sales tax",
+  "@helpVatTitle": {
+    "description": "Popup heading explaining VAT / IVA."
+  },
+  "helpVatBody": "Sales tax included in menu prices (e.g. 10% for Italian restaurant food). Scandaglio adds VAT when suggesting a menu price and removes it before calculating net revenue, profit, and food cost %.",
+  "@helpVatBody": {
+    "description": "Concise popup explanation of how VAT / IVA works in Scandaglio."
+  },
+  "helpVatTooltip": "Explain VAT",
+  "@helpVatTooltip": {
+    "description": "Accessible label for the question-mark help button next to VAT."
+  },
+  "helpQFactorTitle": "Q-factor (seasoning buffer)",
+  "@helpQFactorTitle": {
+    "description": "Popup heading explaining Q-factor."
+  },
+  "helpQFactorBody": "Small percentage buffer (typically 2–5%) added on top of weighed ingredients to cover unmeasured staples like salt, pepper, cooking oil, or herbs. Set to 0% if you weigh everything directly.",
+  "@helpQFactorBody": {
+    "description": "Concise popup explanation of what Q-factor is and when to use 0%."
+  },
+  "helpQFactorTooltip": "Explain Q-factor",
+  "@helpQFactorTooltip": {
+    "description": "Accessible label for the question-mark help button next to Q-factor."
   },
   "settingsCostingMethodLabel": "Ingredient costing method",
   "@settingsCostingMethodLabel": {
