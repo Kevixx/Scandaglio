@@ -208,11 +208,81 @@ void main() {
       },
     );
 
-    test('default constructor builds GitHub API URL for default repo', () {
+    test(
+      'parses 302 redirect from github.com/releases/latest without API quota',
+      () async {
+        handler = (request) async {
+          request.response
+            ..statusCode = HttpStatus.found
+            ..headers.set(
+              HttpHeaders.locationHeader,
+              'https://github.com/Kevixx/Scandaglio/releases/tag/v0.3.3',
+            );
+          await request.response.close();
+        };
+
+        final reader = GithubReleaseFeedReader(endpointUri: endpoint());
+        final release = await reader.fetchLatestRelease();
+
+        expect(
+          release,
+          ReleaseInfo(
+            tagName: 'v0.3.3',
+            version: SemanticVersion(0, 3, 3),
+            htmlUrl: Uri.parse(
+              'https://github.com/Kevixx/Scandaglio/releases/tag/v0.3.3',
+            ),
+          ),
+        );
+
+        // Relative redirect resolves cleanly to canonical github.com tag URL.
+        handler = (request) async {
+          request.response
+            ..statusCode = HttpStatus.movedPermanently
+            ..headers.set(
+              HttpHeaders.locationHeader,
+              '/Kevixx/Scandaglio/releases/tag/v0.3.4',
+            );
+          await request.response.close();
+        };
+        final relative = await reader.fetchLatestRelease();
+        expect(relative?.version, SemanticVersion(0, 3, 4));
+        expect(
+          relative?.htmlUrl,
+          Uri.https('github.com', '/Kevixx/Scandaglio/releases/tag/v0.3.4'),
+        );
+
+        // Redirect to /releases (no published releases yet) returns null.
+        handler = (request) async {
+          request.response
+            ..statusCode = HttpStatus.found
+            ..headers.set(
+              HttpHeaders.locationHeader,
+              'https://github.com/Kevixx/Scandaglio/releases',
+            );
+          await request.response.close();
+        };
+        expect(await reader.fetchLatestRelease(), isNull);
+
+        // Non-semver redirect tag returns null.
+        handler = (request) async {
+          request.response
+            ..statusCode = HttpStatus.found
+            ..headers.set(
+              HttpHeaders.locationHeader,
+              'https://github.com/Kevixx/Scandaglio/releases/tag/nightly',
+            );
+          await request.response.close();
+        };
+        expect(await reader.fetchLatestRelease(), isNull);
+      },
+    );
+
+    test('default constructor builds rate-limit-free GitHub Releases URL', () {
       final reader = GithubReleaseFeedReader();
       expect(
         reader.endpointUri.toString(),
-        'https://api.github.com/repos/Kevixx/Scandaglio/releases/latest',
+        'https://github.com/Kevixx/Scandaglio/releases/latest',
       );
     });
   });

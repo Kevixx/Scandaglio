@@ -220,7 +220,10 @@ final class DesktopUpdateInstaller {
     UpdateProgressCallback? onProgress,
   }) async {
     final asset = release.assetNamed(windowsAssetName);
-    if (asset == null) return false;
+    final url =
+        asset?.downloadUrl ??
+        _fallbackGithubAssetUrl(release, windowsAssetName);
+    if (url == null) return false;
 
     final tempDir = await Directory.systemTemp.createTemp('scandaglio_upd_');
     final zipFile = File(p.join(tempDir.path, windowsAssetName));
@@ -228,9 +231,9 @@ final class DesktopUpdateInstaller {
 
     try {
       final downloaded = await downloadAsset(
-        url: asset.downloadUrl,
+        url: url,
         destination: zipFile,
-        expectedBytes: asset.sizeBytes,
+        expectedBytes: asset?.sizeBytes,
         onProgress: onProgress,
       );
       if (!downloaded) {

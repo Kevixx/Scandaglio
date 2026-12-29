@@ -117,6 +117,8 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 ## Changelog
 
 ### 2026-12-29
+- **Rate-limit-free GitHub Releases update check (`US-906`):**
+  - Switched [`GithubReleaseFeedReader`](packages/scandaglio_data/lib/src/updates/github_release_feed_reader.dart) from `api.github.com/repos/.../releases/latest` (which hit GitHub's 60 req/hr unauthenticated IP rate limit with HTTP 403 on shared Wi-Fi / mobile CGNAT) to `https://github.com/Kevixx/Scandaglio/releases/latest` (`followRedirects = false`, reading the `302 Location` tag URL with zero REST API quota while keeping full JSON payload support), and added `_fallbackGithubAssetUrl` for Windows zip downloads in [`DesktopUpdateInstaller`](apps/scandaglio_app/lib/features/updates/desktop_update_installer.dart).
 - **Consistent editor footer layout (`Cancel` left, actions right) & bottom-right Notes edit:**
   - Added shared [`EditorActionRow`](apps/scandaglio_app/lib/shared/widgets/editor_action_row.dart) and wired it into [`InlineEditorCard`](apps/scandaglio_app/lib/shared/widgets/inline_editor_card.dart) and [`costing_recipe_inline_editors.dart`](apps/scandaglio_app/lib/features/costing/presentation/costing_recipe_inline_editors.dart) (plus `actionsAlignment: MainAxisAlignment.spaceBetween` on confirmation/password `AlertDialog`s) so **Cancel** is always anchored on the left while **Use default**, **Remove**, and **Save** stay aligned on the right.
   - Moved the **Edit** action on [`RecipeNotesCard`](apps/scandaglio_app/lib/features/costing/presentation/costing_recipe_inline_editors.dart) beneath the notes text aligned to the bottom right (`OutlinedButton.icon`) instead of stacking a pencil icon under the `Notes` heading on phones.

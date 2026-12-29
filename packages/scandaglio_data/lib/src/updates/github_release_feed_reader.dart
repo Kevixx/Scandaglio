@@ -6,9 +6,15 @@ import 'package:scandaglio_data/src/updates/release_feed_exception.dart';
 
 /// Reads the latest published GitHub Release for a repository using the Dart
 /// SDK's [HttpClient] (no third-party HTTP plugins required).
+///
+/// Defaults to `https://github.com/<repo>/releases/latest` with
+/// `followRedirects = false`, reading the `302 Location` tag redirect so
+/// update checks never consume GitHub's 60 req/hr unauthenticated REST API
+/// quota on shared Wi-Fi or mobile CGNAT networks. Also parses JSON payloads
+/// when pointed at the GitHub REST API or a custom JSON endpoint.
 final class GithubReleaseFeedReader implements ReleaseFeedReader {
   /// Creates a reader targeting [repository] (e.g. `Kevixx/Scandaglio`), or an
-  /// explicit [endpointUri] for tests.
+  /// explicit [endpointUri] for tests or API mirrors.
   GithubReleaseFeedReader({
     this.repository = defaultRepository,
     Uri? endpointUri,
@@ -17,10 +23,7 @@ final class GithubReleaseFeedReader implements ReleaseFeedReader {
     HttpClient Function()? httpClientFactory,
   }) : endpointUri =
            endpointUri ??
-           Uri.https(
-             'api.github.com',
-             '/repos/$repository/releases/latest',
-           ),
+           Uri.https('github.com', '/$repository/releases/latest'),
        _httpClientFactory = httpClientFactory ?? HttpClient.new;
 
   /// Default GitHub repository slug (`owner/name`).
@@ -29,10 +32,10 @@ final class GithubReleaseFeedReader implements ReleaseFeedReader {
   /// Repository slug (`owner/name`).
   final String repository;
 
-  /// Endpoint queried for the latest release JSON payload.
+  /// Endpoint queried for the latest release redirect or JSON payload.
   final Uri endpointUri;
 
-  /// `User-Agent` header required by the GitHub REST API.
+  /// `User-Agent` header sent to GitHub.
   final String userAgent;
 
   /// Network connection and read timeout.
@@ -44,7 +47,8 @@ final class GithubReleaseFeedReader implements ReleaseFeedReader {
   Future<ReleaseInfo?> fetchLatestRelease() async {
     final client = _httpClientFactory()..connectionTimeout = timeout;
     try {
-      final request = await client.getUrl(endpointUri).timeout(timeout);
+      final request = await client.getUrl(endpointUri).timeout(timeout)
+        ..followRedirects = false;
       request.headers.set(
         HttpHeaders.acceptHeader,
         'application/vnd.github+json',
@@ -53,6 +57,12 @@ final class GithubReleaseFeedReader implements ReleaseFeedReader {
       request.headers.set('X-GitHub-Api-Version', '2022-11-28');
 
       final response = await request.close().timeout(timeout);
+      if (_isRedirectStatus(response.statusCode)) {
+        final location = response.headers.value(HttpHeaders.locationHeader);
+        await response.drain<void>().timeout(timeout);
+        return _parseRedirectLocation(location);
+      }
+
       final body = await utf8.decodeStream(response).timeout(timeout);
 
       if (response.statusCode == HttpStatus.notFound) {
@@ -73,6 +83,37 @@ final class GithubReleaseFeedReader implements ReleaseFeedReader {
     } finally {
       client.close(force: true);
     }
+  }
+
+  static bool _isRedirectStatus(int statusCode) =>
+      statusCode == HttpStatus.movedPermanently ||
+      statusCode == HttpStatus.found ||
+      statusCode == HttpStatus.seeOther ||
+      statusCode == HttpStatus.temporaryRedirect ||
+      statusCode == HttpStatus.permanentRedirect;
+
+  ReleaseInfo? _parseRedirectLocation(String? location) {
+    if (location == null || location.trim().isEmpty) return null;
+    final target = endpointUri.resolve(location.trim());
+    final segments = target.pathSegments;
+    final tagIndex = segments.indexOf('tag');
+    if (tagIndex < 1 ||
+        segments[tagIndex - 1] != 'releases' ||
+        tagIndex + 1 >= segments.length) {
+      return null;
+    }
+    final rawTag = Uri.decodeComponent(segments[tagIndex + 1]).trim();
+    if (rawTag.isEmpty) return null;
+    final version = SemanticVersion.tryParse(rawTag);
+    if (version == null) return null;
+    final htmlUrl = target.scheme == 'https' && target.host == 'github.com'
+        ? target
+        : Uri.https('github.com', '/$repository/releases/tag/$rawTag');
+    return ReleaseInfo(
+      tagName: rawTag,
+      version: version,
+      htmlUrl: htmlUrl,
+    );
   }
 
   ReleaseInfo? _parsePayload(String body) {
