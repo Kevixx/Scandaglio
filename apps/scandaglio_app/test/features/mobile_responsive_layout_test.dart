@@ -163,6 +163,7 @@ void main() {
       testWidgets(
         'renders Recipes, inline RecipeEditorCard, detail tabs, Ingredients, '
         'Settings, and Guide without overflow ($localeCode)',
+        variant: TargetPlatformVariant.only(TargetPlatform.iOS),
         (tester) async {
           final harness = TestAppHarness(
             initialPreferences: AppPreferences(
@@ -183,6 +184,24 @@ void main() {
             ),
           );
           await harness.pump(tester, surfaceSize: phoneSize);
+
+          // AppBar titles stay left-aligned (even on iOS) while buttons stay
+          // right-aligned.
+          final recipesTitleText = isItalian ? 'Ricette' : 'Recipes';
+          final appBarTitleRect = tester.getRect(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.text(recipesTitleText),
+            ),
+          );
+          final appBarAddRect = tester.getRect(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.text(isItalian ? 'Nuova ricetta' : 'New recipe'),
+            ),
+          );
+          expect(appBarTitleRect.left, lessThan(40));
+          expect(appBarAddRect.right, greaterThan(phoneSize.width - 40));
 
           final loadSampleLabel = isItalian
               ? 'Carica esempio Carbonara'

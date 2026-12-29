@@ -117,6 +117,10 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 ## Changelog
 
 ### 2026-12-29
+- **Left-aligned AppBar titles across iOS & macOS (`centerTitle: false`):**
+  - Set `centerTitle: false` in [`AppTheme`](apps/scandaglio_app/lib/app/app_theme.dart) so AppBar titles (**Recipes**, **Purchases**, **Ingredients**, **Settings**, **Guide**) sit flush on the left while action buttons stay aligned on the right on iOS and macOS (matching Linux/Android), verified under `TargetPlatform.iOS` in [`mobile_responsive_layout_test.dart`](apps/scandaglio_app/test/features/mobile_responsive_layout_test.dart).
+- **Usable yield `?` help popup (cleaner yield input):**
+  - Moved the static `"100% = no waste, 90% = 10% trim loss."` helper text out of `UsableYieldField`'s inline caption and into a `?` [`HelpInfoIcon`](apps/scandaglio_app/lib/shared/widgets/help_info_icon.dart) inside [`UsableYieldField`](apps/scandaglio_app/lib/shared/widgets/usable_yield_field.dart) (EN + IT, tap & hover, explaining trim loss, `%` vs unit entry, and usable unit cost impact across both recipe line editing and ingredient editing).
 - **Rate-limit-free GitHub Releases update check (`US-906`):**
   - Switched [`GithubReleaseFeedReader`](packages/scandaglio_data/lib/src/updates/github_release_feed_reader.dart) from `api.github.com/repos/.../releases/latest` (which hit GitHub's 60 req/hr unauthenticated IP rate limit with HTTP 403 on shared Wi-Fi / mobile CGNAT) to `https://github.com/Kevixx/Scandaglio/releases/latest` (`followRedirects = false`, reading the `302 Location` tag URL with zero REST API quota while keeping full JSON payload support), and added `_fallbackGithubAssetUrl` for Windows zip downloads in [`DesktopUpdateInstaller`](apps/scandaglio_app/lib/features/updates/desktop_update_installer.dart).
 - **Consistent editor footer layout (`Cancel` left, actions right) & bottom-right Notes edit:**

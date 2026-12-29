@@ -60,6 +60,7 @@ final class AppTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: p.canvas,
         foregroundColor: p.ink,
+        centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,

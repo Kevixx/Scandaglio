@@ -259,10 +259,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get ingredientsYieldLabel => 'Resa utile (%)';
 
   @override
-  String get ingredientsYieldHelper =>
-      '100% = nessuno scarto, 90% = 10% di scarto.';
-
-  @override
   String ingredientsYieldAmountLabel(String unit) {
     return 'Quantità utile ($unit)';
   }
@@ -898,6 +894,16 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get helpPortionScalingTooltip =>
       'Spiega porzioni base e porzioni desiderate';
+
+  @override
+  String get helpUsableYieldTitle => 'Resa utile';
+
+  @override
+  String get helpUsableYieldBody =>
+      '100% = nessuno scarto, 90% = 10% di scarto (es. cotenna, ossa o bucce rimosse).\n\nInserisci la parte utile in % oppure passa all\'unità (es. g) per scrivere quanto resta dopo la pulizia. Una resa più bassa aumenta il costo utile unitario (es. 18 €/kg al 90% → 20 €/kg utile).';
+
+  @override
+  String get helpUsableYieldTooltip => 'Spiega resa utile';
 
   @override
   String get settingsCostingMethodLabel => 'Metodo di calcolo costo';

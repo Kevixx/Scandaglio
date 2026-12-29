@@ -257,9 +257,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ingredientsYieldLabel => 'Usable yield (%)';
 
   @override
-  String get ingredientsYieldHelper => '100% = no waste, 90% = 10% trim loss.';
-
-  @override
   String ingredientsYieldAmountLabel(String unit) {
     return 'Usable amount ($unit)';
   }
@@ -892,6 +889,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpPortionScalingTooltip => 'Explain base and target portions';
+
+  @override
+  String get helpUsableYieldTitle => 'Usable yield';
+
+  @override
+  String get helpUsableYieldBody =>
+      '100% = no waste, 90% = 10% trim loss (e.g. rind, bones, or peel removed).\n\nEnter the usable share as % or switch to the unit (e.g. g) to type how much remains after cleaning. Lower yield increases the usable cost per unit (e.g. €18/kg at 90% → €20/kg usable).';
+
+  @override
+  String get helpUsableYieldTooltip => 'Explain usable yield';
 
   @override
   String get settingsCostingMethodLabel => 'Ingredient costing method';

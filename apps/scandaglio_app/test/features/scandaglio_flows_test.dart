@@ -1004,6 +1004,19 @@ void main() {
       // Pre-filled with Guanciale's dose (40 g), AP price (18.00 EUR/kg), yield 90%.
       expect(find.text('40 g × €20.00/kg usable = €0.80'), findsOneWidget);
 
+      // Static "100% = no waste..." text lives inside the ? popup, not inline.
+      expect(find.textContaining('100% = no waste'), findsNothing);
+      final yieldHelp = find.bySemanticsLabel('Explain usable yield');
+      expect(yieldHelp, findsOneWidget);
+      await tester.ensureVisible(yieldHelp);
+      await tester.pumpAndSettle();
+      await tester.tap(yieldHelp);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('100% = no waste, 90% = 10% trim loss'),
+        findsOneWidget,
+      );
+
       await tester.enterText(
         find.widgetWithText(TextField, 'Quantity'),
         '50',

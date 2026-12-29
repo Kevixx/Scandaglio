@@ -5,6 +5,7 @@ import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/quantity_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
+import 'package:scandaglio_app/shared/widgets/help_info_icon.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
 /// Input mode for usable trim yield: direct percentage or a usable amount in
@@ -121,9 +122,7 @@ class UsableYieldField extends StatelessWidget {
 
     String? helperText;
     String? errorText;
-    if (mode == YieldInputMode.percent) {
-      helperText = l10n.ingredientsYieldHelper;
-    } else if (refLabel != null) {
+    if (mode == YieldInputMode.unit && refLabel != null) {
       final raw = controller.text.trim();
       final parsed = _parser.tryParse(raw);
       if (raw.isEmpty) {
@@ -164,6 +163,11 @@ class UsableYieldField extends StatelessWidget {
             ? l10n.ingredientsYieldLabel
             : l10n.ingredientsYieldAmountLabel(unitLabel),
         suffixText: mode == YieldInputMode.percent ? '%' : unitLabel,
+        suffixIcon: HelpInfoIcon(
+          title: l10n.helpUsableYieldTitle,
+          body: l10n.helpUsableYieldBody,
+          semanticLabel: l10n.helpUsableYieldTooltip,
+        ),
         helperText: errorText == null ? helperText : null,
         helperMaxLines: 3,
         errorText: errorText,

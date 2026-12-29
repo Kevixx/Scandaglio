@@ -503,12 +503,6 @@ abstract class AppLocalizations {
   /// **'Usable yield (%)'**
   String get ingredientsYieldLabel;
 
-  /// Short helper explaining AP to EP yield percentage.
-  ///
-  /// In en, this message translates to:
-  /// **'100% = no waste, 90% = 10% trim loss.'**
-  String get ingredientsYieldHelper;
-
   /// Field label when entering usable yield as a quantity in the preselected unit.
   ///
   /// In en, this message translates to:
@@ -1506,6 +1500,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Explain base and target portions'**
   String get helpPortionScalingTooltip;
+
+  /// Popup heading explaining usable trim yield.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable yield'**
+  String get helpUsableYieldTitle;
+
+  /// Concise popup explanation of usable yield %, unit mode, and how trim loss affects usable unit cost.
+  ///
+  /// In en, this message translates to:
+  /// **'100% = no waste, 90% = 10% trim loss (e.g. rind, bones, or peel removed).\n\nEnter the usable share as % or switch to the unit (e.g. g) to type how much remains after cleaning. Lower yield increases the usable cost per unit (e.g. €18/kg at 90% → €20/kg usable).'**
+  String get helpUsableYieldBody;
+
+  /// Accessible label for the question-mark help button inside the Usable yield field.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain usable yield'**
+  String get helpUsableYieldTooltip;
 
   /// Label for selecting last price vs weighted average.
   ///

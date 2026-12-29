@@ -305,10 +305,6 @@
   "@ingredientsYieldLabel": {
     "description": "Label for ingredient yield percentage field."
   },
-  "ingredientsYieldHelper": "100% = no waste, 90% = 10% trim loss.",
-  "@ingredientsYieldHelper": {
-    "description": "Short helper explaining AP to EP yield percentage."
-  },
   "ingredientsYieldAmountLabel": "Usable amount ({unit})",
   "@ingredientsYieldAmountLabel": {
     "description": "Field label when entering usable yield as a quantity in the preselected unit.",
@@ -1240,6 +1236,18 @@
   "helpPortionScalingTooltip": "Explain base and target portions",
   "@helpPortionScalingTooltip": {
     "description": "Accessible label for the question-mark help button on Target portions."
+  },
+  "helpUsableYieldTitle": "Usable yield",
+  "@helpUsableYieldTitle": {
+    "description": "Popup heading explaining usable trim yield."
+  },
+  "helpUsableYieldBody": "100% = no waste, 90% = 10% trim loss (e.g. rind, bones, or peel removed).\n\nEnter the usable share as % or switch to the unit (e.g. g) to type how much remains after cleaning. Lower yield increases the usable cost per unit (e.g. €18/kg at 90% → €20/kg usable).",
+  "@helpUsableYieldBody": {
+    "description": "Concise popup explanation of usable yield %, unit mode, and how trim loss affects usable unit cost."
+  },
+  "helpUsableYieldTooltip": "Explain usable yield",
+  "@helpUsableYieldTooltip": {
+    "description": "Accessible label for the question-mark help button inside the Usable yield field."
   },
   "settingsCostingMethodLabel": "Ingredient costing method",
   "@settingsCostingMethodLabel": {
