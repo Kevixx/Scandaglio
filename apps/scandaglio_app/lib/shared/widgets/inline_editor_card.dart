@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_palette.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
+import 'package:scandaglio_app/shared/widgets/editor_action_row.dart';
 
 /// Shared inline container for in-place create/edit forms inside lists and
 /// detail screens (replacing floating modal overlay dialogs).
@@ -14,7 +15,7 @@ class InlineEditorCard extends StatelessWidget {
     this.saveLabel,
     this.leadingIcon,
     this.headerActions = const [],
-    this.leadingFooterAction,
+    this.secondaryFooterActions = const [],
     this.showFooter = true,
     this.subtle = false,
     super.key,
@@ -28,7 +29,7 @@ class InlineEditorCard extends StatelessWidget {
   final String? saveLabel;
   final IconData? leadingIcon;
   final List<Widget> headerActions;
-  final Widget? leadingFooterAction;
+  final List<Widget> secondaryFooterActions;
   final bool showFooter;
   final bool subtle;
 
@@ -80,50 +81,20 @@ class InlineEditorCard extends StatelessWidget {
           child,
           if (showFooter) ...[
             const SizedBox(height: 16),
-            if (leadingFooterAction == null)
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.end,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  TextButton(
-                    onPressed: saving ? null : onCancel,
-                    child: Text(l10n.commonCancel),
-                  ),
-                  if (onSave != null)
-                    FilledButton(
-                      onPressed: saving ? null : onSave,
-                      child: Text(saveLabel ?? l10n.commonSave),
-                    ),
-                ],
-              )
-            else
-              Wrap(
-                spacing: 12,
-                runSpacing: 8,
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  leadingFooterAction!,
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      TextButton(
-                        onPressed: saving ? null : onCancel,
-                        child: Text(l10n.commonCancel),
-                      ),
-                      if (onSave != null)
-                        FilledButton(
-                          onPressed: saving ? null : onSave,
-                          child: Text(saveLabel ?? l10n.commonSave),
-                        ),
-                    ],
-                  ),
-                ],
+            EditorActionRow(
+              cancelAction: TextButton(
+                onPressed: saving ? null : onCancel,
+                child: Text(l10n.commonCancel),
               ),
+              trailingActions: [
+                ...secondaryFooterActions,
+                if (onSave != null)
+                  FilledButton(
+                    onPressed: saving ? null : onSave,
+                    child: Text(saveLabel ?? l10n.commonSave),
+                  ),
+              ],
+            ),
           ],
         ],
       ),

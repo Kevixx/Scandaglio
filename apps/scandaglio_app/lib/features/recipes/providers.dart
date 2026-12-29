@@ -22,14 +22,6 @@ final class RecipeSnapshot {
   final ProductionPlan productionPlan;
   final PriceAnalysis? priceAnalysis;
 
-  /// Effective target food cost % for [recipe] (custom override or workspace
-  /// default).
-  Percentage get effectiveTargetFoodCost =>
-      recipe.effectiveTargetFoodCost(workspace.targetFoodCost);
-
-  /// Whether [recipe] overrides the workspace default target food cost %.
-  bool get hasCustomTargetFoodCost => recipe.targetFoodCost != null;
-
   /// Whether at least one ingredient in [recipe] has tracked stock from
   /// Purchases.
   bool get hasTrackedStock =>

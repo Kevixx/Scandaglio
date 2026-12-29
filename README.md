@@ -117,6 +117,14 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 ## Changelog
 
 ### 2026-12-29
+- **Consistent editor footer layout (`Cancel` left, actions right) & bottom-right Notes edit:**
+  - Added shared [`EditorActionRow`](apps/scandaglio_app/lib/shared/widgets/editor_action_row.dart) and wired it into [`InlineEditorCard`](apps/scandaglio_app/lib/shared/widgets/inline_editor_card.dart) and [`costing_recipe_inline_editors.dart`](apps/scandaglio_app/lib/features/costing/presentation/costing_recipe_inline_editors.dart) (plus `actionsAlignment: MainAxisAlignment.spaceBetween` on confirmation/password `AlertDialog`s) so **Cancel** is always anchored on the left while **Use default**, **Remove**, and **Save** stay aligned on the right.
+  - Moved the **Edit** action on [`RecipeNotesCard`](apps/scandaglio_app/lib/features/costing/presentation/costing_recipe_inline_editors.dart) beneath the notes text aligned to the bottom right (`OutlinedButton.icon`) instead of stacking a pencil icon under the `Notes` heading on phones.
+- **Base vs. target portions `?` help popup in Cost & scaling:**
+  - Added a `HelpInfoIcon` (`?`) inside **Target portions** in [`CostingTab`](apps/scandaglio_app/lib/features/costing/presentation/costing_tab.dart) (EN + IT, hover & tap) explaining the difference between **Base recipe** portions (saved yield that defines Cost / plate) and **Target portions** (temporary scaling for prep/service without changing the saved recipe).
+- **Single unified Food cost (%) field with one-tap `Use default` input:**
+  - Removed the separate per-recipe target food cost pill and inline editor (`Custom: X%` / `Recipe target food cost (%)`) from [`PricingCalculatorCard`](apps/scandaglio_app/lib/features/costing/presentation/pricing_calculator_card.dart) and **More options** in [`RecipeEditorCard`](apps/scandaglio_app/lib/features/recipes/presentation/recipe_editor_card.dart).
+  - Attached **`Use default (30%)`** directly beneath the **`Food cost (%)`** field so tapping it inputs the restaurant default food cost % directly into **Food cost (%)** and live-recomputes **Menu price incl. VAT**, profit, and formulas (staying disabled in place once already at the default).
 - **Direct in-place editing everywhere on Recipe detail (removed top Edit button):**
   - Removed the separate top-right **Edit** mode from [`RecipeDetailScreen`](apps/scandaglio_app/lib/features/recipes/presentation/recipe_detail_screen.dart) and sprinkled every remaining recipe edit directly into its natural place:
     - **Title bar:** tap the recipe name (`✎`) to rename inline right in the AppBar.

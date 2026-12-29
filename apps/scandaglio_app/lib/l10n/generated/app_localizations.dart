@@ -884,18 +884,6 @@ abstract class AppLocalizations {
   /// **'Q-factor % (blank = default {defaultPercent})'**
   String recipesQFactorLabel(String defaultPercent);
 
-  /// Label for recipe-specific target food cost override.
-  ///
-  /// In en, this message translates to:
-  /// **'Target food cost % (blank = default {defaultPercent})'**
-  String recipesTargetFoodCostLabel(String defaultPercent);
-
-  /// Short pill displaying a custom recipe target food cost percentage.
-  ///
-  /// In en, this message translates to:
-  /// **'Target {percent}'**
-  String recipesCardTargetBadge(String percent);
-
   /// Label for recipe menu price field.
   ///
   /// In en, this message translates to:
@@ -959,7 +947,7 @@ abstract class AppLocalizations {
   /// Collapsed advanced options toggle in the recipe calculator.
   ///
   /// In en, this message translates to:
-  /// **'More options (target food cost %, Q-factor %, notes)'**
+  /// **'More options (Q-factor %, notes)'**
   String get recipesMoreOptionsLabel;
 
   /// Helper explaining inline ingredient creation inside the recipe calculator.
@@ -1183,59 +1171,11 @@ abstract class AppLocalizations {
   /// **'Suggest a selling price'**
   String get pricingSuggesterTitle;
 
-  /// Card title for adjusting a recipe's individual target food cost percentage.
-  ///
-  /// In en, this message translates to:
-  /// **'Target food cost % for this recipe'**
-  String get pricingRecipeTargetTitle;
-
-  /// Short explanation for per-recipe target food cost override.
-  ///
-  /// In en, this message translates to:
-  /// **'Override the restaurant default ({defaultPercent}) when this dish needs a different food cost goal.'**
-  String pricingRecipeTargetSubtitle(String defaultPercent);
-
-  /// Input field label for per-recipe target food cost percentage.
-  ///
-  /// In en, this message translates to:
-  /// **'Recipe target food cost (%)'**
-  String get pricingRecipeTargetInputLabel;
-
-  /// Pill indicating the recipe uses a custom target food cost percentage.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom: {percent}'**
-  String pricingRecipeTargetCustomBadge(String percent);
-
-  /// Pill indicating the recipe inherits the workspace default target food cost.
-  ///
-  /// In en, this message translates to:
-  /// **'Default: {percent}'**
-  String pricingRecipeTargetDefaultBadge(String percent);
-
-  /// Button to persist a custom target food cost percentage on the recipe.
-  ///
-  /// In en, this message translates to:
-  /// **'Save target'**
-  String get pricingRecipeTargetSave;
-
-  /// Button to clear the custom target food cost and revert to workspace default.
+  /// Button to apply or revert to the workspace default percentage.
   ///
   /// In en, this message translates to:
   /// **'Use default ({defaultPercent})'**
   String pricingRecipeTargetReset(String defaultPercent);
-
-  /// Snackbar shown after saving a per-recipe target food cost percentage.
-  ///
-  /// In en, this message translates to:
-  /// **'Recipe target food cost updated.'**
-  String get pricingRecipeTargetSaved;
-
-  /// Snackbar shown after resetting a recipe's target food cost to the workspace default.
-  ///
-  /// In en, this message translates to:
-  /// **'Recipe now uses the workspace default target.'**
-  String get pricingRecipeTargetResetDone;
 
   /// Price suggester mode adding a chosen percentage on top of plate cost.
   ///
@@ -1548,6 +1488,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Explain Q-factor'**
   String get helpQFactorTooltip;
+
+  /// Popup heading explaining the difference between base recipe portions and target scaling portions.
+  ///
+  /// In en, this message translates to:
+  /// **'Base vs. target portions'**
+  String get helpPortionScalingTitle;
+
+  /// Concise popup explanation of how base recipe portions and target portions work together.
+  ///
+  /// In en, this message translates to:
+  /// **'Base recipe is how many portions your saved ingredient quantities make (e.g. a tray of lasagna = 8, or a single plate = 1) — it defines Cost / plate.\n\nTarget portions temporarily scales the ingredient list and batch total for prep (e.g. 25 plates for service) without changing your saved recipe.'**
+  String get helpPortionScalingBody;
+
+  /// Accessible label for the question-mark help button on Target portions.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain base and target portions'**
+  String get helpPortionScalingTooltip;
 
   /// Label for selecting last price vs weighted average.
   ///

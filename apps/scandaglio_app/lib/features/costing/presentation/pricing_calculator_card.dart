@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_palette.dart';
 import 'package:scandaglio_app/app/providers.dart';
-import 'package:scandaglio_app/features/costing/presentation/recipe_target_inline_editor.dart';
 import 'package:scandaglio_app/features/recipes/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
@@ -27,13 +26,11 @@ class PricingCalculatorCard extends ConsumerStatefulWidget {
   const PricingCalculatorCard({
     required this.snapshot,
     required this.onSaveMenuPrice,
-    required this.onSaveTarget,
     super.key,
   });
 
   final RecipeSnapshot snapshot;
   final Future<void> Function(Money price) onSaveMenuPrice;
-  final Future<List<String>> Function(Percentage? target) onSaveTarget;
 
   @override
   ConsumerState<PricingCalculatorCard> createState() =>
@@ -45,8 +42,6 @@ class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
   final _foodCostController = TextEditingController();
   _PricingDriver _driver = _PricingDriver.menuPrice;
   bool _saving = false;
-  bool _editingTarget = false;
-  bool _resettingTarget = false;
 
   @override
   void initState() {
@@ -67,9 +62,6 @@ class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
         oldWidget.snapshot.workspace.vatRate !=
         widget.snapshot.workspace.vatRate;
 
-    if (recipeChanged) {
-      _editingTarget = false;
-    }
     if (recipeChanged || menuPriceChanged) {
       _seedFromSnapshot(widget.snapshot);
     } else if (costChanged || vatChanged) {
@@ -102,8 +94,10 @@ class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
     }
 
     _driver = _PricingDriver.foodCost;
-    final target = snapshot.effectiveTargetFoodCost;
-    _foodCostController.text = _editablePercent(target);
+    final target = snapshot.workspace.targetFoodCost;
+    _foodCostController.text = const PercentageFormatter(
+      'en',
+    ).formatEditable(target);
     final suggested = const PriceSuggester().fromTargetFoodCost(
       costPerPortion: snapshot.cost.perPortion,
       targetFoodCost: target,
@@ -184,7 +178,13 @@ class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
     final pctFmt = PercentageFormatter(locale);
     final ws = widget.snapshot.workspace;
     final costPerPortion = widget.snapshot.cost.perPortion;
-    final targetFoodCost = widget.snapshot.effectiveTargetFoodCost;
+    final defaultFoodCost = ws.targetFoodCost;
+    final defaultFoodCostText = pctFmt.formatCompact(defaultFoodCost);
+    final parsedFoodCost = const DecimalInputParser().tryParse(
+      _foodCostController.text,
+    );
+    final isAtDefault =
+        parsedFoodCost != null && parsedFoodCost == defaultFoodCost.percent;
 
     final eval = _evaluateLive(ws: ws, costPerPortion: costPerPortion);
     final gross = eval.gross;
@@ -199,17 +199,10 @@ class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
         vatAmount != null &&
         profit != null &&
         foodCost != null;
-    final overTarget = foodCost != null && foodCost > targetFoodCost;
+    final overTarget = foodCost != null && foodCost > defaultFoodCost;
 
     return SectionCard(
       title: l10n.pricingCalculatorTitle,
-      trailing: RecipeTargetBadgeControl(
-        snapshot: widget.snapshot,
-        expanded: _editingTarget,
-        saving: _saving || _resettingTarget,
-        onToggleEdit: () => setState(() => _editingTarget = !_editingTarget),
-        onResetToDefault: _resetTargetToDefault,
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -219,16 +212,17 @@ class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
               context,
             ).textTheme.bodySmall?.copyWith(color: p.inkMuted),
           ),
-          if (_editingTarget) ...[
-            const SizedBox(height: 12),
-            RecipeTargetInlineEditor(
-              snapshot: widget.snapshot,
-              onSaveTarget: widget.onSaveTarget,
-              onClose: () => setState(() => _editingTarget = false),
-            ),
-          ],
           const SizedBox(height: 14),
           _buildInterconnectedInputs(context, l10n, ws.currency, p),
+          const SizedBox(height: 4),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              onPressed: isAtDefault ? null : _applyDefaultFoodCost,
+              icon: const Icon(Icons.restart_alt_rounded, size: 16),
+              label: Text(l10n.pricingRecipeTargetReset(defaultFoodCostText)),
+            ),
+          ),
           if (failure != null) ...[
             const SizedBox(height: 12),
             ValidationBanner(
@@ -297,12 +291,8 @@ class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
               stackedTrailingAlignment: CrossAxisAlignment.end,
               leading: Text(
                 overTarget
-                    ? l10n.pricingOverTargetWarning(
-                        pctFmt.formatCompact(targetFoodCost),
-                      )
-                    : l10n.pricingWithinTarget(
-                        pctFmt.formatCompact(targetFoodCost),
-                      ),
+                    ? l10n.pricingOverTargetWarning(defaultFoodCostText)
+                    : l10n.pricingWithinTarget(defaultFoodCostText),
                 style: TextStyle(
                   color: overTarget ? p.danger : p.positive,
                   fontWeight: FontWeight.w600,
@@ -468,21 +458,22 @@ class _PricingCalculatorCardState extends ConsumerState<PricingCalculatorCard> {
     );
   }
 
+  void _applyDefaultFoodCost() {
+    final text = const PercentageFormatter(
+      'en',
+    ).formatEditable(widget.snapshot.workspace.targetFoodCost);
+    _foodCostController.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    _onFoodCostChanged(text);
+  }
+
   Future<void> _savePrice(Money price) async {
     setState(() => _saving = true);
     await widget.onSaveMenuPrice(price);
     if (!mounted) return;
     setState(() => _saving = false);
-  }
-
-  Future<void> _resetTargetToDefault() async {
-    setState(() => _resettingTarget = true);
-    await widget.onSaveTarget(null);
-    if (!mounted) return;
-    setState(() {
-      _resettingTarget = false;
-      _editingTarget = false;
-    });
   }
 }
 

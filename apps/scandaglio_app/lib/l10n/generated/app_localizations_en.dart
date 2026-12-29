@@ -506,16 +506,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String recipesTargetFoodCostLabel(String defaultPercent) {
-    return 'Target food cost % (blank = default $defaultPercent)';
-  }
-
-  @override
-  String recipesCardTargetBadge(String percent) {
-    return 'Target $percent';
-  }
-
-  @override
   String recipesMenuPriceLabel(String currency) {
     return 'Menu price incl. VAT ($currency, optional)';
   }
@@ -552,8 +542,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get recipesMoreOptionsLabel =>
-      'More options (target food cost %, Q-factor %, notes)';
+  String get recipesMoreOptionsLabel => 'More options (Q-factor %, notes)';
 
   @override
   String get recipesAutoCreateHint =>
@@ -696,40 +685,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pricingSuggesterTitle => 'Suggest a selling price';
 
   @override
-  String get pricingRecipeTargetTitle => 'Target food cost % for this recipe';
-
-  @override
-  String pricingRecipeTargetSubtitle(String defaultPercent) {
-    return 'Override the restaurant default ($defaultPercent) when this dish needs a different food cost goal.';
-  }
-
-  @override
-  String get pricingRecipeTargetInputLabel => 'Recipe target food cost (%)';
-
-  @override
-  String pricingRecipeTargetCustomBadge(String percent) {
-    return 'Custom: $percent';
-  }
-
-  @override
-  String pricingRecipeTargetDefaultBadge(String percent) {
-    return 'Default: $percent';
-  }
-
-  @override
-  String get pricingRecipeTargetSave => 'Save target';
-
-  @override
   String pricingRecipeTargetReset(String defaultPercent) {
     return 'Use default ($defaultPercent)';
   }
-
-  @override
-  String get pricingRecipeTargetSaved => 'Recipe target food cost updated.';
-
-  @override
-  String get pricingRecipeTargetResetDone =>
-      'Recipe now uses the workspace default target.';
 
   @override
   String get pricingModeAddPercent => 'Add % on cost';
@@ -924,6 +882,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpQFactorTooltip => 'Explain Q-factor';
+
+  @override
+  String get helpPortionScalingTitle => 'Base vs. target portions';
+
+  @override
+  String get helpPortionScalingBody =>
+      'Base recipe is how many portions your saved ingredient quantities make (e.g. a tray of lasagna = 8, or a single plate = 1) — it defines Cost / plate.\n\nTarget portions temporarily scales the ingredient list and batch total for prep (e.g. 25 plates for service) without changing your saved recipe.';
+
+  @override
+  String get helpPortionScalingTooltip => 'Explain base and target portions';
 
   @override
   String get settingsCostingMethodLabel => 'Ingredient costing method';

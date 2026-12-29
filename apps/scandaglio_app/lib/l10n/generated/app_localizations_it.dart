@@ -509,16 +509,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String recipesTargetFoodCostLabel(String defaultPercent) {
-    return 'Obiettivo food cost % (vuoto = predefinito $defaultPercent)';
-  }
-
-  @override
-  String recipesCardTargetBadge(String percent) {
-    return 'Obiettivo $percent';
-  }
-
-  @override
   String recipesMenuPriceLabel(String currency) {
     return 'Prezzo di menu IVA incl. ($currency, opzionale)';
   }
@@ -556,8 +546,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get recipesMoreOptionsLabel =>
-      'Altre opzioni (obiettivo food cost %, fattore Q %, note)';
+  String get recipesMoreOptionsLabel => 'Altre opzioni (fattore Q %, note)';
 
   @override
   String get recipesAutoCreateHint =>
@@ -701,42 +690,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pricingSuggesterTitle => 'Suggerisci prezzo di menu';
 
   @override
-  String get pricingRecipeTargetTitle =>
-      'Obiettivo food cost % per questa ricetta';
-
-  @override
-  String pricingRecipeTargetSubtitle(String defaultPercent) {
-    return 'Sovrascrivi il valore predefinito ($defaultPercent) quando questo piatto ha un obiettivo di food cost diverso.';
-  }
-
-  @override
-  String get pricingRecipeTargetInputLabel => 'Obiettivo food cost ricetta (%)';
-
-  @override
-  String pricingRecipeTargetCustomBadge(String percent) {
-    return 'Personalizzato: $percent';
-  }
-
-  @override
-  String pricingRecipeTargetDefaultBadge(String percent) {
-    return 'Predefinito: $percent';
-  }
-
-  @override
-  String get pricingRecipeTargetSave => 'Salva obiettivo';
-
-  @override
   String pricingRecipeTargetReset(String defaultPercent) {
     return 'Usa predefinito ($defaultPercent)';
   }
-
-  @override
-  String get pricingRecipeTargetSaved =>
-      'Obiettivo food cost della ricetta aggiornato.';
-
-  @override
-  String get pricingRecipeTargetResetDone =>
-      'La ricetta usa di nuovo l\'obiettivo predefinito.';
 
   @override
   String get pricingModeAddPercent => 'Aggiungi % sul costo';
@@ -931,6 +887,17 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpQFactorTooltip => 'Spiega fattore Q';
+
+  @override
+  String get helpPortionScalingTitle => 'Porzioni base e porzioni desiderate';
+
+  @override
+  String get helpPortionScalingBody =>
+      'Ricetta base indica quante porzioni producono le dosi salvate (es. una teglia di lasagne = 8, o un piatto singolo = 1) e determina il Costo / piatto.\n\nPorzioni desiderate ricalcola temporaneamente dosi e costo del lotto per la preparazione (es. 25 piatti per il servizio) senza modificare la ricetta salvata.';
+
+  @override
+  String get helpPortionScalingTooltip =>
+      'Spiega porzioni base e porzioni desiderate';
 
   @override
   String get settingsCostingMethodLabel => 'Metodo di calcolo costo';

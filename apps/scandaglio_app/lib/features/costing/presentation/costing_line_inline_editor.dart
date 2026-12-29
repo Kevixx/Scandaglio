@@ -131,14 +131,15 @@ class _CostingLineInlineEditorState
         subtle: true,
         onCancel: widget.onCancel,
         onSave: _submit,
-        leadingFooterAction: widget.onRemove == null
-            ? null
-            : TextButton.icon(
-                style: TextButton.styleFrom(foregroundColor: p.danger),
-                onPressed: _saving ? null : _handleRemove,
-                icon: const Icon(Icons.delete_outline, size: 18),
-                label: Text(l10n.commonRemove),
-              ),
+        secondaryFooterActions: [
+          if (widget.onRemove != null)
+            TextButton.icon(
+              style: TextButton.styleFrom(foregroundColor: p.danger),
+              onPressed: _saving ? null : _handleRemove,
+              icon: const Icon(Icons.delete_outline, size: 18),
+              label: Text(l10n.commonRemove),
+            ),
+        ],
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

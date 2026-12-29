@@ -256,17 +256,20 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
 
-          // Open inline target override editor on 390px phone at 1.5x scale.
-          final defaultTargetPill = isItalian
-              ? 'Predefinito: 30%'
-              : 'Default: 30%';
-          await tester.tap(find.text(defaultTargetPill));
+          // Tap Use default (30%) directly under Food cost (%) on 390px phone
+          // at 1.5x text scale and verify it populates Food cost (%) cleanly.
+          final useDefaultLabel = isItalian
+              ? 'Usa predefinito (30%)'
+              : 'Use default (30%)';
+          await tester.ensureVisible(find.text(useDefaultLabel));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(useDefaultLabel));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
-          await tester.ensureVisible(find.text(cancelLabel));
-          await tester.pumpAndSettle();
-          await tester.tap(find.text(cancelLabel));
-          await tester.pumpAndSettle();
+          final foodCostField = tester.widget<TextField>(
+            find.widgetWithText(TextField, 'Food cost (%)'),
+          );
+          expect(foodCostField.controller?.text, '30');
 
           // Verify Save menu price button sits aligned to the right edge.
           final saveMenuLabel = isItalian ? 'Salva prezzo' : 'Save menu price';

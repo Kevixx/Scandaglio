@@ -4,6 +4,7 @@ import 'package:scandaglio_app/app/app_palette.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
+import 'package:scandaglio_app/shared/widgets/editor_action_row.dart';
 import 'package:scandaglio_app/shared/widgets/help_info_icon.dart';
 import 'package:scandaglio_app/shared/widgets/section_card.dart';
 import 'package:scandaglio_app/shared/widgets/validation_banner.dart';
@@ -98,16 +99,12 @@ class _RecipeQFactorInlineEditorState extends State<RecipeQFactorInlineEditor> {
             ),
           ),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.end,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              TextButton(
-                onPressed: _saving ? null : widget.onClose,
-                child: Text(l10n.commonCancel),
-              ),
+          EditorActionRow(
+            cancelAction: TextButton(
+              onPressed: _saving ? null : widget.onClose,
+              child: Text(l10n.commonCancel),
+            ),
+            trailingActions: [
               if (widget.recipeQFactor != null)
                 OutlinedButton(
                   onPressed: _saving ? null : _resetToDefault,
@@ -231,15 +228,12 @@ class _RecipeBasePortionsInlineEditorState
             decoration: InputDecoration(labelText: l10n.recipesPortionsLabel),
           ),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.end,
-            children: [
-              TextButton(
-                onPressed: _saving ? null : widget.onClose,
-                child: Text(l10n.commonCancel),
-              ),
+          EditorActionRow(
+            cancelAction: TextButton(
+              onPressed: _saving ? null : widget.onClose,
+              child: Text(l10n.commonCancel),
+            ),
+            trailingActions: [
               FilledButton(
                 onPressed: _saving ? null : _submit,
                 child: Text(l10n.commonSave),
@@ -321,16 +315,6 @@ class _RecipeNotesCardState extends State<RecipeNotesCard> {
 
     return SectionCard(
       title: l10n.costingNotesHeading,
-      trailing: _editing
-          ? null
-          : IconButton(
-              tooltip: l10n.commonEdit,
-              onPressed: _startEditing,
-              icon: Semantics(
-                label: l10n.commonEdit,
-                child: const Icon(Icons.edit_outlined, size: 18),
-              ),
-            ),
       child: _editing
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -348,21 +332,18 @@ class _RecipeNotesCardState extends State<RecipeNotesCard> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: _saving
-                          ? null
-                          : () => setState(() {
-                              _controller.text = widget.notes;
-                              _editing = false;
-                              _errors = const [];
-                            }),
-                      child: Text(l10n.commonCancel),
-                    ),
+                EditorActionRow(
+                  cancelAction: TextButton(
+                    onPressed: _saving
+                        ? null
+                        : () => setState(() {
+                            _controller.text = widget.notes;
+                            _editing = false;
+                            _errors = const [];
+                          }),
+                    child: Text(l10n.commonCancel),
+                  ),
+                  trailingActions: [
                     FilledButton(
                       onPressed: _saving ? null : _submit,
                       child: Text(l10n.commonSave),
@@ -371,20 +352,34 @@ class _RecipeNotesCardState extends State<RecipeNotesCard> {
                 ),
               ],
             )
-          : InkWell(
-              borderRadius: BorderRadius.circular(10),
-              onTap: _startEditing,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.symmetric(vertical: 4),
-                child: Text(
-                  widget.notes.trim().isEmpty
-                      ? l10n.costingNotesEmptyHint
-                      : widget.notes,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: widget.notes.trim().isEmpty ? p.inkMuted : p.ink,
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: _startEditing,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(vertical: 4),
+                    child: Text(
+                      widget.notes.trim().isEmpty
+                          ? l10n.costingNotesEmptyHint
+                          : widget.notes,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: widget.notes.trim().isEmpty ? p.inkMuted : p.ink,
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: OutlinedButton.icon(
+                    onPressed: _startEditing,
+                    icon: const Icon(Icons.edit_outlined, size: 16),
+                    label: Text(l10n.commonEdit),
+                  ),
+                ),
+              ],
             ),
     );
   }

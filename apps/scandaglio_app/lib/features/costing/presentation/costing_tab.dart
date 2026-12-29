@@ -168,8 +168,8 @@ class _CostingTabState extends ConsumerState<CostingTab> {
                   ],
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: SizedBox(
-                      width: 170,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 230),
                       child: TextField(
                         controller: _portionsController,
                         keyboardType: const TextInputType.numberWithOptions(
@@ -177,6 +177,11 @@ class _CostingTabState extends ConsumerState<CostingTab> {
                         ),
                         decoration: InputDecoration(
                           labelText: l10n.costingScalePortionsLabel,
+                          suffixIcon: HelpInfoIcon(
+                            title: l10n.helpPortionScalingTitle,
+                            body: l10n.helpPortionScalingBody,
+                            semanticLabel: l10n.helpPortionScalingTooltip,
+                          ),
                         ),
                         onChanged: (raw) {
                           final parsed = const DecimalInputParser().tryParse(

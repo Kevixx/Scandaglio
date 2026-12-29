@@ -281,7 +281,7 @@ class _RecipeHeroBar extends StatelessWidget {
     final analysis = snapshot.priceAnalysis;
     final overTarget =
         analysis != null &&
-        analysis.foodCost > snapshot.effectiveTargetFoodCost;
+        analysis.foodCost > snapshot.workspace.targetFoodCost;
     final isCompact = MediaQuery.sizeOf(context).width < 560;
 
     final tiles = <Widget>[

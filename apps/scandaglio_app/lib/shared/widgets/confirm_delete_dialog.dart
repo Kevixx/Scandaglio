@@ -12,6 +12,7 @@ Future<bool> showConfirmDeleteDialog(
     builder: (dialogContext) => AlertDialog(
       title: Text(l10n.commonDeleteConfirmTitle(itemName)),
       content: Text(l10n.commonDeleteConfirmBody),
+      actionsAlignment: MainAxisAlignment.spaceBetween,
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),

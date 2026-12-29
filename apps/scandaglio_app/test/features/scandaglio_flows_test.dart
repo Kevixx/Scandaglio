@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/app/desktop_sidebar.dart';
 import 'package:scandaglio_app/app/mobile_bottom_nav_bar.dart';
+import 'package:scandaglio_app/features/costing/presentation/costing_line_inline_editor.dart';
+import 'package:scandaglio_app/features/costing/presentation/costing_recipe_inline_editors.dart';
 import 'package:scandaglio_app/features/guide/presentation/mermaid_flowchart_view.dart';
 import 'package:scandaglio_app/features/guide/presentation/mermaid_node_card.dart';
 import 'package:scandaglio_app/features/guide/presentation/price_breakdown_chart.dart';
@@ -474,89 +476,94 @@ void main() {
     },
   );
 
-  testWidgets('adjusts and resets per-recipe target food cost % (US-409)', (
-    tester,
-  ) async {
-    final harness = TestAppHarness();
-    await harness.pump(tester);
+  testWidgets(
+    'uses one Food cost % field with Use default populating it live',
+    (tester) async {
+      final harness = TestAppHarness();
+      await harness.pump(tester);
 
-    await tester.tap(find.text('Load Carbonara sample'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Load Carbonara sample'));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Spaghetti alla carbonara'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Spaghetti alla carbonara'));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Pricing & profit'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Pricing & profit'));
+      await tester.pumpAndSettle();
 
-    // No standalone target card; only the compact Default: 30% pill is shown.
-    expect(find.text('Target food cost % for this recipe'), findsNothing);
-    expect(find.text('Default: 30%'), findsOneWidget);
-    expect(find.text('Within your 30% food cost target.'), findsOneWidget);
+      // No separate target badge, editor, or preset chips — just one Food cost
+      // field paired with Use default (30%).
+      expect(find.text('Target food cost % for this recipe'), findsNothing);
+      expect(find.text('Default: 30%'), findsNothing);
+      expect(find.text('Recipe target food cost (%)'), findsNothing);
+      expect(find.text('Save target'), findsNothing);
+      expect(find.byType(ChoiceChip), findsNothing);
+      expect(find.text('Use default (30%)'), findsOneWidget);
+      expect(find.text('Within your 30% food cost target.'), findsOneWidget);
 
-    // Tap Default: 30% pill to open the compact inline override editor.
-    await tester.tap(find.text('Default: 30%'));
-    await tester.pumpAndSettle();
+      final foodCostFinder = find.widgetWithText(TextField, 'Food cost (%)');
+      final menuFinder = find.widgetWithText(
+        TextField,
+        'Menu price incl. VAT (EUR)',
+      );
 
-    // Rejects invalid percentage cleanly.
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Recipe target food cost (%)'),
-      '105',
-    );
-    await tester.tap(find.text('Save target'));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Percentage is outside the allowed range.'),
-      findsOneWidget,
-    );
+      // Typing 15% directly in Food cost (%) computes the matching menu price.
+      await tester.enterText(foodCostFinder, '15');
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(foodCostFinder).controller?.text, '15');
+      expect(tester.widget<TextField>(menuFinder).controller?.text, '13.60');
 
-    // Save custom 15% target (< Carbonara's 18.7% -> flags above target).
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Recipe target food cost (%)'),
-      '15',
-    );
-    await tester.tap(find.text('Save target'));
-    await tester.pumpAndSettle();
+      // Typing an invalid percentage shows validation feedback.
+      await tester.enterText(foodCostFinder, '105');
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Percentage is outside the allowed range.'),
+        findsOneWidget,
+      );
 
-    expect(find.text('Recipe target food cost updated.'), findsOneWidget);
-    expect(find.text('Custom: 15%'), findsOneWidget);
-    expect(find.text('Use default (30%)'), findsOneWidget);
-    expect(find.text('Above your 15% food cost target.'), findsOneWidget);
+      // Typing 40% flags above the 30% workspace default.
+      await tester.enterText(foodCostFinder, '40');
+      await tester.pumpAndSettle();
+      expect(find.text('Above your 30% food cost target.'), findsOneWidget);
 
-    // Typing 15% directly in Food cost (%) computes the matching menu price.
-    expect(find.byType(ChoiceChip), findsNothing);
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Food cost (%)'),
-      '15',
-    );
-    await tester.pumpAndSettle();
-    final foodCostField = tester.widget<TextField>(
-      find.widgetWithText(TextField, 'Food cost (%)'),
-    );
-    final menuField = tester.widget<TextField>(
-      find.widgetWithText(TextField, 'Menu price incl. VAT (EUR)'),
-    );
-    expect(foodCostField.controller?.text, '15');
-    expect(menuField.controller?.text, '13.60');
+      // Tapping Use default (30%) inputs 30 into the same Food cost (%) field
+      // and live-updates Menu price incl. VAT (€2.04 ÷ 30% = €6.80 at 0% VAT).
+      await tester.ensureVisible(find.text('Use default (30%)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Use default (30%)'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(foodCostFinder).controller?.text, '30');
+      expect(tester.widget<TextField>(menuFinder).controller?.text, '6.80');
+      expect(find.text('Within your 30% food cost target.'), findsOneWidget);
 
-    // Back to Recipes list shows the custom Target 15% badge.
-    await tester.tap(find.text('Recipes'));
-    await tester.pumpAndSettle();
-    expect(find.text('Target 15%'), findsOneWidget);
+      // Button stays in place (disabled) once Food cost (%) equals default.
+      final useDefaultButton = tester.widget<TextButton>(
+        find.ancestor(
+          of: find.text('Use default (30%)'),
+          matching: find.byType(TextButton),
+        ),
+      );
+      expect(useDefaultButton.onPressed, isNull);
 
-    // Re-open and reset back to workspace default (30%).
-    await tester.tap(find.text('Spaghetti alla carbonara'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Pricing & profit'));
-    await tester.pumpAndSettle();
+      // Changing Menu price incl. VAT updates Food cost (%) and re-enables
+      // Use default (30%).
+      await tester.enterText(menuFinder, '10.20');
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(foodCostFinder).controller?.text, '20');
+      await tester.tap(find.text('Use default (30%)'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(foodCostFinder).controller?.text, '30');
+      expect(tester.widget<TextField>(menuFinder).controller?.text, '6.80');
 
-    await tester.ensureVisible(find.text('Use default (30%)'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Use default (30%)'));
-    await tester.pumpAndSettle();
-    expect(find.text('Default: 30%'), findsOneWidget);
-    expect(find.text('Within your 30% food cost target.'), findsOneWidget);
-  });
+      // Saving persists the €6.80 menu price on the recipe.
+      await tester.ensureVisible(find.text('Save menu price'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save menu price'));
+      await tester.pumpAndSettle();
+      expect(find.text('Menu price updated.'), findsOneWidget);
+      expect(find.text('€6.80'), findsWidgets);
+    },
+  );
 
   testWidgets(
     'converts density & weight/piece across purchases, recipes and stock (US-104)',
@@ -705,10 +712,10 @@ void main() {
 
       // Default Q-factor is already 0% inside More options.
       await tester.ensureVisible(
-        find.text('More options (target food cost %, Q-factor %, notes)'),
+        find.text('More options (Q-factor %, notes)'),
       );
       await tester.tap(
-        find.text('More options (target food cost %, Q-factor %, notes)'),
+        find.text('More options (Q-factor %, notes)'),
       );
       await tester.pumpAndSettle();
       expect(
@@ -1141,11 +1148,35 @@ void main() {
       // 2. Reset per-recipe 3% Q-factor to workspace default (0%) inline.
       await tester.tap(find.textContaining('Q-factor (3%').first);
       await tester.pumpAndSettle();
+      final qCardRect = tester.getRect(find.byType(RecipeQFactorInlineEditor));
+      final qCancelRect = tester.getRect(find.text('Cancel'));
+      final qDefaultRect = tester.getRect(find.text('Use default (0%)'));
+      final qSaveRect = tester.getRect(find.text('Save'));
+      expect(qCancelRect.center.dx, lessThan(qCardRect.center.dx));
+      expect(qDefaultRect.center.dx, greaterThan(qCardRect.center.dx));
+      expect(qSaveRect.center.dx, greaterThan(qDefaultRect.center.dx));
       await tester.tap(find.text('Use default (0%)'));
       await tester.pumpAndSettle();
       expect(find.text('€1.98'), findsWidgets);
 
-      // 3. Edit base recipe portions inline (1 -> 2 halves Cost / plate).
+      // 3. Base vs. target portions help popup explains both roles on tap.
+      final scalingHelp = find.bySemanticsLabel(
+        'Explain base and target portions',
+      );
+      expect(scalingHelp, findsOneWidget);
+      await tester.ensureVisible(scalingHelp);
+      await tester.pumpAndSettle();
+      await tester.tap(scalingHelp);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Base vs. target portions'), findsOneWidget);
+      expect(
+        find.textContaining('without changing your saved recipe.'),
+        findsOneWidget,
+      );
+
+      // Edit base recipe portions inline (1 -> 2 halves Cost / plate).
+      await tester.ensureVisible(find.text('Base recipe: 1 portion'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Base recipe: 1 portion'));
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -1187,18 +1218,45 @@ void main() {
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Remove'));
       await tester.pumpAndSettle();
+      final lineCardRect = tester.getRect(find.byType(CostingLineInlineEditor));
+      final lineCancelRect = tester.getRect(find.text('Cancel'));
+      final lineRemoveRect = tester.getRect(find.text('Remove'));
+      final lineSaveRect = tester.getRect(find.text('Save'));
+      expect(lineCancelRect.center.dx, lessThan(lineCardRect.center.dx));
+      expect(lineRemoveRect.center.dx, greaterThan(lineCardRect.center.dx));
+      expect(lineSaveRect.center.dx, greaterThan(lineRemoveRect.center.dx));
       await tester.tap(find.text('Remove'));
       await tester.pumpAndSettle();
       expect(find.text('Black pepper'), findsNothing);
 
       // 6. Edit kitchen notes inline at the bottom of Cost & scaling.
       await tester.scrollUntilVisible(
-        find.text('Notes'),
+        find.descendant(
+          of: find.byType(RecipeNotesCard),
+          matching: find.text('Edit'),
+        ),
         200,
         scrollable: find.byType(Scrollable).last,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('Worked example'));
+      final notesCardRect = tester.getRect(find.byType(RecipeNotesCard));
+      final notesTextRect = tester.getRect(
+        find.textContaining('Worked example'),
+      );
+      final notesEditRect = tester.getRect(
+        find.descendant(
+          of: find.byType(RecipeNotesCard),
+          matching: find.text('Edit'),
+        ),
+      );
+      expect(notesEditRect.top, greaterThanOrEqualTo(notesTextRect.bottom));
+      expect(notesEditRect.center.dx, greaterThan(notesCardRect.center.dx));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(RecipeNotesCard),
+          matching: find.text('Edit'),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextField, 'Notes (optional)'),

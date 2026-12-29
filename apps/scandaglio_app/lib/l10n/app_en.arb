@@ -662,24 +662,6 @@
       }
     }
   },
-  "recipesTargetFoodCostLabel": "Target food cost % (blank = default {defaultPercent})",
-  "@recipesTargetFoodCostLabel": {
-    "description": "Label for recipe-specific target food cost override.",
-    "placeholders": {
-      "defaultPercent": {
-        "type": "String"
-      }
-    }
-  },
-  "recipesCardTargetBadge": "Target {percent}",
-  "@recipesCardTargetBadge": {
-    "description": "Short pill displaying a custom recipe target food cost percentage.",
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
   "recipesMenuPriceLabel": "Menu price incl. VAT ({currency}, optional)",
   "@recipesMenuPriceLabel": {
     "description": "Label for recipe menu price field.",
@@ -735,7 +717,7 @@
       }
     }
   },
-  "recipesMoreOptionsLabel": "More options (target food cost %, Q-factor %, notes)",
+  "recipesMoreOptionsLabel": "More options (Q-factor %, notes)",
   "@recipesMoreOptionsLabel": {
     "description": "Collapsed advanced options toggle in the recipe calculator."
   },
@@ -956,61 +938,14 @@
   "@pricingSuggesterTitle": {
     "description": "Card title for price suggestion calculator."
   },
-  "pricingRecipeTargetTitle": "Target food cost % for this recipe",
-  "@pricingRecipeTargetTitle": {
-    "description": "Card title for adjusting a recipe's individual target food cost percentage."
-  },
-  "pricingRecipeTargetSubtitle": "Override the restaurant default ({defaultPercent}) when this dish needs a different food cost goal.",
-  "@pricingRecipeTargetSubtitle": {
-    "description": "Short explanation for per-recipe target food cost override.",
-    "placeholders": {
-      "defaultPercent": {
-        "type": "String"
-      }
-    }
-  },
-  "pricingRecipeTargetInputLabel": "Recipe target food cost (%)",
-  "@pricingRecipeTargetInputLabel": {
-    "description": "Input field label for per-recipe target food cost percentage."
-  },
-  "pricingRecipeTargetCustomBadge": "Custom: {percent}",
-  "@pricingRecipeTargetCustomBadge": {
-    "description": "Pill indicating the recipe uses a custom target food cost percentage.",
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "pricingRecipeTargetDefaultBadge": "Default: {percent}",
-  "@pricingRecipeTargetDefaultBadge": {
-    "description": "Pill indicating the recipe inherits the workspace default target food cost.",
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "pricingRecipeTargetSave": "Save target",
-  "@pricingRecipeTargetSave": {
-    "description": "Button to persist a custom target food cost percentage on the recipe."
-  },
   "pricingRecipeTargetReset": "Use default ({defaultPercent})",
   "@pricingRecipeTargetReset": {
-    "description": "Button to clear the custom target food cost and revert to workspace default.",
+    "description": "Button to apply or revert to the workspace default percentage.",
     "placeholders": {
       "defaultPercent": {
         "type": "String"
       }
     }
-  },
-  "pricingRecipeTargetSaved": "Recipe target food cost updated.",
-  "@pricingRecipeTargetSaved": {
-    "description": "Snackbar shown after saving a per-recipe target food cost percentage."
-  },
-  "pricingRecipeTargetResetDone": "Recipe now uses the workspace default target.",
-  "@pricingRecipeTargetResetDone": {
-    "description": "Snackbar shown after resetting a recipe's target food cost to the workspace default."
   },
   "pricingModeAddPercent": "Add % on cost",
   "@pricingModeAddPercent": {
@@ -1293,6 +1228,18 @@
   "helpQFactorTooltip": "Explain Q-factor",
   "@helpQFactorTooltip": {
     "description": "Accessible label for the question-mark help button next to Q-factor."
+  },
+  "helpPortionScalingTitle": "Base vs. target portions",
+  "@helpPortionScalingTitle": {
+    "description": "Popup heading explaining the difference between base recipe portions and target scaling portions."
+  },
+  "helpPortionScalingBody": "Base recipe is how many portions your saved ingredient quantities make (e.g. a tray of lasagna = 8, or a single plate = 1) — it defines Cost / plate.\n\nTarget portions temporarily scales the ingredient list and batch total for prep (e.g. 25 plates for service) without changing your saved recipe.",
+  "@helpPortionScalingBody": {
+    "description": "Concise popup explanation of how base recipe portions and target portions work together."
+  },
+  "helpPortionScalingTooltip": "Explain base and target portions",
+  "@helpPortionScalingTooltip": {
+    "description": "Accessible label for the question-mark help button on Target portions."
   },
   "settingsCostingMethodLabel": "Ingredient costing method",
   "@settingsCostingMethodLabel": {

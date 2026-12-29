@@ -40,7 +40,6 @@ class _RecipeEditorCardState extends ConsumerState<RecipeEditorCard> {
   late final TextEditingController _nameController;
   late final TextEditingController _portionsController;
   late final TextEditingController _qFactorController;
-  late final TextEditingController _targetFoodCostController;
   late final TextEditingController _menuPriceController;
   late final TextEditingController _notesController;
   late bool _moreOptionsExpanded;
@@ -69,20 +68,13 @@ class _RecipeEditorCardState extends ConsumerState<RecipeEditorCard> {
           ? ''
           : const PercentageFormatter('en').formatEditable(seedQFactor),
     );
-    final seedTargetFc = initial?.targetFoodCost ?? aiDraft?.targetFoodCost;
-    _targetFoodCostController = TextEditingController(
-      text: seedTargetFc == null
-          ? ''
-          : const PercentageFormatter('en').formatEditable(seedTargetFc),
-    );
     final seedMenuPrice = initial?.menuPrice ?? aiDraft?.suggestedMenuPrice;
     _menuPriceController = TextEditingController(
       text: seedMenuPrice?.amount.toString() ?? '',
     );
     final seedNotes = initial?.notes ?? aiDraft?.notes ?? '';
     _notesController = TextEditingController(text: seedNotes);
-    _moreOptionsExpanded =
-        seedQFactor != null || seedTargetFc != null || seedNotes.isNotEmpty;
+    _moreOptionsExpanded = seedQFactor != null || seedNotes.isNotEmpty;
 
     if (initial != null && initial.lines.isNotEmpty) {
       for (final line in initial.lines) {
@@ -149,7 +141,6 @@ class _RecipeEditorCardState extends ConsumerState<RecipeEditorCard> {
     _nameController.dispose();
     _portionsController.dispose();
     _qFactorController.dispose();
-    _targetFoodCostController.dispose();
     _menuPriceController.dispose();
     _notesController.dispose();
     for (final draft in _drafts) {
@@ -171,9 +162,6 @@ class _RecipeEditorCardState extends ConsumerState<RecipeEditorCard> {
     final defaultQ = workspace == null
         ? '0%'
         : PercentageFormatter(locale).formatCompact(workspace.defaultQFactor);
-    final defaultTargetFc = workspace == null
-        ? '30%'
-        : PercentageFormatter(locale).formatCompact(workspace.targetFoodCost);
 
     return InlineEditorCard(
       title: widget.initial == null
@@ -216,12 +204,11 @@ class _RecipeEditorCardState extends ConsumerState<RecipeEditorCard> {
               workspace: workspace,
               portionsText: _portionsController.text,
               qFactorText: _qFactorController.text,
-              targetFoodCostText: _targetFoodCostController.text,
               menuPriceText: _menuPriceController.text,
             ),
           ],
           const SizedBox(height: 14),
-          _buildMoreOptions(l10n, p, defaultTargetFc, defaultQ),
+          _buildMoreOptions(l10n, p, defaultQ),
         ],
       ),
     );
@@ -297,7 +284,6 @@ class _RecipeEditorCardState extends ConsumerState<RecipeEditorCard> {
   Widget _buildMoreOptions(
     AppLocalizations l10n,
     AppPalette p,
-    String defaultTargetFc,
     String defaultQ,
   ) => Material(
     color: p.surfaceSubtle,
@@ -321,15 +307,6 @@ class _RecipeEditorCardState extends ConsumerState<RecipeEditorCard> {
         ),
         children: [
           const SizedBox(height: 6),
-          TextField(
-            controller: _targetFoodCostController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: l10n.recipesTargetFoodCostLabel(defaultTargetFc),
-            ),
-          ),
-          const SizedBox(height: 12),
           TextField(
             controller: _qFactorController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -370,16 +347,6 @@ class _RecipeEditorCardState extends ConsumerState<RecipeEditorCard> {
         return;
       }
       qFactor = Percentage.fromPercent(parsedQ);
-    }
-
-    Percentage? targetFoodCost;
-    if (_targetFoodCostController.text.trim().isNotEmpty) {
-      final parsedTarget = parser.tryParse(_targetFoodCostController.text);
-      if (parsedTarget == null) {
-        setState(() => _errors = [l10n.validationInvalidNumber]);
-        return;
-      }
-      targetFoodCost = Percentage.fromPercent(parsedTarget);
     }
 
     final workspace = await ref.read(workspaceProvider.future);
@@ -434,7 +401,6 @@ class _RecipeEditorCardState extends ConsumerState<RecipeEditorCard> {
       name: _nameController.text,
       portions: portions,
       qFactor: qFactor,
-      targetFoodCost: targetFoodCost,
       menuPrice: menuPrice,
       notes: _notesController.text,
       lines: inputs,

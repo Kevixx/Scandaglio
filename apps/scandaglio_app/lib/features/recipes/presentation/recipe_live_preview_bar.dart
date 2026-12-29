@@ -19,7 +19,6 @@ class RecipeLivePreviewBar extends StatelessWidget {
     required this.workspace,
     required this.portionsText,
     required this.qFactorText,
-    required this.targetFoodCostText,
     required this.menuPriceText,
     super.key,
   });
@@ -29,7 +28,6 @@ class RecipeLivePreviewBar extends StatelessWidget {
   final Workspace workspace;
   final String portionsText;
   final String qFactorText;
-  final String targetFoodCostText;
   final String menuPriceText;
 
   @override
@@ -49,13 +47,7 @@ class RecipeLivePreviewBar extends StatelessWidget {
     final qFactor = (parsedQ != null && !parsedQ.isNegative)
         ? Percentage.fromPercent(parsedQ)
         : workspace.defaultQFactor;
-    final parsedTarget = parser.tryParse(targetFoodCostText);
-    final targetFc =
-        (parsedTarget != null &&
-            parsedTarget.isPositive &&
-            parsedTarget < Decimal.fromInt(100))
-        ? Percentage.fromPercent(parsedTarget)
-        : workspace.targetFoodCost;
+    final targetFc = workspace.targetFoodCost;
 
     final subtotal = _computeSubtotal();
     final total = subtotal * (Decimal.one + qFactor.fraction);
