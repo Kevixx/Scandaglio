@@ -4,7 +4,7 @@
 
 # Scandaglio
 
-> *Scandaglio* (Italian): a sounding line — the tool sailors use to measure depth.
+> _Scandaglio_ (Italian): a sounding line — the tool sailors use to measure depth.
 > This app measures the real cost behind every plate.
 
 Restaurant-grade **food costing** built around a fast, direct **dish food cost calculator**: enter a recipe with its ingredients and unit prices right in one place to instantly see the **cost of one plate**, **food cost %**, **suggested menu price (incl. VAT)**, and **profit per plate**. Optional **Ingredients** and **Purchases** tools add reusable pantry pricing, trim yield %, and stock/leftover planning whenever you need them.
@@ -18,18 +18,18 @@ Restaurant-grade **food costing** built around a fast, direct **dish food cost c
 
 **Phase:** 1 — MVP implemented and verified on Linux (Omarchy).
 
-| Area | Status |
-|---|---|
-| Docs (README, AGENTS, user stories, domain, ADR) | ✅ Done |
-| Tech stack decision (ADR 0001) | ✅ Accepted |
-| Toolchain (`mise`) + monorepo scaffold + CI | ✅ Done |
-| Core domain (`scandaglio_core` — 100% line coverage) | ✅ Done |
-| Local database (`scandaglio_data` — Drift SQLite, Liskov contracts) | ✅ Done |
-| Flutter UI (`scandaglio_app` — redesigned Light/Dark culinary theme, EN + IT) | ✅ Done |
-| Italian localization (`app_it.arb`, runtime EN/IT switcher) | ✅ Done |
-| macOS / iOS builds (GitHub Actions `.dmg` + SideStore `.ipa`) | ✅ Automated + in-app update check (`US-906`) |
-| Sync between devices (Supabase Postgres + Auth + local-first Drift sync) | ✅ Done (`US-802` / `US-803`, ADR 0002) |
-| AI recipe assistant (switchable OpenAI-compatible + Supabase Edge Function) | ✅ Done (`US-308`, [`docs/AI_PROVIDERS.md`](docs/AI_PROVIDERS.md)) |
+| Area                                                                          | Status                                                             |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Docs (README, AGENTS, user stories, domain, ADR)                              | ✅ Done                                                            |
+| Tech stack decision (ADR 0001)                                                | ✅ Accepted                                                        |
+| Toolchain (`mise`) + monorepo scaffold + CI                                   | ✅ Done                                                            |
+| Core domain (`scandaglio_core` — 100% line coverage)                          | ✅ Done                                                            |
+| Local database (`scandaglio_data` — Drift SQLite, Liskov contracts)           | ✅ Done                                                            |
+| Flutter UI (`scandaglio_app` — redesigned Light/Dark culinary theme, EN + IT) | ✅ Done                                                            |
+| Italian localization (`app_it.arb`, runtime EN/IT switcher)                   | ✅ Done                                                            |
+| macOS / iOS builds (GitHub Actions `.dmg` + SideStore `.ipa`)                 | ✅ Automated + in-app update check (`US-906`)                      |
+| Sync between devices (Supabase Postgres + Auth + local-first Drift sync)      | ✅ Done (`US-802` / `US-803`, ADR 0002)                            |
+| AI recipe assistant (switchable OpenAI-compatible + Supabase Edge Function)   | ✅ Done (`US-308`, [`docs/AI_PROVIDERS.md`](docs/AI_PROVIDERS.md)) |
 
 Full backlog: [`docs/USER_STORIES.md`](docs/USER_STORIES.md) (40/65 stories done — all MVP stories + Italian + theme switcher + font size multiplier + E1 unit conversions & filtering + per-recipe target food cost % + automated macOS/iOS CI releases + discreet in-app update check + AI recipe assistant + Supabase local-first multi-device sync, forgot/change password & account/local-DB deletion complete).
 
@@ -45,8 +45,8 @@ Implemented so far:
 - **Production planning:** max portions possible from purchases, **runs out first** limiting ingredient highlight, and interactive **leftovers / shortages** planner for any target portion count.
 - **Built-in guide & live formulas:** a dedicated **How it works** screen explaining the difference between Ingredients (pantry catalog, no prices), Purchases (where prices & stock live), and Recipes, plus inline help banners and live formula breakdowns across every calculation.
 - **Delete with safety:** straightforward **Delete** actions everywhere (with safety checks preventing accidental deletion of ingredients still used in recipes or purchases).
-- **Settings & i18n:** workspace currency, VAT % (default 0%), target food cost % (default 30%), default Q-factor % (default 0%), costing method (*Last price paid* or *Weighted average*), English & Italian localization (`AppLocalizations`), locale-aware formatting with `,` and `.` numeric input, light & dark themes.
-- **One-click sample:** load the worked *Spaghetti alla carbonara* example from [`docs/DOMAIN.md`](docs/DOMAIN.md) directly from any empty state.
+- **Settings & i18n:** workspace currency, VAT % (default 0%), target food cost % (default 30%), default Q-factor % (default 0%), costing method (_Last price paid_ or _Weighted average_), English & Italian localization (`AppLocalizations`), locale-aware formatting with `,` and `.` numeric input, light & dark themes.
+- **One-click sample:** load the worked _Spaghetti alla carbonara_ example from [`docs/DOMAIN.md`](docs/DOMAIN.md) directly from any empty state.
 
 Planned next: Italian localization, sub-recipes, menu overview & PDF/CSV export, macOS/iOS release builds, and PowerSync + Supabase shared-workspace sync.
 
@@ -54,12 +54,12 @@ Formulas and worked example: [`docs/DOMAIN.md`](docs/DOMAIN.md)
 
 ## Platforms
 
-| Platform | Role | Status |
-|---|---|---|
-| Linux (Omarchy / Hyprland) | Development & testing | ✅ Builds & runs |
-| macOS | Production | ✅ CI `.dmg` + `update-scandaglio` |
-| iOS / iPadOS | Next | ✅ CI `.ipa` + SideStore `apps.json` (verified on iPhone) |
-| Android, Windows | Open for later | 🟨 Runners scaffolded |
+| Platform                   | Role                  | Status                                                    |
+| -------------------------- | --------------------- | --------------------------------------------------------- |
+| Linux (Omarchy / Hyprland) | Development & testing | ✅ Builds & runs                                          |
+| macOS                      | Production            | ✅ CI `.dmg` + `update-scandaglio`                        |
+| iOS / iPadOS               | Next                  | ✅ CI `.ipa` + SideStore `apps.json` (verified on iPhone) |
+| Android, Windows           | Open for later        | 🟨 Runners scaffolded                                     |
 
 ## Tech stack
 
@@ -97,13 +97,13 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 
 ## Project docs
 
-| Doc | What |
-|---|---|
-| [`AGENTS.md`](AGENTS.md) | Engineering rules: SOLID, testing, i18n, structure, Definition of Done |
-| [`docs/USER_STORIES.md`](docs/USER_STORIES.md) | Backlog and progress |
-| [`docs/DOMAIN.md`](docs/DOMAIN.md) | Glossary, formulas, worked example |
-| [`docs/adr/`](docs/adr/) | Architecture decisions |
-| [`docs/RELEASING.md`](docs/RELEASING.md) | Zero-cost macOS + iOS + Linux release & install guide |
+| Doc                                            | What                                                                                                                        |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| [`AGENTS.md`](AGENTS.md)                       | Engineering rules: SOLID, testing, i18n, structure, Definition of Done                                                      |
+| [`docs/USER_STORIES.md`](docs/USER_STORIES.md) | Backlog and progress                                                                                                        |
+| [`docs/DOMAIN.md`](docs/DOMAIN.md)             | Glossary, formulas, worked example                                                                                          |
+| [`docs/adr/`](docs/adr/)                       | Architecture decisions                                                                                                      |
+| [`docs/RELEASING.md`](docs/RELEASING.md)       | Zero-cost macOS + iOS + Linux release & install guide                                                                       |
 | [`docs/AI_PROVIDERS.md`](docs/AI_PROVIDERS.md) | Recommended free & local AI providers (Gemini, Groq, OpenRouter, Featherless, Hugging Face, Ollama, Supabase Edge Endpoint) |
 
 ## Roadmap
@@ -117,6 +117,7 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 ## Changelog
 
 ### 2026-12-29
+
 - **Right-aligned Edit & Delete icons on Purchase cards on phones:**
   - Updated [`PurchaseCard`](apps/scandaglio_app/lib/features/purchases/presentation/purchase_card.dart) so on compact phone widths the purchase total stays on the left while the **Edit** and **Delete** icons sit flush on the right edge (matching `IngredientCard`).
 - **iOS SideStore Wi-Fi + WireGuard VPN note in Settings (`US-906`):**
@@ -156,6 +157,7 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
   - Added `?` help icons to **Default VAT / IVA (%)** and **Default Q-factor (%)** in `SettingsScreen`, **Q-factor %** in `RecipeEditorCard`, the **Q-factor** tile & summary row in `CostingTab`, and the **VAT** tile in `PricingCalculatorCard`.
 
 ### 2026-12-28
+
 - **In-place inline editing across the entire app (no modal overlay editors):**
   - Replaced all floating `AlertDialog` editor popups with a shared [`InlineEditorCard`](apps/scandaglio_app/lib/shared/widgets/inline_editor_card.dart) embedded directly inside each list or detail screen so mobile keyboards scroll the full page naturally:
     - **Ingredients (`IngredientEditorCard`):** tapping **Edit** transforms that ingredient card in place; **New ingredient** opens an inline card at the top of the list (and inside **Purchases**, **Create ingredient** expands inline above bought items without a nested popup).
@@ -182,22 +184,22 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
   - Moved the **Save** button in `SettingsScreen`'s **Restaurant defaults** card from the header down to the bottom right (`AlignmentDirectional.centerEnd`).
 - **Live desktop in-app update loader for macOS, Windows, and Linux (`US-906`):**
   - Added `ReleaseAsset` parsing to `scandaglio_core` (`ReleaseInfo.assets`) and `GithubReleaseFeedReader` so desktop builds discover exact GitHub Release installer assets and byte sizes automatically.
-  - Built `DesktopUpdateInstaller` + `AppUpdateProgress` with a live animated progress bar, stage labels (*Starting → Downloading MB/% → Building → Installing → Restarting*), and inline failure/retry handling inside `AppUpdateCard`:
+  - Built `DesktopUpdateInstaller` + `AppUpdateProgress` with a live animated progress bar, stage labels (_Starting → Downloading MB/% → Building → Installing → Restarting_), and inline failure/retry handling inside `AppUpdateCard`:
     - **macOS:** zero-setup built-in `.dmg` streaming download with live MB & `%` progress bar, `hdiutil` mount, detached bundle swap, quarantine strip, and automatic relaunch (with status-tracked `update-scandaglio` and browser fallbacks).
     - **Windows:** first-class `UpdatePlatformKind.windows` support with `Scandaglio-Windows.zip` streaming download, live MB & `%` progress bar, PowerShell extraction + detached swap/relaunch, and browser release-page fallback (`cmd /c start`).
     - **Linux:** live `SCANDAGLIO_STATUS_FILE` progress tracking from `update-scandaglio` (`scripts/install-linux.sh`) stepping smoothly through `Downloading → Building → Installing → Restarting` inside Settings.
   - Right-aligned the **Release notes** and primary **Update now / Open SideStore** buttons in `AppUpdateCard` (`WrapAlignment.end`, primary CTA at trailing end).
 - **Responsive titles, dialogs, forms, and AppBars on narrow phones & enlarged fonts (`US-706`):**
   - Added reusable `ResponsiveHeader` widget that evaluates `constraints.maxWidth / textScale` and stacks trailing pills/buttons cleanly beneath titles before titles can collapse into vertical 1-character columns (fixing `SectionCard`, `PurchaseFormDialog`, `RecipeFormDialog`, `PurchaseCard`, `IngredientCard`, `IngredientFilterBar`, `RecipeListCard`, `CostingLineTile`, `CostingTab` summary rows, and `AiRecipeAssistantDialog` drafts).
-  - Updated `AppTheme.dialogTheme` (`insetPadding: 16px`), compact dialog padding, and top scroll padding inside form `SingleChildScrollView`s so floating field labels (e.g. *Supplier / store*) are never clipped at the top edge.
-  - Replaced cramped fixed-width fields in `PurchaseFormDialog`, `PurchaseLineEditorCard`, `RecipeFormDialog`, `RecipeLineEditorRow`, `IngredientFormDialog`, and `IngredientFilterBar` with responsive `LayoutBuilder` grids so labels like *Packs* never truncate to *Pa…*.
+  - Updated `AppTheme.dialogTheme` (`insetPadding: 16px`), compact dialog padding, and top scroll padding inside form `SingleChildScrollView`s so floating field labels (e.g. _Supplier / store_) are never clipped at the top edge.
+  - Replaced cramped fixed-width fields in `PurchaseFormDialog`, `PurchaseLineEditorCard`, `RecipeFormDialog`, `RecipeLineEditorRow`, `IngredientFormDialog`, and `IngredientFilterBar` with responsive `LayoutBuilder` grids so labels like _Packs_ never truncate to _Pa…_.
   - Applied compact mobile `AppBar` titles & clamped action scaling across `RecipesScreen`, `PurchasesScreen`, `IngredientsScreen`, `RecipeDetailScreen`, `SettingsScreen`, and `GuideScreen`, plus flexible `StatusPill` wrapping and compact `EmptyStateView` padding.
   - Added EN + IT narrow-phone (`390×844`) `1.5×` text-scale widget regression tests in `mobile_responsive_layout_test.dart`.
 - **Zero-config built-in AI for end users (`US-308`):**
   - Removed the developer-facing AI provider/API-key card from `SettingsScreen` and the provider/settings chrome from `AiRecipeAssistantDialog` so normal users simply sign in and use the built-in Scandaglio Cloud AI (Featherless `google/gemma-4-31B-it`), while keeping the full switchable provider engine in `scandaglio_data` and `supabase/functions/recipe-assistant` for code/server-side changes later.
 - **Unified interconnected Menu price ↔ Food cost % calculator:**
-  - Replaced the separate **Suggest a selling price** (with unnecessary *Add % on cost* markup mode) and **Analyze your menu price** cards in `PricingTab` with one live, two-way `PricingCalculatorCard`: editing **Menu price incl. VAT** immediately recalculates **Food cost %**, and editing **Food cost %** (or tapping a quick `%` chip) immediately recalculates **Menu price incl. VAT**, **Net price**, **VAT**, **Profit / plate**, and the live math formula.
-  - Removed the *Added % on cost* KPI and *Add % on cost* formula equation from `PricingTab` and `ScandaglioFormulas.suggestPriceSymbolic`.
+  - Replaced the separate **Suggest a selling price** (with unnecessary _Add % on cost_ markup mode) and **Analyze your menu price** cards in `PricingTab` with one live, two-way `PricingCalculatorCard`: editing **Menu price incl. VAT** immediately recalculates **Food cost %**, and editing **Food cost %** (or tapping a quick `%` chip) immediately recalculates **Menu price incl. VAT**, **Net price**, **VAT**, **Profit / plate**, and the live math formula.
+  - Removed the _Added % on cost_ KPI and _Add % on cost_ formula equation from `PricingTab` and `ScandaglioFormulas.suggestPriceSymbolic`.
 - **More visible bordered AI button on mobile & desktop (`US-308`):**
   - Styled the **AI draft** button in `RecipesScreen` with a soft terracotta fill and subtle accent border on both desktop and phone, replacing the borderless sparkle icon on narrow screens with a compact bordered `✨ AI` button (`recipesAiShortButton`) while keeping the full tooltip (`AI draft` / `Bozza AI`).
 - **Forgot / Reset password & Change password (`US-807`):**
@@ -211,6 +213,7 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
   - Wired `PlatformAppUpdateLauncher` and `AppUpdateCard` on Linux to run `update-scandaglio --relaunch` directly via **Update now**, show **Release notes**, and copy `update-scandaglio` instead of a repo-relative `git pull` command.
 
 ### 2026-12-26
+
 - **Stable top position for App & updates in Settings (`US-906`):**
   - Anchored `AppUpdateCard` permanently at the top of `SettingsScreen` so tapping **Check now** never causes the card to jump from bottom to top, and automatically hid **Check now** once a newer release is detected.
 - **Multi-entry, live-adjustable workflow graph in How it works:**
@@ -227,6 +230,7 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
   - Updated Featherless presets and [`docs/AI_PROVIDERS.md`](docs/AI_PROVIDERS.md) with live-verified Featherless models (`google/gemma-4-31B-it`, `deepseek-ai/DeepSeek-V4.1-Flash`, `Qwen/Qwen4-35B-A3B`).
 
 ### 2026-12-25
+
 - **Delete cloud account & reset local database (`US-806`):**
   - Created and deployed [`supabase/functions/delete-account/index.ts`](supabase/functions/delete-account/index.ts) (`verify_jwt: true`, `withSupabase({ auth: 'user' })`) to clean owned workspaces in reverse foreign-key order (respecting `ON DELETE RESTRICT` on line items), remove memberships, and permanently delete the calling user from `auth.users`.
   - Added `SyncDao.wipeAllLocalData()` (atomic reverse-FK Drift wipe) and `CloudAuthGateway.deleteAccount()` in `scandaglio_data`, plus `DataPrivacyCard` in **Settings** (EN + IT) offering **Reset local database** (with confirmation dialog) and **Delete cloud account** (email-match confirmation guard + optional local database wipe checkbox).
@@ -245,6 +249,7 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
   - Updated Linux GTK window title in `apps/scandaglio_app/linux/runner/my_application.cc` from `scandaglio_app` to `Scandaglio`.
 
 ### 2026-12-24
+
 - **Email confirmation landing page (`site/index.html` + GitHub Pages):**
   - Added a bilingual (EN/IT, Light/Dark) confirmation page at `site/index.html` deployed via [`.github/workflows/pages.yml`](.github/workflows/pages.yml) to `https://kevixx.github.io/Scandaglio/` for Supabase Auth `Site URL` redirects (replacing the default `localhost:3000` redirect).
 - **Adjustable text size multiplier & mobile navigation polish (`US-706`):**
@@ -258,6 +263,7 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 - Added new user stories to [`docs/USER_STORIES.md`](docs/USER_STORIES.md): **Supabase account & cross-device sync** (`US-802` / `US-803`, promoted to `NEXT`), **AI recipe & ingredient chatbot** (`US-308`), and **in-app version check & update button** for macOS (`update-scandaglio`) and iOS (SideStore) (`US-906`).
 
 ### 2026-12-23
+
 - **Fix SideStore custom URL scheme launch (`go_router` fallback) & zero-dependency macOS updater:**
   - Updated `createAppRouter` to redirect custom URL schemes (such as SideStore's `sidestore-<bundleId>:///` launcher URL), `/`, and unknown paths to `/recipes` instead of showing GoRouter's unstyled "Page Not Found" screen; disabled `FlutterDeepLinkingEnabled` in `ios/Runner/Info.plist`; added regression widget tests in `test/app/app_router_test.dart`.
   - Updated `scripts/update-scandaglio.sh` to fall back to built-in macOS `curl` (no Homebrew/`gh` required for public releases) and fall back to `~/Applications` when `/Applications` is not writable.
@@ -281,6 +287,7 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 - Added **How it works** guide screen (`/guide`), inline screen explanation banners clarifying Ingredients vs. Purchases vs. Recipes (and where prices live), and live **Formula** breakdowns next to costing, pricing, trim-yield, and stock numbers.
 
 ### 2026-12-22
+
 - Implemented Scandaglio MVP across `scandaglio_core`, `scandaglio_data`, and `scandaglio_app` (E0 + MVP stories of E1–E5, E7, E9; plus US-205 costing method toggle and US-705 system light/dark theme).
 - Added pure-Dart costing/pricing/production engine with 100% line coverage including the `docs/DOMAIN.md` Spaghetti alla carbonara oracle.
 - Added sync-ready Drift SQLite database (UUIDv7, `workspace_id`, UTC timestamps, soft deletes, decimal text storage) with Liskov repository contract tests.
