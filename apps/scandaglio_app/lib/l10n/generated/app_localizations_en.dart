@@ -1486,7 +1486,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateHintIos =>
-      'Opens SideStore — pull down to refresh your source and tap Update on Scandaglio.';
+      'Connect to Wi-Fi with the WireGuard SideStore VPN active, then open SideStore, pull down to refresh your source, and tap Update on Scandaglio.';
+
+  @override
+  String get updateIosRequirementsNote =>
+      'Note: for now, iOS can only be updated on Wi-Fi with the WireGuard SideStore VPN connected, from SideStore.';
 
   @override
   String get updateHintLinux =>

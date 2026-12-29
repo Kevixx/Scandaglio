@@ -105,7 +105,6 @@ class _ForgotPasswordDialogState extends ConsumerState<_ForgotPasswordDialog> {
           ),
         ),
       ),
-      actionsAlignment: MainAxisAlignment.spaceBetween,
       actions: [
         TextButton(
           onPressed: _sending ? null : () => Navigator.of(context).pop(),
@@ -229,7 +228,6 @@ class _ChangePasswordDialogState extends ConsumerState<_ChangePasswordDialog> {
           ),
         ),
       ),
-      actionsAlignment: MainAxisAlignment.spaceBetween,
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.of(context).pop(false),

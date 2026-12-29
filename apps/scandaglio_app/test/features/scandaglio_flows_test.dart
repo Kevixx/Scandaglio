@@ -1192,6 +1192,20 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Base recipe: 1 portion'));
       await tester.pumpAndSettle();
+      // 2-button editors keep both Cancel and Save grouped on the right.
+      final portionsCardRect = tester.getRect(
+        find.byType(RecipeBasePortionsInlineEditor),
+      );
+      final portionsCancelRect = tester.getRect(find.text('Cancel'));
+      final portionsSaveRect = tester.getRect(find.text('Save'));
+      expect(
+        portionsCancelRect.center.dx,
+        greaterThan(portionsCardRect.center.dx),
+      );
+      expect(
+        portionsSaveRect.center.dx,
+        greaterThan(portionsCancelRect.center.dx),
+      );
       await tester.enterText(
         find.widgetWithText(TextField, 'Portions yielded'),
         '2',

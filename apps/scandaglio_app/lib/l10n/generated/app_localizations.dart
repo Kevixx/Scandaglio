@@ -2539,11 +2539,17 @@ abstract class AppLocalizations {
   /// **'Downloads and installs the new Windows build automatically, then restarts Scandaglio without touching your local data.'**
   String get updateHintWindows;
 
-  /// Short platform hint shown in Settings on iOS.
+  /// Short platform hint shown in Settings on iOS when an update is available.
   ///
   /// In en, this message translates to:
-  /// **'Opens SideStore — pull down to refresh your source and tap Update on Scandaglio.'**
+  /// **'Connect to Wi-Fi with the WireGuard SideStore VPN active, then open SideStore, pull down to refresh your source, and tap Update on Scandaglio.'**
   String get updateHintIos;
+
+  /// Informational caption shown inside App & updates on iOS explaining the current Wi-Fi + WireGuard SideStore VPN requirement.
+  ///
+  /// In en, this message translates to:
+  /// **'Note: for now, iOS can only be updated on Wi-Fi with the WireGuard SideStore VPN connected, from SideStore.'**
+  String get updateIosRequirementsNote;
 
   /// Short platform hint shown in Settings on Linux.
   ///

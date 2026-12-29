@@ -1979,9 +1979,13 @@
   "@updateHintWindows": {
     "description": "Short platform hint shown in Settings on Windows."
   },
-  "updateHintIos": "Opens SideStore — pull down to refresh your source and tap Update on Scandaglio.",
+  "updateHintIos": "Connect to Wi-Fi with the WireGuard SideStore VPN active, then open SideStore, pull down to refresh your source, and tap Update on Scandaglio.",
   "@updateHintIos": {
-    "description": "Short platform hint shown in Settings on iOS."
+    "description": "Short platform hint shown in Settings on iOS when an update is available."
+  },
+  "updateIosRequirementsNote": "Note: for now, iOS can only be updated on Wi-Fi with the WireGuard SideStore VPN connected, from SideStore.",
+  "@updateIosRequirementsNote": {
+    "description": "Informational caption shown inside App & updates on iOS explaining the current Wi-Fi + WireGuard SideStore VPN requirement."
   },
   "updateHintLinux": "Runs update-scandaglio with live progress to rebuild and reopen Scandaglio, or run the command below from any terminal.",
   "@updateHintLinux": {

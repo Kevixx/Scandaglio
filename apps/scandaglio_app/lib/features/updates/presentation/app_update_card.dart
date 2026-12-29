@@ -66,6 +66,15 @@ class AppUpdateCard extends ConsumerWidget {
                 ),
             ],
           ),
+          if (platform == UpdatePlatformKind.ios && release == null) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.updateIosRequirementsNote,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: p.inkMuted),
+            ),
+          ],
           if (status.checkFailed) ...[
             const SizedBox(height: 8),
             Text(

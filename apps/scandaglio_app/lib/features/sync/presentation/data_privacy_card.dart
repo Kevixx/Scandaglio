@@ -101,7 +101,6 @@ class DataPrivacyCard extends ConsumerWidget {
           constraints: const BoxConstraints(maxWidth: 440),
           child: Text(l10n.dataResetLocalDialogBody),
         ),
-        actionsAlignment: MainAxisAlignment.spaceBetween,
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -226,7 +225,6 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
           ),
         ),
       ),
-      actionsAlignment: MainAxisAlignment.spaceBetween,
       actions: [
         TextButton(
           onPressed: _deleting ? null : () => Navigator.of(context).pop(),

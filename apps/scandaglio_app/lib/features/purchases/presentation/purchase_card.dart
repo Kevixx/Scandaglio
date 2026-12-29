@@ -50,49 +50,76 @@ class PurchaseCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ResponsiveHeader(
-            stackBelow: 380,
-            leading: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: theme.textTheme.titleMedium),
-                const SizedBox(height: 2),
-                Text(
-                  '${dateFmt.formatDate(purchase.purchasedAt)} • '
-                  '${l10n.purchasesLineCount(purchase.lines.length)}',
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  moneyFmt.format(purchase.total),
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: p.accent,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final textScale = MediaQuery.textScalerOf(
+                context,
+              ).scale(1).clamp(1.0, 3.0);
+              final headerInfo = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${dateFmt.formatDate(purchase.purchasedAt)} • '
+                    '${l10n.purchasesLineCount(purchase.lines.length)}',
+                    style: theme.textTheme.bodySmall,
                   ),
+                ],
+              );
+              final totalText = Text(
+                moneyFmt.format(purchase.total),
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: p.accent,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
-                const SizedBox(width: 6),
-                IconButton(
-                  tooltip: l10n.commonEdit,
-                  onPressed: onEdit,
-                  icon: Semantics(
-                    label: l10n.commonEdit,
-                    child: const Icon(Icons.edit_outlined, size: 20),
+              );
+              final actionIcons = Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: l10n.commonEdit,
+                    onPressed: onEdit,
+                    icon: Semantics(
+                      label: l10n.commonEdit,
+                      child: const Icon(Icons.edit_outlined, size: 20),
+                    ),
                   ),
-                ),
-                IconButton(
-                  tooltip: l10n.commonDelete,
-                  onPressed: onDelete,
-                  icon: Semantics(
-                    label: l10n.commonDelete,
-                    child: const Icon(Icons.delete_outline, size: 20),
+                  IconButton(
+                    tooltip: l10n.commonDelete,
+                    onPressed: onDelete,
+                    icon: Semantics(
+                      label: l10n.commonDelete,
+                      child: const Icon(Icons.delete_outline, size: 20),
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              );
+              if (constraints.maxWidth / textScale < 380) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    headerInfo,
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(child: totalText),
+                        actionIcons,
+                      ],
+                    ),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: headerInfo),
+                  const SizedBox(width: 12),
+                  totalText,
+                  const SizedBox(width: 6),
+                  actionIcons,
+                ],
+              );
+            },
           ),
           const SizedBox(height: 10),
           Divider(color: p.border),

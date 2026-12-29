@@ -176,6 +176,10 @@ void main() {
 
         expect(find.text('App e aggiornamenti'), findsOneWidget);
         expect(find.text('Scandaglio v0.3.0 è pronto'), findsOneWidget);
+        expect(
+          find.textContaining('Wi-Fi con la VPN WireGuard di SideStore'),
+          findsOneWidget,
+        );
         expect(find.text('Apri SideStore'), findsOneWidget);
 
         await tester.tap(find.text('Apri SideStore'));
@@ -184,6 +188,32 @@ void main() {
         expect(launcher.exitForRestartCalls, 0);
         expect(
           find.textContaining('Impossibile aprire SideStore'),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'shows iOS Wi-Fi and WireGuard SideStore VPN note when up to date',
+      (tester) async {
+        final harness = TestAppHarness(
+          currentAppVersion: SemanticVersion(0, 3, 0),
+          releaseFeed: FakeReleaseFeedReader(release: v030),
+          updateLauncher: FakeAppUpdateLauncher(
+            platform: UpdatePlatformKind.ios,
+          ),
+        );
+        await harness.pump(
+          tester,
+          initialLocation: '/settings',
+          surfaceSize: const Size(390, 844),
+        );
+
+        expect(
+          find.textContaining(
+            'Wi-Fi with the WireGuard SideStore VPN connected, from SideStore',
+          ),
           findsOneWidget,
         );
         expect(tester.takeException(), isNull);

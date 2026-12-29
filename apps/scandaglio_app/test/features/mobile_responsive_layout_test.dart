@@ -119,6 +119,17 @@ void main() {
           expect(spaghettiRect.width, greaterThan(100));
           expect(spaghettiRect.height, lessThan(70));
 
+          // Edit and Delete icons sit aligned to the right edge of PurchaseCard
+          // on narrow phones too.
+          final editIconRect = tester.getRect(
+            find.byIcon(Icons.edit_outlined).first,
+          );
+          final deleteIconRect = tester.getRect(
+            find.byIcon(Icons.delete_outline).first,
+          );
+          expect(editIconRect.center.dx, greaterThan(phoneSize.width / 2));
+          expect(deleteIconRect.center.dx, greaterThan(editIconRect.center.dx));
+
           // Open Edit shopping list inline (no overlay AlertDialog).
           await tester.tap(find.byIcon(Icons.edit_outlined).first);
           await tester.pumpAndSettle();
