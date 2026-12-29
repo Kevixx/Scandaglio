@@ -6,18 +6,18 @@ import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/features/costing/presentation/costing_tab.dart';
 import 'package:scandaglio_app/features/costing/presentation/pricing_tab.dart';
 import 'package:scandaglio_app/features/production/presentation/production_tab.dart';
-import 'package:scandaglio_app/features/recipes/presentation/recipe_editor_card.dart';
 import 'package:scandaglio_app/features/recipes/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/money_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/percentage_formatter.dart';
+import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
 import 'package:scandaglio_app/shared/widgets/confirm_delete_dialog.dart';
 import 'package:scandaglio_app/shared/widgets/kpi_tile.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
-/// Tabbed detail view for a single recipe with an always-visible hero metric
-/// summary strip above Cost & scaling, Pricing & profit, and Stock & leftovers,
-/// plus in-place recipe editing mode.
+/// Tabbed detail view for a single recipe with inline editing directly inside
+/// the title bar and the three sub-tabs (Cost & scaling, Pricing & profit,
+/// Stock & leftovers).
 class RecipeDetailScreen extends ConsumerStatefulWidget {
   const RecipeDetailScreen({required this.recipeId, super.key});
 
@@ -28,14 +28,23 @@ class RecipeDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
-  bool _editing = false;
+  final TextEditingController _nameController = TextEditingController();
+  bool _renaming = false;
+  bool _savingName = false;
 
   @override
   void didUpdateWidget(covariant RecipeDetailScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.recipeId != widget.recipeId) {
-      _editing = false;
+      _renaming = false;
+      _savingName = false;
     }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
   }
 
   @override
@@ -73,87 +82,177 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: isCompact
-              ? MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: 1.2,
-                  child: Text(
-                    snapshot.recipe.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+          title: _renaming
+              ? TextField(
+                  controller: _nameController,
+                  autofocus: true,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _saveRename(snapshot),
+                  decoration: InputDecoration(
+                    hintText: l10n.recipesNameLabel,
+                    isDense: true,
+                    contentPadding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                   ),
                 )
-              : Text(snapshot.recipe.name),
-          actions: [
-            IconButton(
-              tooltip: _editing ? l10n.commonCancel : l10n.commonEdit,
-              onPressed: () => setState(() => _editing = !_editing),
-              icon: Semantics(
-                label: _editing ? l10n.commonCancel : l10n.commonEdit,
-                child: Icon(
-                  _editing ? Icons.close_rounded : Icons.edit_outlined,
-                ),
-              ),
-            ),
-            IconButton(
-              tooltip: l10n.commonDelete,
-              onPressed: () => _delete(context, snapshot.recipe),
-              icon: Semantics(
-                label: l10n.commonDelete,
-                child: const Icon(Icons.delete_outline),
-              ),
-            ),
-            const SizedBox(width: 6),
-          ],
+              : _buildTappableTitle(snapshot, l10n, p, isCompact: isCompact),
+          actions: _renaming
+              ? [
+                  IconButton(
+                    tooltip: l10n.commonSave,
+                    onPressed: _savingName ? null : () => _saveRename(snapshot),
+                    icon: Semantics(
+                      label: l10n.commonSave,
+                      child: const Icon(Icons.check_rounded),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.commonCancel,
+                    onPressed: _savingName
+                        ? null
+                        : () => setState(() => _renaming = false),
+                    icon: Semantics(
+                      label: l10n.commonCancel,
+                      child: const Icon(Icons.close_rounded),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                ]
+              : [
+                  IconButton(
+                    tooltip: l10n.commonDelete,
+                    onPressed: () => _delete(context, snapshot.recipe),
+                    icon: Semantics(
+                      label: l10n.commonDelete,
+                      child: const Icon(Icons.delete_outline),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                ],
         ),
-        body: _editing
-            ? Align(
-                alignment: AlignmentDirectional.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 960),
-                  child: ListView(
-                    padding: const EdgeInsetsDirectional.all(16),
-                    children: [
-                      RecipeEditorCard(
-                        key: ValueKey('edit-recipe-${snapshot.recipe.id}'),
-                        initial: snapshot.recipe,
-                        onSaved: (_) => setState(() => _editing = false),
-                        onCancel: () => setState(() => _editing = false),
-                      ),
-                    ],
-                  ),
+        body: Column(
+          children: [
+            _RecipeHeroBar(snapshot: snapshot),
+            Container(
+              decoration: BoxDecoration(
+                color: p.surface,
+                border: Border(
+                  top: BorderSide(color: p.border),
+                  bottom: BorderSide(color: p.border),
                 ),
-              )
-            : Column(
+              ),
+              child: isCompact
+                  ? MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.15,
+                      child: tabBar,
+                    )
+                  : tabBar,
+            ),
+            Expanded(
+              child: TabBarView(
                 children: [
-                  _RecipeHeroBar(snapshot: snapshot),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: p.surface,
-                      border: Border(
-                        top: BorderSide(color: p.border),
-                        bottom: BorderSide(color: p.border),
-                      ),
-                    ),
-                    child: isCompact
-                        ? MediaQuery.withClampedTextScaling(
-                            maxScaleFactor: 1.15,
-                            child: tabBar,
-                          )
-                        : tabBar,
-                  ),
-                  Expanded(
-                    child: TabBarView(
-                      children: [
-                        CostingTab(snapshot: snapshot),
-                        PricingTab(snapshot: snapshot),
-                        ProductionTab(snapshot: snapshot),
-                      ],
-                    ),
-                  ),
+                  CostingTab(snapshot: snapshot),
+                  PricingTab(snapshot: snapshot),
+                  ProductionTab(snapshot: snapshot),
                 ],
               ),
+            ),
+          ],
+        ),
       ),
     );
+  }
+
+  Widget _buildTappableTitle(
+    RecipeSnapshot snapshot,
+    AppLocalizations l10n,
+    AppPalette p, {
+    required bool isCompact,
+  }) {
+    final titleRow = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Text(
+            snapshot.recipe.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        const SizedBox(width: 6),
+        Icon(Icons.edit_outlined, size: 16, color: p.inkMuted),
+      ],
+    );
+    final tappable = Tooltip(
+      message: l10n.recipesRenameTooltip,
+      child: Semantics(
+        button: true,
+        label: l10n.recipesRenameTooltip,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: () => setState(() {
+            _nameController.text = snapshot.recipe.name;
+            _renaming = true;
+          }),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 4,
+              vertical: 4,
+            ),
+            child: titleRow,
+          ),
+        ),
+      ),
+    );
+    if (!isCompact) return tappable;
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.2,
+      child: tappable,
+    );
+  }
+
+  Future<void> _saveRename(RecipeSnapshot snapshot) async {
+    final l10n = AppLocalizations.of(context)!; // App always installs l10n.
+    final recipe = snapshot.recipe;
+    final ws = snapshot.workspace;
+    setState(() => _savingName = true);
+    final ingredientsById = await ref.read(allIngredientsMapProvider.future);
+    final result = await ref.read(saveRecipeProvider)(
+      id: recipe.id,
+      workspaceId: ws.id,
+      currency: ws.currency,
+      name: _nameController.text,
+      portions: recipe.portions,
+      qFactor: recipe.qFactor,
+      targetFoodCost: recipe.targetFoodCost,
+      menuPrice: recipe.menuPrice,
+      notes: recipe.notes,
+      ingredientsById: ingredientsById,
+      lines: [
+        for (final line in recipe.lines)
+          RecipeLineInput(
+            id: line.id,
+            ingredientId: line.ingredientId,
+            quantity: line.quantity,
+          ),
+      ],
+    );
+    if (!mounted) return;
+    switch (result) {
+      case Ok<Recipe>():
+        setState(() {
+          _savingName = false;
+          _renaming = false;
+        });
+      case Err<Recipe>(:final failure):
+        setState(() => _savingName = false);
+        final msg = DomainLocalizer(l10n).failureMessages(failure).join(' ');
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(SnackBar(content: Text(msg)));
+    }
   }
 
   Future<void> _delete(BuildContext context, Recipe recipe) async {

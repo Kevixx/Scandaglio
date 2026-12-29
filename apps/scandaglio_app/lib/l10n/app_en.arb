@@ -852,6 +852,35 @@
       }
     }
   },
+  "recipesRenameTooltip": "Rename recipe",
+  "@recipesRenameTooltip": {
+    "description": "Tooltip and semantic label on the tappable recipe title in the recipe detail AppBar."
+  },
+  "costingEditQFactorTooltip": "Edit Q-factor for this recipe",
+  "@costingEditQFactorTooltip": {
+    "description": "Tooltip and semantic label on the tappable Q-factor KPI tile in Cost & scaling."
+  },
+  "costingQFactorSubtitle": "Override the default ({defaultPercent}) for this recipe, or leave blank to use the default.",
+  "@costingQFactorSubtitle": {
+    "description": "Helper shown inside the inline recipe Q-factor override bar.",
+    "placeholders": {
+      "defaultPercent": {
+        "type": "String"
+      }
+    }
+  },
+  "costingEditBasePortionsTooltip": "Edit base portions",
+  "@costingEditBasePortionsTooltip": {
+    "description": "Tooltip and semantic label on the tappable Base recipe portions badge in Cost & scaling."
+  },
+  "costingNotesHeading": "Notes",
+  "@costingNotesHeading": {
+    "description": "Section title for inline kitchen notes on the Cost & scaling tab."
+  },
+  "costingNotesEmptyHint": "Add kitchen notes (prep steps, plating, reminders…)",
+  "@costingNotesEmptyHint": {
+    "description": "Placeholder text shown inside the Notes card when a recipe has no notes yet."
+  },
   "costingShareLabel": "{percent} of cost",
   "@costingShareLabel": {
     "description": "Line share of subtotal cost.",

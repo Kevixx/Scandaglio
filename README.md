@@ -117,6 +117,11 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 ## Changelog
 
 ### 2026-12-29
+- **Direct in-place editing everywhere on Recipe detail (removed top Edit button):**
+  - Removed the separate top-right **Edit** mode from [`RecipeDetailScreen`](apps/scandaglio_app/lib/features/recipes/presentation/recipe_detail_screen.dart) and sprinkled every remaining recipe edit directly into its natural place:
+    - **Title bar:** tap the recipe name (`✎`) to rename inline right in the AppBar.
+    - **Cost & scaling:** tap the **Q-factor** KPI tile to override or reset Q-factor % inline; tap the **Base recipe: N portions** pill in **Scale recipe** to change base portions inline; use **+ Add ingredient** (inserting at the top via [`CostingAddLineCard`](apps/scandaglio_app/lib/features/costing/presentation/costing_add_line_card.dart)) and **Remove** inside [`CostingLineInlineEditor`](apps/scandaglio_app/lib/features/costing/presentation/costing_line_inline_editor.dart) to add/edit/remove ingredients in place; edit kitchen notes inline in the **Notes** card at the bottom.
+    - **Pricing & profit:** menu price, food cost %, and per-recipe target override remain directly editable in place.
 - **Unified Purchase item/ingredient entry & top-inserted slots:**
   - Added pure Dart [`SavePurchaseWithIngredients`](packages/scandaglio_core/lib/src/purchases/save_purchase_with_ingredients.dart) (with unit tests) so typing a new ingredient name directly inside a shopping list automatically creates it in the Pantry when saving.
   - Replaced the separate **Create ingredient** button + dropdown in `PurchaseEditorCard` / `PurchaseLineEditorCard` with one unified **Add item** button and `Ingredient (pick or type new)` autocomplete field matching `RecipeEditorCard`.

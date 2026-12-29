@@ -1095,4 +1095,120 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'edits recipe name, Q-factor, base portions, ingredients, and notes '
+    'directly in place without a top Edit button',
+    (tester) async {
+      final harness = TestAppHarness();
+      await harness.pump(tester);
+
+      await tester.tap(find.text('Load Carbonara sample'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Spaghetti alla carbonara'));
+      await tester.pumpAndSettle();
+
+      // AppBar has no top Edit action (only Delete); title itself is editable.
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byTooltip('Edit'),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byTooltip('Delete'),
+        ),
+        findsOneWidget,
+      );
+
+      // 1. Rename recipe inline in the AppBar.
+      await tester.tap(find.text('Spaghetti alla carbonara'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byType(TextField),
+        ),
+        'Roman Carbonara',
+      );
+      await tester.tap(find.byIcon(Icons.check_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('Roman Carbonara'), findsOneWidget);
+
+      // 2. Reset per-recipe 3% Q-factor to workspace default (0%) inline.
+      await tester.tap(find.textContaining('Q-factor (3%').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Use default (0%)'));
+      await tester.pumpAndSettle();
+      expect(find.text('€1.98'), findsWidgets);
+
+      // 3. Edit base recipe portions inline (1 -> 2 halves Cost / plate).
+      await tester.tap(find.text('Base recipe: 1 portion'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Portions yielded'),
+        '2',
+      );
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Base recipe: 2 portions'), findsOneWidget);
+      expect(find.text('€0.99'), findsWidgets);
+
+      // 4. Add a brand-new ingredient right inside Cost & scaling.
+      await tester.ensureVisible(find.text('Add ingredient'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add ingredient'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Ingredient (pick or type new)'),
+        'Black pepper',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Quantity'),
+        '5',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Price (EUR)'),
+        '40.00',
+      );
+      await tester.ensureVisible(find.text('Save'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Black pepper'), findsOneWidget);
+
+      // 5. Tap Black pepper and remove it right from its inline editor.
+      await tester.ensureVisible(find.text('Black pepper'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Black pepper'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Remove'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove'));
+      await tester.pumpAndSettle();
+      expect(find.text('Black pepper'), findsNothing);
+
+      // 6. Edit kitchen notes inline at the bottom of Cost & scaling.
+      await tester.scrollUntilVisible(
+        find.text('Notes'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Worked example'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Notes (optional)'),
+        'Serve immediately',
+      );
+      await tester.ensureVisible(find.text('Save'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Serve immediately'), findsOneWidget);
+    },
+  );
 }

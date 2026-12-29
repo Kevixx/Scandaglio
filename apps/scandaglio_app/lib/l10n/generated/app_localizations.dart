@@ -1094,6 +1094,42 @@ abstract class AppLocalizations {
   /// **'Dose is for the base recipe ({portions}).'**
   String costingEditLineBaseYieldHint(String portions);
 
+  /// Tooltip and semantic label on the tappable recipe title in the recipe detail AppBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename recipe'**
+  String get recipesRenameTooltip;
+
+  /// Tooltip and semantic label on the tappable Q-factor KPI tile in Cost & scaling.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Q-factor for this recipe'**
+  String get costingEditQFactorTooltip;
+
+  /// Helper shown inside the inline recipe Q-factor override bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Override the default ({defaultPercent}) for this recipe, or leave blank to use the default.'**
+  String costingQFactorSubtitle(String defaultPercent);
+
+  /// Tooltip and semantic label on the tappable Base recipe portions badge in Cost & scaling.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit base portions'**
+  String get costingEditBasePortionsTooltip;
+
+  /// Section title for inline kitchen notes on the Cost & scaling tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get costingNotesHeading;
+
+  /// Placeholder text shown inside the Notes card when a recipe has no notes yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add kitchen notes (prep steps, plating, reminders…)'**
+  String get costingNotesEmptyHint;
+
   /// Line share of subtotal cost.
   ///
   /// In en, this message translates to:

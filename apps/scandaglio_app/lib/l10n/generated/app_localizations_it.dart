@@ -639,6 +639,28 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get recipesRenameTooltip => 'Rinomina ricetta';
+
+  @override
+  String get costingEditQFactorTooltip =>
+      'Modifica fattore Q per questa ricetta';
+
+  @override
+  String costingQFactorSubtitle(String defaultPercent) {
+    return 'Sovrascrivi il valore predefinito ($defaultPercent) per questa ricetta, oppure lascia vuoto per usare il predefinito.';
+  }
+
+  @override
+  String get costingEditBasePortionsTooltip => 'Modifica porzioni base';
+
+  @override
+  String get costingNotesHeading => 'Note';
+
+  @override
+  String get costingNotesEmptyHint =>
+      'Aggiungi note di cucina (preparazione, impiattamento, promemoria…)';
+
+  @override
   String costingShareLabel(String percent) {
     return '$percent del costo';
   }

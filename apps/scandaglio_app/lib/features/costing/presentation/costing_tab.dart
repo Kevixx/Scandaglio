@@ -1,9 +1,12 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scandaglio_app/app/app_palette.dart';
 import 'package:scandaglio_app/app/providers.dart';
+import 'package:scandaglio_app/features/costing/presentation/costing_add_line_card.dart';
 import 'package:scandaglio_app/features/costing/presentation/costing_line_inline_editor.dart';
 import 'package:scandaglio_app/features/costing/presentation/costing_line_tile.dart';
+import 'package:scandaglio_app/features/costing/presentation/costing_recipe_inline_editors.dart';
 import 'package:scandaglio_app/features/recipes/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
@@ -18,8 +21,9 @@ import 'package:scandaglio_app/shared/widgets/scandaglio_formulas.dart';
 import 'package:scandaglio_app/shared/widgets/section_card.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
-/// Cost breakdown and interactive portion scaler tab (US-302, US-303, US-401,
-/// US-402).
+/// Cost breakdown, interactive portion scaler, and in-place recipe editors
+/// (add/edit/remove ingredients, Q-factor override, base portions, and notes)
+/// (US-302, US-303, US-401, US-402).
 class CostingTab extends ConsumerStatefulWidget {
   const CostingTab({required this.snapshot, super.key});
 
@@ -33,6 +37,9 @@ class _CostingTabState extends ConsumerState<CostingTab> {
   late final TextEditingController _portionsController;
   late Decimal _targetPortions;
   String? _editingLineId;
+  bool _addingLine = false;
+  bool _editingQFactor = false;
+  bool _editingBasePortions = false;
 
   @override
   void initState() {
@@ -50,6 +57,14 @@ class _CostingTabState extends ConsumerState<CostingTab> {
       _targetPortions = widget.snapshot.recipe.portions;
       _portionsController.text = _targetPortions.toString();
       _editingLineId = null;
+      _addingLine = false;
+      _editingQFactor = false;
+      _editingBasePortions = false;
+    } else if (oldWidget.snapshot.recipe.portions !=
+            widget.snapshot.recipe.portions &&
+        _targetPortions == oldWidget.snapshot.recipe.portions) {
+      _targetPortions = widget.snapshot.recipe.portions;
+      _portionsController.text = _targetPortions.toString();
     }
   }
 
@@ -63,6 +78,7 @@ class _CostingTabState extends ConsumerState<CostingTab> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.
     final locale = Localizations.localeOf(context).toLanguageTag();
+    final p = AppPalette.of(context);
     final moneyFmt = MoneyFormatter(locale);
     final pctFmt = PercentageFormatter(locale);
     final localizer = DomainLocalizer(l10n);
@@ -111,6 +127,10 @@ class _CostingTabState extends ConsumerState<CostingTab> {
                     pctFmt.formatCompact(cost.qFactor),
                   ),
                   value: moneyFmt.format(scaledQFactor),
+                  accentColor: recipe.qFactor != null ? p.accent : null,
+                  onTap: () =>
+                      setState(() => _editingQFactor = !_editingQFactor),
+                  tapTooltip: l10n.costingEditQFactorTooltip,
                   labelTrailing: HelpInfoIcon(
                     title: l10n.helpQFactorTitle,
                     body: l10n.helpQFactorBody,
@@ -120,16 +140,78 @@ class _CostingTabState extends ConsumerState<CostingTab> {
                 ),
               ],
             ),
+            if (_editingQFactor) ...[
+              const SizedBox(height: 12),
+              RecipeQFactorInlineEditor(
+                recipeQFactor: recipe.qFactor,
+                workspaceDefault: widget.snapshot.workspace.defaultQFactor,
+                onSave: (nextQ) =>
+                    _saveRecipePatch(qFactor: nextQ, updateQFactor: true),
+                onClose: () => setState(() => _editingQFactor = false),
+              ),
+            ],
             const SizedBox(height: 16),
             SectionCard(
               title: l10n.costingScaleHeading,
-              child: _buildScalerControls(l10n, localizer, locale),
+              trailing: _buildBasePortionsPill(l10n, localizer, locale, p),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_editingBasePortions) ...[
+                    RecipeBasePortionsInlineEditor(
+                      initialPortions: recipe.portions,
+                      onSave: (next) => _saveRecipePatch(portions: next),
+                      onClose: () =>
+                          setState(() => _editingBasePortions = false),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: SizedBox(
+                      width: 170,
+                      child: TextField(
+                        controller: _portionsController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: l10n.costingScalePortionsLabel,
+                        ),
+                        onChanged: (raw) {
+                          final parsed = const DecimalInputParser().tryParse(
+                            raw,
+                          );
+                          if (parsed != null && parsed.isPositive) {
+                            setState(() => _targetPortions = parsed);
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 16),
             SectionCard(
               title: l10n.recipesLinesHeading,
+              trailing: OutlinedButton.icon(
+                onPressed: () => setState(() {
+                  _addingLine = true;
+                  _editingLineId = null;
+                }),
+                icon: const Icon(Icons.add, size: 18),
+                label: Text(l10n.recipesAddLine),
+              ),
               child: Column(
                 children: [
+                  if (_addingLine)
+                    CostingAddLineCard(
+                      key: const ValueKey('costing-add-line'),
+                      recipe: recipe,
+                      onSaved: (_) => setState(() => _addingLine = false),
+                      onCancel: () => setState(() => _addingLine = false),
+                    ),
                   for (final line in cost.lines)
                     Builder(
                       builder: (context) {
@@ -145,6 +227,9 @@ class _CostingTabState extends ConsumerState<CostingTab> {
                                 setState(() => _editingLineId = null),
                             onCancel: () =>
                                 setState(() => _editingLineId = null),
+                            onRemove: recipe.lines.length > 1
+                                ? () => _removeLine(line.recipeLineId)
+                                : null,
                           );
                         }
                         return CostingLineTile(
@@ -161,9 +246,10 @@ class _CostingTabState extends ConsumerState<CostingTab> {
                               cost.lines.length > 1,
                           onEdit: ing == null
                               ? null
-                              : () => setState(
-                                  () => _editingLineId = line.recipeLineId,
-                                ),
+                              : () => setState(() {
+                                  _addingLine = false;
+                                  _editingLineId = line.recipeLineId;
+                                }),
                         );
                       },
                     ),
@@ -205,45 +291,133 @@ class _CostingTabState extends ConsumerState<CostingTab> {
                 ],
               ),
             ),
+            const SizedBox(height: 16),
+            RecipeNotesCard(
+              notes: recipe.notes,
+              onSave: (notes) => _saveRecipePatch(notes: notes),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildScalerControls(
+  Widget _buildBasePortionsPill(
     AppLocalizations l10n,
     DomainLocalizer localizer,
     String locale,
-  ) => Wrap(
-    spacing: 12,
-    runSpacing: 8,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: [
-      SizedBox(
-        width: 170,
-        child: TextField(
-          controller: _portionsController,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(
-            labelText: l10n.costingScalePortionsLabel,
+    AppPalette p,
+  ) {
+    final label = l10n.costingBaseYieldLabel(
+      localizer.portions(widget.snapshot.recipe.portions, locale),
+    );
+    final bg = _editingBasePortions ? p.accentSoft : p.surfaceSubtle;
+    final fg = _editingBasePortions ? p.accent : p.inkMuted;
+    final border = _editingBasePortions
+        ? p.accent.withValues(alpha: 0.4)
+        : p.border;
+
+    return Tooltip(
+      message: l10n.costingEditBasePortionsTooltip,
+      child: Semantics(
+        button: true,
+        label: l10n.costingEditBasePortionsTooltip,
+        child: Material(
+          color: bg,
+          shape: StadiumBorder(side: BorderSide(color: border)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () =>
+                setState(() => _editingBasePortions = !_editingBasePortions),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: 12,
+                vertical: 7,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: fg,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(
+                    _editingBasePortions ? Icons.close : Icons.edit_outlined,
+                    size: 14,
+                    color: fg,
+                  ),
+                ],
+              ),
+            ),
           ),
-          onChanged: (raw) {
-            final parsed = const DecimalInputParser().tryParse(raw);
-            if (parsed != null && parsed.isPositive) {
-              setState(() => _targetPortions = parsed);
-            }
-          },
         ),
       ),
-      Text(
-        l10n.costingBaseYieldLabel(
-          localizer.portions(widget.snapshot.recipe.portions, locale),
-        ),
-        style: Theme.of(context).textTheme.bodySmall,
-      ),
-    ],
-  );
+    );
+  }
+
+  Future<List<String>> _saveRecipePatch({
+    Decimal? portions,
+    Percentage? qFactor,
+    bool updateQFactor = false,
+    String? notes,
+    List<RecipeLineInput>? linesOverride,
+  }) async {
+    final l10n = AppLocalizations.of(context)!; // App always installs l10n.
+    final recipe = widget.snapshot.recipe;
+    final ws = widget.snapshot.workspace;
+    final ingredientsById = await ref.read(allIngredientsMapProvider.future);
+    final result = await ref.read(saveRecipeProvider)(
+      id: recipe.id,
+      workspaceId: ws.id,
+      currency: ws.currency,
+      name: recipe.name,
+      portions: portions ?? recipe.portions,
+      qFactor: updateQFactor ? qFactor : recipe.qFactor,
+      targetFoodCost: recipe.targetFoodCost,
+      menuPrice: recipe.menuPrice,
+      notes: notes ?? recipe.notes,
+      ingredientsById: ingredientsById,
+      lines:
+          linesOverride ??
+          [
+            for (final line in recipe.lines)
+              RecipeLineInput(
+                id: line.id,
+                ingredientId: line.ingredientId,
+                quantity: line.quantity,
+              ),
+          ],
+    );
+    if (!mounted) return const [];
+    return switch (result) {
+      Ok<Recipe>() => const [],
+      Err<Recipe>(:final failure) => DomainLocalizer(
+        l10n,
+      ).failureMessages(failure),
+    };
+  }
+
+  Future<void> _removeLine(String recipeLineId) async {
+    final remaining = [
+      for (final line in widget.snapshot.recipe.lines)
+        if (line.id != recipeLineId)
+          RecipeLineInput(
+            id: line.id,
+            ingredientId: line.ingredientId,
+            quantity: line.quantity,
+          ),
+    ];
+    final errors = await _saveRecipePatch(linesOverride: remaining);
+    if (mounted && errors.isEmpty) {
+      setState(() => _editingLineId = null);
+    }
+  }
 
   Money? _highestLineCost(List<LineCost> lines) {
     Money? best;

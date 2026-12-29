@@ -9,6 +9,8 @@ class KpiTile extends StatelessWidget {
     this.accentColor,
     this.subtitle,
     this.labelTrailing,
+    this.onTap,
+    this.tapTooltip,
     this.prominent = false,
     super.key,
   });
@@ -18,32 +20,29 @@ class KpiTile extends StatelessWidget {
   final Color? accentColor;
   final String? subtitle;
   final Widget? labelTrailing;
+  final VoidCallback? onTap;
+  final String? tapTooltip;
   final bool prominent;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final p = AppPalette.of(context);
+    final radius = BorderRadius.circular(12);
+    final borderColor = accentColor == null
+        ? p.border
+        : accentColor!.withValues(alpha: 0.35); // Checked non-null above.
 
-    return Container(
+    final content = Padding(
       padding: EdgeInsetsDirectional.symmetric(
         horizontal: prominent ? 18 : 14,
         vertical: prominent ? 14 : 11,
-      ),
-      decoration: BoxDecoration(
-        color: p.surfaceSubtle,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: accentColor == null
-              ? p.border
-              : accentColor!.withValues(alpha: 0.35), // Checked non-null above.
-        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (labelTrailing == null)
+          if (labelTrailing == null && onTap == null)
             Text(
               label,
               style: theme.textTheme.labelSmall?.copyWith(color: p.inkMuted),
@@ -60,8 +59,14 @@ class KpiTile extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 4),
-                labelTrailing!,
+                if (labelTrailing != null) ...[
+                  const SizedBox(width: 4),
+                  labelTrailing!,
+                ],
+                if (onTap != null) ...[
+                  const SizedBox(width: 4),
+                  Icon(Icons.edit_outlined, size: 14, color: p.inkMuted),
+                ],
               ],
             ),
           const SizedBox(height: 4),
@@ -86,6 +91,22 @@ class KpiTile extends StatelessWidget {
           ],
         ],
       ),
+    );
+
+    final tile = Material(
+      color: p.surfaceSubtle,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: borderColor),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: onTap == null ? content : InkWell(onTap: onTap, child: content),
+    );
+
+    if (onTap == null || tapTooltip == null) return tile;
+    return Tooltip(
+      message: tapTooltip,
+      child: Semantics(button: true, label: tapTooltip, child: tile),
     );
   }
 }
