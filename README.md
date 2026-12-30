@@ -118,6 +118,8 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 
 ### 2026-12-30
 
+- **Auto-scrollable Recipe detail TabBar under large phone text sizes:**
+  - Replaced the fixed-width `TabBar` in [`RecipeDetailScreen`](apps/scandaglio_app/lib/features/recipes/presentation/recipe_detail_screen.dart) with `_AdaptiveRecipeTabBar`, measuring rendered tab label widths with `TextPainter` against the active `TextScaler` so the bar stays a full-width 3-column bar whenever titles fit and automatically switches to horizontally scrollable (`isScrollable: true`, `TabAlignment.start`) when enlarged iOS/system fonts or Italian labels (*Prezzo e guadagno*, *Scorte e avanzi*) exceed a 1/3 column width — preventing any text clipping.
 - **Clearer `Packs (qty) × Pack size (unit)` labels & `?` help in Purchases:**
   - Updated [`PurchaseLineEditorCard`](apps/scandaglio_app/lib/features/purchases/presentation/purchase_line_editor_card.dart) to label **Packs (qty)** (IT: **Confezioni (n.)**) × **Pack size (`unit`)** (IT: **Formato (`unit`)**, dynamically showing `(ml)`, `(kg)`, `(pc)`, etc.), added a `?` `HelpInfoIcon` popup with a worked `5 × 250 ml = 1.25 l` example, and showed the `N × size = total` breakdown in the live paid-price preview when `packs != 1`.
 - **Top-right status pill & last-checked timestamp in App & updates (`US-906`):**

@@ -61,22 +61,6 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
     }
 
     final isCompact = MediaQuery.sizeOf(context).width < 560;
-    final tabBar = TabBar(
-      tabs: [
-        Tab(
-          icon: const Icon(Icons.calculate_outlined, size: 18),
-          text: l10n.recipesTabCosting,
-        ),
-        Tab(
-          icon: const Icon(Icons.sell_outlined, size: 18),
-          text: l10n.recipesTabPricing,
-        ),
-        Tab(
-          icon: const Icon(Icons.inventory_2_outlined, size: 18),
-          text: l10n.recipesTabProduction,
-        ),
-      ],
-    );
 
     return DefaultTabController(
       length: 3,
@@ -135,20 +119,11 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
         body: Column(
           children: [
             _RecipeHeroBar(snapshot: snapshot),
-            Container(
-              decoration: BoxDecoration(
-                color: p.surface,
-                border: Border(
-                  top: BorderSide(color: p.border),
-                  bottom: BorderSide(color: p.border),
-                ),
-              ),
-              child: isCompact
-                  ? MediaQuery.withClampedTextScaling(
-                      maxScaleFactor: 1.15,
-                      child: tabBar,
-                    )
-                  : tabBar,
+            _AdaptiveRecipeTabBar(
+              costingLabel: l10n.recipesTabCosting,
+              pricingLabel: l10n.recipesTabPricing,
+              productionLabel: l10n.recipesTabProduction,
+              isCompact: isCompact,
             ),
             Expanded(
               child: TabBarView(
@@ -263,6 +238,116 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
     if (!confirmed) return;
     await ref.read(deleteRecipeProvider)(recipe.id);
     if (context.mounted) context.go('/recipes');
+  }
+}
+
+class _AdaptiveRecipeTabBar extends StatelessWidget {
+  const _AdaptiveRecipeTabBar({
+    required this.costingLabel,
+    required this.pricingLabel,
+    required this.productionLabel,
+    required this.isCompact,
+  });
+
+  final String costingLabel;
+  final String pricingLabel;
+  final String productionLabel;
+  final bool isCompact;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+    final tabTheme = Theme.of(context).tabBarTheme;
+    final baseStyle =
+        tabTheme.labelStyle ?? Theme.of(context).textTheme.titleSmall;
+    final rawScaler = MediaQuery.textScalerOf(context);
+    final effectiveScaler = isCompact
+        ? rawScaler.clamp(maxScaleFactor: 1.35)
+        : rawScaler;
+    final direction = Directionality.of(context);
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: p.surface,
+        border: Border(
+          top: BorderSide(color: p.border),
+          bottom: BorderSide(color: p.border),
+        ),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final labels = [costingLabel, pricingLabel, productionLabel];
+          final labelWidths = [
+            for (final label in labels)
+              _measureWidth(
+                label,
+                style: baseStyle,
+                textScaler: effectiveScaler,
+                textDirection: direction,
+              ),
+          ];
+          final maxLabelWidth = labelWidths.reduce((a, b) => a > b ? a : b);
+          final slotWidth = constraints.maxWidth / labels.length;
+          final fixedHorizontalPad = isCompact ? 8.0 : 16.0;
+          final needsScroll =
+              maxLabelWidth + (fixedHorizontalPad * 2) + 4 > slotWidth;
+          final totalScrollableWidth = labelWidths.fold<double>(
+            0,
+            (sum, w) => sum + w + 32,
+          );
+          final tabAlignment = !needsScroll
+              ? TabAlignment.fill
+              : (totalScrollableWidth > constraints.maxWidth
+                    ? TabAlignment.start
+                    : TabAlignment.center);
+
+          final bar = TabBar(
+            isScrollable: needsScroll,
+            tabAlignment: tabAlignment,
+            dividerHeight: 0,
+            labelPadding: EdgeInsetsDirectional.symmetric(
+              horizontal: needsScroll ? 16 : fixedHorizontalPad,
+            ),
+            tabs: [
+              Tab(
+                icon: const Icon(Icons.calculate_outlined, size: 18),
+                text: costingLabel,
+              ),
+              Tab(
+                icon: const Icon(Icons.sell_outlined, size: 18),
+                text: pricingLabel,
+              ),
+              Tab(
+                icon: const Icon(Icons.inventory_2_outlined, size: 18),
+                text: productionLabel,
+              ),
+            ],
+          );
+
+          if (!isCompact) return bar;
+          return MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: effectiveScaler),
+            child: bar,
+          );
+        },
+      ),
+    );
+  }
+
+  static double _measureWidth(
+    String text, {
+    required TextStyle? style,
+    required TextScaler textScaler,
+    required TextDirection textDirection,
+  }) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      maxLines: 1,
+      textDirection: textDirection,
+      textScaler: textScaler,
+    )..layout();
+    return painter.width;
   }
 }
 

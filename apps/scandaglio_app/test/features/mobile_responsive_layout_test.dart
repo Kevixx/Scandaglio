@@ -310,6 +310,14 @@ void main() {
           final pricingTab = isItalian
               ? 'Prezzo e guadagno'
               : 'Pricing & profit';
+          // At 1.5x text scale on 390px phone, the TabBar switches to
+          // horizontally scrollable so Italian/English tab titles never clip.
+          expect(
+            tester.widget<TabBar>(find.byType(TabBar)).isScrollable,
+            isTrue,
+          );
+          await tester.ensureVisible(find.text(pricingTab));
+          await tester.pumpAndSettle();
           await tester.tap(find.text(pricingTab));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
@@ -337,6 +345,8 @@ void main() {
           expect(saveMenuRect.center.dx, greaterThan(phoneSize.width / 2));
 
           final stockTab = isItalian ? 'Scorte e avanzi' : 'Stock & leftovers';
+          await tester.ensureVisible(find.text(stockTab));
+          await tester.pumpAndSettle();
           await tester.tap(find.text(stockTab));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);

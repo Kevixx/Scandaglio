@@ -64,6 +64,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('€20.39'), findsWidgets);
 
+      // On desktop width all three tab titles fit, so TabBar stays full-width.
+      expect(tester.widget<TabBar>(find.byType(TabBar)).isScrollable, isFalse);
+
       // Switch to Pricing & profit tab (unified interconnected calculator).
       await tester.tap(find.text('Pricing & profit'));
       await tester.pumpAndSettle();
