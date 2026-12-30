@@ -8,6 +8,8 @@ import 'package:scandaglio_app/app/desktop_sidebar.dart';
 import 'package:scandaglio_app/app/mobile_bottom_nav_bar.dart';
 import 'package:scandaglio_app/features/costing/presentation/costing_line_inline_editor.dart';
 import 'package:scandaglio_app/features/costing/presentation/costing_recipe_inline_editors.dart';
+import 'package:scandaglio_app/features/costing/presentation/costing_tab.dart';
+import 'package:scandaglio_app/features/costing/presentation/pricing_calculator_card.dart';
 import 'package:scandaglio_app/features/guide/presentation/mermaid_flowchart_view.dart';
 import 'package:scandaglio_app/features/guide/presentation/mermaid_node_card.dart';
 import 'package:scandaglio_app/features/guide/presentation/price_breakdown_chart.dart';
@@ -15,6 +17,7 @@ import 'package:scandaglio_app/features/purchases/presentation/purchase_line_edi
 import 'package:scandaglio_app/features/recipes/presentation/recipe_line_editor_row.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/widgets/app_select_field.dart';
+import 'package:scandaglio_app/shared/widgets/kpi_tile.dart';
 import 'package:scandaglio_app/shared/widgets/language_flag.dart';
 import 'package:scandaglio_app/shared/widgets/math_formula.dart';
 import 'package:scandaglio_app/shared/widgets/scandaglio_logo.dart';
@@ -55,6 +58,20 @@ void main() {
       expect(find.text('Guanciale'), findsOneWidget);
       expect(find.byType(MathFormulaBlock), findsOneWidget);
 
+      // Q-factor KPI tile uses concise label and matches sibling tile height.
+      expect(find.text('Q-factor (3%)'), findsOneWidget);
+      final costingKpis = find.descendant(
+        of: find.byType(CostingTab),
+        matching: find.byType(KpiTile),
+      );
+      expect(costingKpis, findsNWidgets(3));
+      final costTileRect = tester.getRect(costingKpis.at(0));
+      final batchTileRect = tester.getRect(costingKpis.at(1));
+      final qFactorTileRect = tester.getRect(costingKpis.at(2));
+      expect(qFactorTileRect.height, closeTo(costTileRect.height, 0.5));
+      expect(batchTileRect.height, closeTo(costTileRect.height, 0.5));
+      expect(qFactorTileRect.width, lessThanOrEqualTo(batchTileRect.width));
+
       // Scale to 10 portions via Target portions field (no preset chips).
       expect(find.byType(ChoiceChip), findsNothing);
       await tester.enterText(
@@ -77,6 +94,17 @@ void main() {
       expect(find.text('€9.96'), findsWidgets);
       expect(find.textContaining('Margin'), findsNothing);
       expect(find.byType(MathFormulaBlock), findsOneWidget);
+
+      // VAT KPI tile with compact help icon matches sibling KPI tile heights.
+      final pricingKpis = find.descendant(
+        of: find.byType(PricingCalculatorCard),
+        matching: find.byType(KpiTile),
+      );
+      expect(pricingKpis, findsNWidgets(4));
+      expect(
+        tester.getRect(pricingKpis.at(3)).height,
+        closeTo(tester.getRect(pricingKpis.at(2)).height, 0.5),
+      );
 
       // Food cost % starts synced with €12.00 menu price (17.0% at 0% VAT).
       final menuField = tester.widget<TextField>(

@@ -29,8 +29,10 @@ class _HelpInfoIconState extends State<HelpInfoIcon> {
   Widget build(BuildContext context) {
     final p = AppPalette.of(context);
     final theme = Theme.of(context);
-    final iconSize = widget.compact ? 16.0 : 20.0;
-    final tapExtent = widget.compact ? 28.0 : 44.0;
+    final iconSize = widget.compact ? 14.0 : 20.0;
+    final boxWidth = widget.compact ? 18.0 : 44.0;
+    final boxHeight = widget.compact ? 14.0 : 44.0;
+    final splashRadius = widget.compact ? 14.0 : 22.0;
 
     return Tooltip(
       key: _tooltipKey,
@@ -85,10 +87,10 @@ class _HelpInfoIconState extends State<HelpInfoIcon> {
             type: MaterialType.transparency,
             child: InkResponse(
               onTap: () => _tooltipKey.currentState?.ensureTooltipVisible(),
-              radius: tapExtent / 2,
+              radius: splashRadius,
               child: SizedBox(
-                width: tapExtent,
-                height: tapExtent,
+                width: boxWidth,
+                height: boxHeight,
                 child: Center(
                   child: Icon(
                     Icons.help_outline_rounded,

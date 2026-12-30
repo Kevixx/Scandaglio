@@ -1028,6 +1028,12 @@ abstract class AppLocalizations {
   /// **'Ingredients subtotal'**
   String get costingSubtotalLabel;
 
+  /// Concise KPI tile label for recipe Q-factor percentage (details live in the adjacent help icon).
+  ///
+  /// In en, this message translates to:
+  /// **'Q-factor ({percent})'**
+  String costingQFactorTileLabel(String percent);
+
   /// Row label for Q-factor seasoning/oil allowance.
   ///
   /// In en, this message translates to:

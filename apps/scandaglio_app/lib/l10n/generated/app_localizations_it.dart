@@ -593,6 +593,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get costingSubtotalLabel => 'Subtotale ingredienti';
 
   @override
+  String costingQFactorTileLabel(String percent) {
+    return 'Fattore Q ($percent)';
+  }
+
+  @override
   String costingQFactorRowLabel(String percent) {
     return 'Fattore Q ($percent — sale, olio, spezie)';
   }

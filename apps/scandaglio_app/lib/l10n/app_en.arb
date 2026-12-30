@@ -783,6 +783,15 @@
   "@costingSubtotalLabel": {
     "description": "Row label for ingredient subtotal before Q-factor."
   },
+  "costingQFactorTileLabel": "Q-factor ({percent})",
+  "@costingQFactorTileLabel": {
+    "description": "Concise KPI tile label for recipe Q-factor percentage (details live in the adjacent help icon).",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "costingQFactorRowLabel": "Q-factor ({percent} — salt, oil, spices)",
   "@costingQFactorRowLabel": {
     "description": "Row label for Q-factor seasoning/oil allowance.",

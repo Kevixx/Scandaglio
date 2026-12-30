@@ -154,6 +154,7 @@
   "costingScalePortionsLabel": "Porzioni desiderate",
   "costingBaseYieldLabel": "Ricetta base: {portions}",
   "costingSubtotalLabel": "Subtotale ingredienti",
+  "costingQFactorTileLabel": "Fattore Q ({percent})",
   "costingQFactorRowLabel": "Fattore Q ({percent} — sale, olio, spezie)",
   "costingBatchTotalLabel": "Totale per {portions}",
   "costingTopDriverBadge": "Costo principale",

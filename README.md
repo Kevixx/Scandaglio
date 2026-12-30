@@ -118,6 +118,9 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 
 ### 2026-12-30
 
+- **Consistent compact KPI tile sizing for Q-factor & VAT:**
+  - Tightened [`HelpInfoIcon`](apps/scandaglio_app/lib/shared/widgets/help_info_icon.dart) in `compact` mode (`14px` icon matching the edit pencil height instead of a `28×28` box) so KPI tiles with `?` icons (**Q-factor** in [`CostingTab`](apps/scandaglio_app/lib/features/costing/presentation/costing_tab.dart) and **VAT** in [`PricingCalculatorCard`](apps/scandaglio_app/lib/features/costing/presentation/pricing_calculator_card.dart)) match the exact height of their sibling KPI tiles.
+  - Added concise `costingQFactorTileLabel` (`Q-factor (3%)` / `Fattore Q (3%)`, EN + IT) for the `Cost & scaling` KPI tile so it matches sibling tile widths cleanly (the full seasoning explanation stays in the adjacent `?` popup and the ingredients summary row).
 - **Auto-scrollable Recipe detail TabBar under large phone text sizes:**
   - Replaced the fixed-width `TabBar` in [`RecipeDetailScreen`](apps/scandaglio_app/lib/features/recipes/presentation/recipe_detail_screen.dart) with `_AdaptiveRecipeTabBar`, measuring rendered tab label widths with `TextPainter` against the active `TextScaler` so the bar stays a full-width 3-column bar whenever titles fit and automatically switches to horizontally scrollable (`isScrollable: true`, `TabAlignment.start`) when enlarged iOS/system fonts or Italian labels (*Prezzo e guadagno*, *Scorte e avanzi*) exceed a 1/3 column width — preventing any text clipping.
 - **Clearer `Packs (qty) × Pack size (unit)` labels & `?` help in Purchases:**

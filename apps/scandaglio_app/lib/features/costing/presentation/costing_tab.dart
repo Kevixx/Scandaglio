@@ -123,7 +123,7 @@ class _CostingTabState extends ConsumerState<CostingTab> {
                   value: moneyFmt.format(scaledTotal),
                 ),
                 KpiTile(
-                  label: l10n.costingQFactorRowLabel(
+                  label: l10n.costingQFactorTileLabel(
                     pctFmt.formatCompact(cost.qFactor),
                   ),
                   value: moneyFmt.format(scaledQFactor),
