@@ -44,119 +44,128 @@ class PurchaseLineEditorCard extends StatelessWidget {
         ? draft.unit
         : availableUnits.first;
     final preview = _unitCostPreview(selected, locale, l10n);
+    final highlighted = draft.isUntouchedEmpty;
 
-    return Card(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
       margin: const EdgeInsetsDirectional.only(bottom: 10),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final textScale = MediaQuery.textScalerOf(
-                  context,
-                ).scale(1).clamp(1.0, 3.0);
-                final effectiveWidth = constraints.maxWidth / textScale;
-                final ingredientField = _buildIngredientAutocomplete(
-                  context,
-                  l10n,
-                  p,
-                );
-                final packsField = _buildNumericField(
-                  controller: draft.packCountController,
-                  label: l10n.purchasesPackCountLabel,
-                );
-                final sizeField = _buildNumericField(
-                  controller: draft.packSizeController,
-                  label: l10n.purchasesPackSizeLabel,
-                );
-                final unitField = _buildUnitDropdown(
-                  currentUnit,
-                  availableUnits,
-                  localizer,
-                  l10n,
-                );
-                final totalField = _buildNumericField(
-                  controller: draft.totalPriceController,
-                  label: l10n.purchasesTotalPriceLabel(currency),
-                );
-                final removeButton = canRemove
-                    ? IconButton(
-                        tooltip: l10n.commonRemove,
-                        onPressed: onRemove,
-                        icon: Semantics(
-                          label: l10n.commonRemove,
-                          child: const Icon(Icons.delete_outline),
-                        ),
-                      )
-                    : null;
-
-                if (effectiveWidth >= 560) {
-                  return Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      SizedBox(width: 215, child: ingredientField),
-                      SizedBox(width: 96, child: packsField),
-                      SizedBox(width: 112, child: sizeField),
-                      SizedBox(width: 116, child: unitField),
-                      SizedBox(width: 140, child: totalField),
-                      ?removeButton,
-                    ],
-                  );
-                }
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(child: ingredientField),
-                        if (removeButton != null) ...[
-                          const SizedBox(width: 4),
-                          removeButton,
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(child: packsField),
-                        const SizedBox(width: 8),
-                        Expanded(child: sizeField),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    if (effectiveWidth < 250) ...[
-                      unitField,
-                      const SizedBox(height: 10),
-                      totalField,
-                    ] else
-                      Row(
-                        children: [
-                          Expanded(flex: 2, child: unitField),
-                          const SizedBox(width: 8),
-                          Expanded(flex: 3, child: totalField),
-                        ],
+      padding: const EdgeInsetsDirectional.all(10),
+      decoration: BoxDecoration(
+        color: highlighted ? p.accentSoft : p.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: highlighted ? p.accent.withValues(alpha: 0.7) : p.border,
+          width: highlighted ? 1.5 : 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final textScale = MediaQuery.textScalerOf(
+                context,
+              ).scale(1).clamp(1.0, 3.0);
+              final effectiveWidth = constraints.maxWidth / textScale;
+              final ingredientField = _buildIngredientAutocomplete(
+                context,
+                l10n,
+                p,
+              );
+              final packsField = _buildNumericField(
+                controller: draft.packCountController,
+                label: l10n.purchasesPackCountLabel,
+              );
+              final sizeField = _buildNumericField(
+                controller: draft.packSizeController,
+                label: l10n.purchasesPackSizeLabel,
+              );
+              final unitField = _buildUnitDropdown(
+                currentUnit,
+                availableUnits,
+                localizer,
+                l10n,
+              );
+              final totalField = _buildNumericField(
+                controller: draft.totalPriceController,
+                label: l10n.purchasesTotalPriceLabel(currency),
+              );
+              final removeButton = canRemove
+                  ? IconButton(
+                      tooltip: l10n.commonRemove,
+                      onPressed: onRemove,
+                      icon: Semantics(
+                        label: l10n.commonRemove,
+                        child: const Icon(Icons.delete_outline),
                       ),
+                    )
+                  : null;
+
+              if (effectiveWidth >= 560) {
+                return Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    SizedBox(width: 215, child: ingredientField),
+                    SizedBox(width: 96, child: packsField),
+                    SizedBox(width: 112, child: sizeField),
+                    SizedBox(width: 116, child: unitField),
+                    SizedBox(width: 140, child: totalField),
+                    ?removeButton,
                   ],
                 );
-              },
-            ),
-            if (preview != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                preview,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
+              }
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: ingredientField),
+                      if (removeButton != null) ...[
+                        const SizedBox(width: 4),
+                        removeButton,
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(child: packsField),
+                      const SizedBox(width: 8),
+                      Expanded(child: sizeField),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  if (effectiveWidth < 250) ...[
+                    unitField,
+                    const SizedBox(height: 10),
+                    totalField,
+                  ] else
+                    Row(
+                      children: [
+                        Expanded(flex: 2, child: unitField),
+                        const SizedBox(width: 8),
+                        Expanded(flex: 3, child: totalField),
+                      ],
+                    ),
+                ],
+              );
+            },
+          ),
+          if (preview != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              preview,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
-            ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

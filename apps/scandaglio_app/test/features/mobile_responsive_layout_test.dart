@@ -4,6 +4,7 @@ import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/features/costing/presentation/costing_tab.dart';
 import 'package:scandaglio_app/shared/widgets/inline_editor_card.dart';
 import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
+import 'package:scandaglio_app/shared/widgets/scandaglio_date_picker.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 import 'package:scandaglio_data/scandaglio_data.dart';
 
@@ -167,6 +168,33 @@ void main() {
           await tester.ensureVisible(packsField.first);
           await tester.pumpAndSettle();
           expect(tester.getSize(packsField.first).width, greaterThan(110));
+
+          // Date picker dialog leaves comfortable bottom margin below Cancel
+          // and OK buttons.
+          final dateIcon = find.byIcon(Icons.calendar_today_outlined);
+          await tester.ensureVisible(dateIcon);
+          await tester.pumpAndSettle();
+          await tester.tap(dateIcon);
+          await tester.pumpAndSettle();
+          final dialogRect = tester.getRect(find.byType(Dialog));
+          final okButton = find.descendant(
+            of: find.byType(ScandaglioDatePickerDialog),
+            matching: find.byType(FilledButton),
+          );
+          final cancelButton = find.descendant(
+            of: find.byType(ScandaglioDatePickerDialog),
+            matching: find.byType(TextButton),
+          );
+          expect(
+            dialogRect.bottom - tester.getRect(okButton).bottom,
+            greaterThanOrEqualTo(14),
+          );
+          expect(
+            dialogRect.bottom - tester.getRect(cancelButton).bottom,
+            greaterThanOrEqualTo(14),
+          );
+          await tester.tap(okButton);
+          await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
         },
       );

@@ -1,4 +1,5 @@
 import 'package:decimal/decimal.dart';
+import 'package:scandaglio_core/src/costing/unit_price_calculator.dart';
 import 'package:scandaglio_core/src/ingredients/ingredient.dart';
 import 'package:scandaglio_core/src/ingredients/save_ingredient.dart';
 import 'package:scandaglio_core/src/recipes/quick_recipe_line_input.dart';
@@ -9,7 +10,6 @@ import 'package:scandaglio_core/src/shared/dimension.dart';
 import 'package:scandaglio_core/src/shared/failure.dart';
 import 'package:scandaglio_core/src/shared/money.dart';
 import 'package:scandaglio_core/src/shared/percentage.dart';
-import 'package:scandaglio_core/src/shared/quantity.dart';
 import 'package:scandaglio_core/src/shared/result.dart';
 import 'package:scandaglio_core/src/shared/unit.dart';
 import 'package:scandaglio_core/src/shared/validation_code.dart';
@@ -66,12 +66,11 @@ final class SaveRecipeWithIngredients {
     for (final line in lines) {
       final trimmedName = line.ingredientName.trim();
       final existing = _findExisting(line, trimmedName, byId, byLowerName);
-      final targetDim = existing?.dimension ?? line.quantity.dimension;
       final baseUnitCost = _computeBaseUnitCost(
         unitPrice: line.unitPrice,
+        priceAmount: line.priceAmount,
         priceUnit: line.priceUnit ?? line.quantity.unit,
         existing: existing,
-        targetDimension: targetDim,
       );
 
       final Ingredient ingredient;
@@ -201,6 +200,10 @@ final class SaveRecipeWithIngredients {
         if (price.currency != currency) {
           codes.add(ValidationCode.currencyMismatch);
         }
+        final priceAmount = line.priceAmount;
+        if (priceAmount != null && priceAmount <= Decimal.zero) {
+          codes.add(ValidationCode.quantityNotPositive);
+        }
       }
     }
     return codes.toList();
@@ -225,17 +228,16 @@ final class SaveRecipeWithIngredients {
 
   Money? _computeBaseUnitCost({
     required Money? unitPrice,
+    required Decimal? priceAmount,
     required Unit priceUnit,
     required Ingredient? existing,
-    required Dimension targetDimension,
   }) {
     if (unitPrice == null) return null;
-    if (existing != null && existing.acceptsUnit(priceUnit)) {
-      final onePriceUnitInBase = existing.toBaseQuantity(
-        Quantity(Decimal.one, priceUnit),
-      );
-      return unitPrice.dividedBy(onePriceUnitInBase.amount);
-    }
-    return unitPrice.dividedBy(priceUnit.factorToBase);
+    return const UnitPriceCalculator().toBaseUnitCostFromAmount(
+      price: unitPrice,
+      amount: priceAmount,
+      unit: priceUnit,
+      ingredient: existing,
+    );
   }
 }

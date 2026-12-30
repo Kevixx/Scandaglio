@@ -21,6 +21,7 @@ export 'src/costing/purchase_history.dart';
 export 'src/costing/recipe_cost.dart';
 export 'src/costing/recipe_cost_calculator.dart';
 export 'src/costing/unit_cost_resolver.dart';
+export 'src/costing/unit_price_calculator.dart';
 export 'src/costing/weighted_average_strategy.dart';
 export 'src/ingredients/delete_ingredient.dart';
 export 'src/ingredients/ingredient.dart';

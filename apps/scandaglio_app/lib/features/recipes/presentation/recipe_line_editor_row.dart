@@ -52,14 +52,20 @@ class RecipeLineEditorRow extends StatelessWidget {
             matched?.dimension ?? currentUnit.dimension,
           );
     final lineCost = _liveLineCost(matched);
+    final highlighted = draft.isUntouchedEmpty;
 
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
       margin: const EdgeInsetsDirectional.only(bottom: 10),
       padding: const EdgeInsetsDirectional.all(10),
       decoration: BoxDecoration(
-        color: p.surfaceSubtle,
+        color: highlighted ? p.accentSoft : p.surfaceSubtle,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: p.border),
+        border: Border.all(
+          color: highlighted ? p.accent.withValues(alpha: 0.7) : p.border,
+          width: highlighted ? 1.5 : 1,
+        ),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -104,8 +110,14 @@ class RecipeLineEditorRow extends StatelessWidget {
               labelText: l10n.recipesUnitPriceLabel(currency),
             ),
           );
+          final priceAmountField = TextField(
+            controller: draft.priceAmountController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (_) => onChanged(),
+            decoration: InputDecoration(labelText: l10n.recipesPriceForLabel),
+          );
           final pricePerField = AppSelectField<Unit>(
-            label: l10n.recipesPricePerLabel,
+            label: l10n.purchasesUnitLabel,
             value: currentPriceUnit,
             options: [
               for (final unit in priceUnits)
@@ -135,17 +147,18 @@ class RecipeLineEditorRow extends StatelessWidget {
                 )
               : null;
 
-          if (effectiveWidth >= 600) {
+          if (effectiveWidth >= 660) {
             return Wrap(
               spacing: 8,
               runSpacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                SizedBox(width: 215, child: ingredientField),
-                SizedBox(width: 108, child: quantityField),
-                SizedBox(width: 100, child: unitField),
-                SizedBox(width: 118, child: unitPriceField),
-                SizedBox(width: 98, child: pricePerField),
+                SizedBox(width: 205, child: ingredientField),
+                SizedBox(width: 100, child: quantityField),
+                SizedBox(width: 96, child: unitField),
+                SizedBox(width: 114, child: unitPriceField),
+                SizedBox(width: 82, child: priceAmountField),
+                SizedBox(width: 96, child: pricePerField),
                 SizedBox(width: 72, child: costText),
                 ?removeButton,
               ],
@@ -173,14 +186,22 @@ class RecipeLineEditorRow extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              if (effectiveWidth < 250) ...[
+              if (effectiveWidth < 280) ...[
                 unitPriceField,
                 const SizedBox(height: 10),
-                pricePerField,
+                Row(
+                  children: [
+                    Expanded(child: priceAmountField),
+                    const SizedBox(width: 8),
+                    Expanded(child: pricePerField),
+                  ],
+                ),
               ] else
                 Row(
                   children: [
                     Expanded(flex: 3, child: unitPriceField),
+                    const SizedBox(width: 8),
+                    Expanded(flex: 2, child: priceAmountField),
                     const SizedBox(width: 8),
                     Expanded(flex: 2, child: pricePerField),
                   ],
@@ -285,6 +306,7 @@ class RecipeLineEditorRow extends StatelessWidget {
     final knownCost = apUnitCosts[chosen.id];
     if (knownCost != null &&
         (changed || draft.unitPriceController.text.trim().isEmpty)) {
+      draft.priceAmountController.text = '1';
       draft.unitPriceController.text = RecipeLineDraft.formatUnitPrice(
         knownCost,
         draft.priceUnit,
@@ -318,23 +340,27 @@ class RecipeLineEditorRow extends StatelessWidget {
     if (qty == null || !qty.isPositive) return null;
     if (price == null || price.isNegative) return null;
 
-    final quantity = Quantity(qty, draft.unit);
-    final unitPriceMoney = Money(price, currency);
+    final rawAmount = draft.priceAmountController.text.trim();
+    final priceAmount = rawAmount.isEmpty
+        ? Decimal.one
+        : parser.tryParse(rawAmount);
+    if (priceAmount == null || !priceAmount.isPositive) return null;
 
-    if (matched != null &&
-        matched.acceptsUnit(draft.unit) &&
-        matched.acceptsUnit(draft.priceUnit)) {
-      final onePriceUnitBase = matched.toBaseQuantity(
-        Quantity(Decimal.one, draft.priceUnit),
-      );
-      final apBaseCost = unitPriceMoney.dividedBy(onePriceUnitBase.amount);
+    final quantity = Quantity(qty, draft.unit);
+    final apBaseCost = const UnitPriceCalculator().toBaseUnitCostFromAmount(
+      price: Money(price, currency),
+      amount: priceAmount,
+      unit: draft.priceUnit,
+      ingredient: matched,
+    );
+    if (apBaseCost == null) return null;
+
+    if (matched != null && matched.acceptsUnit(draft.unit)) {
       final epBaseCost = matched.edibleUnitCost(apBaseCost);
-      final baseQty = matched.toBaseQuantity(quantity);
-      return epBaseCost * baseQty.amount;
+      return epBaseCost * matched.toBaseQuantity(quantity).amount;
     }
 
     if (draft.unit.dimension != draft.priceUnit.dimension) return null;
-    final baseCost = unitPriceMoney.dividedBy(draft.priceUnit.factorToBase);
-    return baseCost * quantity.baseAmount;
+    return apBaseCost * quantity.baseAmount;
   }
 }

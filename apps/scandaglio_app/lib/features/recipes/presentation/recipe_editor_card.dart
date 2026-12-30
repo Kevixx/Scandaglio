@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_palette.dart';
@@ -368,6 +369,7 @@ class _RecipeEditorCardState extends ConsumerState<RecipeEditorCard> {
         return;
       }
       Money? unitPrice;
+      Decimal? priceAmount;
       if (draft.unitPriceController.text.trim().isNotEmpty) {
         final parsedUnitPrice = parser.tryParse(draft.unitPriceController.text);
         if (parsedUnitPrice == null) {
@@ -375,6 +377,14 @@ class _RecipeEditorCardState extends ConsumerState<RecipeEditorCard> {
           return;
         }
         unitPrice = Money(parsedUnitPrice, workspace.currency);
+        final rawAmount = draft.priceAmountController.text.trim();
+        if (rawAmount.isNotEmpty) {
+          priceAmount = parser.tryParse(rawAmount);
+          if (priceAmount == null) {
+            setState(() => _errors = [l10n.validationInvalidNumber]);
+            return;
+          }
+        }
       }
       inputs.add(
         QuickRecipeLineInput(
@@ -383,6 +393,7 @@ class _RecipeEditorCardState extends ConsumerState<RecipeEditorCard> {
           ingredientName: draft.nameController.text,
           quantity: Quantity(qty, draft.unit),
           unitPrice: unitPrice,
+          priceAmount: priceAmount,
           priceUnit: draft.priceUnit,
         ),
       );

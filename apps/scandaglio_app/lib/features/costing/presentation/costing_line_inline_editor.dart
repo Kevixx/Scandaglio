@@ -47,6 +47,7 @@ class _CostingLineInlineEditorState
   late final TextEditingController _nameController;
   late final TextEditingController _quantityController;
   late final TextEditingController _priceController;
+  late final TextEditingController _priceAmountController;
   late final TextEditingController _yieldController;
   late Unit _quantityUnit;
   late Unit _priceUnit;
@@ -73,6 +74,7 @@ class _CostingLineInlineEditorState
       text: widget.line.quantity.amount.toString(),
     );
     _priceController = TextEditingController(text: _initialPriceText);
+    _priceAmountController = TextEditingController(text: '1');
     _yieldController = TextEditingController(
       text: const PercentageFormatter('en').formatEditable(ing.yieldRate),
     );
@@ -83,12 +85,14 @@ class _CostingLineInlineEditorState
     _nameController.dispose();
     _quantityController.dispose();
     _priceController.dispose();
+    _priceAmountController.dispose();
     _yieldController.dispose();
     super.dispose();
   }
 
   bool get _priceEdited =>
       _priceController.text.trim() != _initialPriceText ||
+      _priceAmountController.text.trim() != '1' ||
       _priceUnit != _initialPriceUnit;
 
   @override
@@ -186,8 +190,8 @@ class _CostingLineInlineEditorState
               ),
             ],
             const SizedBox(height: 12),
-            _buildPairRow(
-              first: TextField(
+            _buildPriceRow(
+              priceField: TextField(
                 controller: _priceController,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
@@ -198,8 +202,19 @@ class _CostingLineInlineEditorState
                   labelText: l10n.recipesUnitPriceLabel(currency),
                 ),
               ),
-              second: AppSelectField<Unit>(
-                label: l10n.recipesPricePerLabel,
+              amountField: TextField(
+                controller: _priceAmountController,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: l10n.recipesPriceForLabel,
+                ),
+              ),
+              unitField: AppSelectField<Unit>(
+                label: l10n.purchasesUnitLabel,
                 value: allowedUnits.contains(_priceUnit)
                     ? _priceUnit
                     : allowedUnits.first,
@@ -278,6 +293,43 @@ class _CostingLineInlineEditorState
         },
       );
 
+  Widget _buildPriceRow({
+    required Widget priceField,
+    required Widget amountField,
+    required Widget unitField,
+  }) => LayoutBuilder(
+    builder: (context, constraints) {
+      final textScale = MediaQuery.textScalerOf(
+        context,
+      ).scale(1).clamp(1.0, 3.0);
+      if (constraints.maxWidth / textScale < 280) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            priceField,
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(child: amountField),
+                const SizedBox(width: 10),
+                Expanded(child: unitField),
+              ],
+            ),
+          ],
+        );
+      }
+      return Row(
+        children: [
+          Expanded(flex: 3, child: priceField),
+          const SizedBox(width: 8),
+          Expanded(flex: 2, child: amountField),
+          const SizedBox(width: 8),
+          Expanded(flex: 2, child: unitField),
+        ],
+      );
+    },
+  );
+
   void _onQuantityUnitChanged(Unit nextUnit) {
     final prevUnit = _quantityUnit;
     setState(() {
@@ -355,11 +407,19 @@ class _CostingLineInlineEditorState
       createdAt: src.createdAt,
       updatedAt: src.updatedAt,
     );
-    if (!ing.acceptsUnit(_quantityUnit) || !ing.acceptsUnit(_priceUnit)) {
-      return null;
-    }
-    final onePriceBase = ing.toBaseQuantity(Quantity(Decimal.one, _priceUnit));
-    final apBase = Money(price, currency).dividedBy(onePriceBase.amount);
+    final rawAmount = _priceAmountController.text.trim();
+    final priceAmount = rawAmount.isEmpty
+        ? Decimal.one
+        : parser.tryParse(rawAmount);
+    if (priceAmount == null || !priceAmount.isPositive) return null;
+
+    final apBase = const UnitPriceCalculator().toBaseUnitCostFromAmount(
+      price: Money(price, currency),
+      amount: priceAmount,
+      unit: _priceUnit,
+      ingredient: ing,
+    );
+    if (apBase == null || !ing.acceptsUnit(_quantityUnit)) return null;
     final epBase = ing.edibleUnitCost(apBase);
     final quantity = Quantity(qty, _quantityUnit);
     final lineCost = epBase * ing.toBaseQuantity(quantity).amount;
@@ -412,6 +472,7 @@ class _CostingLineInlineEditorState
 
     final workspace = await ref.read(workspaceProvider.future);
     Money? unitPrice;
+    Decimal? priceAmount;
     if (_priceController.text.trim().isNotEmpty) {
       final parsedPrice = parser.tryParse(_priceController.text);
       if (parsedPrice == null) {
@@ -419,6 +480,14 @@ class _CostingLineInlineEditorState
         return;
       }
       unitPrice = Money(parsedPrice, workspace.currency);
+      final rawAmount = _priceAmountController.text.trim();
+      if (rawAmount.isNotEmpty) {
+        priceAmount = parser.tryParse(rawAmount);
+        if (priceAmount == null) {
+          setState(() => _errors = [l10n.validationInvalidNumber]);
+          return;
+        }
+      }
     }
 
     setState(() {
@@ -440,6 +509,7 @@ class _CostingLineInlineEditorState
       quantity: Quantity(qty, _quantityUnit),
       yieldRate: yieldRate,
       unitPrice: unitPrice,
+      priceAmount: priceAmount,
       priceUnit: _priceUnit,
       priceChanged: _priceEdited,
     );

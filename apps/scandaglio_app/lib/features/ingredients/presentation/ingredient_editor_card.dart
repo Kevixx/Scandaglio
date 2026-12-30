@@ -39,6 +39,7 @@ class IngredientEditorCard extends ConsumerStatefulWidget {
 class _IngredientEditorCardState extends ConsumerState<IngredientEditorCard> {
   late final TextEditingController _nameController;
   late final TextEditingController _priceController;
+  late final TextEditingController _priceAmountController;
   late final TextEditingController _categoryController;
   late final TextEditingController _yieldController;
   late final TextEditingController _densityController;
@@ -60,6 +61,7 @@ class _IngredientEditorCardState extends ConsumerState<IngredientEditorCard> {
     _priceController = TextEditingController(
       text: _initialPriceText(initial?.defaultUnitCost, _priceUnit),
     );
+    _priceAmountController = TextEditingController(text: '1');
     _categoryController = TextEditingController(text: initial?.category ?? '');
     _yieldController = TextEditingController(
       text: initial == null
@@ -84,6 +86,7 @@ class _IngredientEditorCardState extends ConsumerState<IngredientEditorCard> {
   void dispose() {
     _nameController.dispose();
     _priceController.dispose();
+    _priceAmountController.dispose();
     _categoryController.dispose();
     _yieldController.dispose();
     _densityController.dispose();
@@ -154,14 +157,20 @@ class _IngredientEditorCardState extends ConsumerState<IngredientEditorCard> {
       final priceField = TextField(
         controller: _priceController,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        textInputAction: TextInputAction.done,
-        onSubmitted: (_) => _submit(),
+        textInputAction: TextInputAction.next,
         decoration: InputDecoration(
           labelText: l10n.ingredientsDirectPriceLabel(currency),
         ),
       );
+      final amountField = TextField(
+        controller: _priceAmountController,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => _submit(),
+        decoration: InputDecoration(labelText: l10n.recipesPriceForLabel),
+      );
       final unitField = AppSelectField<Unit>(
-        label: l10n.ingredientsPriceUnitLabel,
+        label: l10n.purchasesUnitLabel,
         value: _priceUnit,
         options: [
           for (final unit in _dimension.units)
@@ -169,16 +178,28 @@ class _IngredientEditorCardState extends ConsumerState<IngredientEditorCard> {
         ],
         onChanged: _updatePriceUnit,
       );
-      if (constraints.maxWidth / textScale < 280) {
+      if (constraints.maxWidth / textScale < 360) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [priceField, const SizedBox(height: 12), unitField],
+          children: [
+            priceField,
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(child: amountField),
+                const SizedBox(width: 10),
+                Expanded(child: unitField),
+              ],
+            ),
+          ],
         );
       }
       return Row(
         children: [
-          Expanded(flex: 3, child: priceField),
-          const SizedBox(width: 10),
+          Expanded(flex: 4, child: priceField),
+          const SizedBox(width: 8),
+          Expanded(flex: 2, child: amountField),
+          const SizedBox(width: 8),
           Expanded(flex: 2, child: unitField),
         ],
       );
@@ -344,10 +365,27 @@ class _IngredientEditorCardState extends ConsumerState<IngredientEditorCard> {
         setState(() => _errors = [l10n.validationInvalidNumber]);
         return;
       }
-      defaultUnitCost = Money(
-        parsedPrice,
-        workspace.currency,
-      ).dividedBy(_priceUnit.factorToBase);
+      final rawAmount = _priceAmountController.text.trim();
+      final priceAmount = rawAmount.isEmpty
+          ? Decimal.one
+          : parser.tryParse(rawAmount);
+      if (priceAmount == null) {
+        setState(() => _errors = [l10n.validationInvalidNumber]);
+        return;
+      }
+      if (!priceAmount.isPositive) {
+        setState(
+          () => _errors = DomainLocalizer(l10n).failureMessages(
+            const ValidationFailure([ValidationCode.quantityNotPositive]),
+          ),
+        );
+        return;
+      }
+      defaultUnitCost = const UnitPriceCalculator().toBaseUnitCostFromAmount(
+        price: Money(parsedPrice, workspace.currency),
+        amount: priceAmount,
+        unit: _priceUnit,
+      );
     }
 
     Decimal? densityGPerMl;

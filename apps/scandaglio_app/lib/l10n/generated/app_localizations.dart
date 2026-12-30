@@ -537,12 +537,6 @@ abstract class AppLocalizations {
   /// **'Price ({currency}, optional)'**
   String ingredientsDirectPriceLabel(String currency);
 
-  /// Unit selector label next to an ingredient price (e.g. per kg, per l, per pc).
-  ///
-  /// In en, this message translates to:
-  /// **'Per'**
-  String get ingredientsPriceUnitLabel;
-
   /// Expandable section label hiding optional advanced fields in the ingredient form.
   ///
   /// In en, this message translates to:
@@ -920,11 +914,11 @@ abstract class AppLocalizations {
   /// **'Price ({currency})'**
   String recipesUnitPriceLabel(String currency);
 
-  /// Unit label for the inline ingredient price (e.g. per kg, l, pc).
+  /// Amount label next to a price (e.g. Price 3 · For 250 · Unit ml).
   ///
   /// In en, this message translates to:
-  /// **'Per'**
-  String get recipesPricePerLabel;
+  /// **'For'**
+  String get recipesPriceForLabel;
 
   /// Heading for the live calculated cost summary inside the recipe editor.
   ///

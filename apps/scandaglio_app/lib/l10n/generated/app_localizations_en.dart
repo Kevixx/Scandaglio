@@ -286,9 +286,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ingredientsPriceUnitLabel => 'Per';
-
-  @override
   String get ingredientsAdvancedToggle =>
       'Advanced options (waste %, category, unit conversions)';
 
@@ -528,7 +525,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get recipesPricePerLabel => 'Per';
+  String get recipesPriceForLabel => 'For';
 
   @override
   String get recipesLiveSummaryTitle => 'Live food cost preview';

@@ -9,6 +9,7 @@ import 'package:scandaglio_app/shared/formatters/decimal_input_parser.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
 import 'package:scandaglio_app/shared/widgets/inline_editor_card.dart';
 import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
+import 'package:scandaglio_app/shared/widgets/scandaglio_date_picker.dart';
 import 'package:scandaglio_app/shared/widgets/validation_banner.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
@@ -186,7 +187,7 @@ class _PurchaseEditorCardState extends ConsumerState<PurchaseEditorCard> {
   );
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(
+    final picked = await showScandaglioDatePicker(
       context: context,
       initialDate: _purchasedAt.toLocal(),
       firstDate: DateTime(2000),

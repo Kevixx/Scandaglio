@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/providers.dart';
@@ -92,6 +93,7 @@ class _CostingAddLineCardState extends ConsumerState<CostingAddLineCard> {
     }
     final workspace = await ref.read(workspaceProvider.future);
     Money? unitPrice;
+    Decimal? priceAmount;
     if (_draft.unitPriceController.text.trim().isNotEmpty) {
       final parsedPrice = parser.tryParse(_draft.unitPriceController.text);
       if (parsedPrice == null) {
@@ -99,6 +101,14 @@ class _CostingAddLineCardState extends ConsumerState<CostingAddLineCard> {
         return;
       }
       unitPrice = Money(parsedPrice, workspace.currency);
+      final rawAmount = _draft.priceAmountController.text.trim();
+      if (rawAmount.isNotEmpty) {
+        priceAmount = parser.tryParse(rawAmount);
+        if (priceAmount == null) {
+          setState(() => _errors = [l10n.validationInvalidNumber]);
+          return;
+        }
+      }
     }
 
     setState(() {
@@ -115,6 +125,7 @@ class _CostingAddLineCardState extends ConsumerState<CostingAddLineCard> {
         ingredientName: _draft.nameController.text,
         quantity: Quantity(qty, _draft.unit),
         unitPrice: unitPrice,
+        priceAmount: priceAmount,
         priceUnit: _draft.priceUnit,
       ),
       for (final existingLine in recipe.lines)

@@ -288,9 +288,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get ingredientsPriceUnitLabel => 'Per';
-
-  @override
   String get ingredientsAdvancedToggle =>
       'Opzioni avanzate (scarto %, categoria, conversioni)';
 
@@ -531,7 +528,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get recipesPricePerLabel => 'Per';
+  String get recipesPriceForLabel => 'Per';
 
   @override
   String get recipesLiveSummaryTitle => 'Anteprima food cost';

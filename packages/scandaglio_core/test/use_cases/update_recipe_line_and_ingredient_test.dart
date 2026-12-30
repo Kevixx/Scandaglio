@@ -102,6 +102,49 @@ void main() {
         expect(savedIng.name, 'Spaghetti di Gragnano');
         expect(savedIng.yieldRate, Percentage.parsePercent('95'));
         expect(savedIng.defaultUnitCost, Money.parse('0.0035', 'EUR'));
+
+        // Supports pack-size pricing (e.g. €1.40 for 500 g -> €0.0028/g).
+        final packResult = await useCase(
+          recipe: savedRecipe,
+          recipeLineId: 'line-1',
+          ingredient: savedIng,
+          ingredientsById: {savedIng.id: savedIng},
+          purchases: const [],
+          currency: 'EUR',
+          name: savedIng.name,
+          quantity: Quantity.parse('120', Unit.gram),
+          yieldRate: savedIng.yieldRate,
+          unitPrice: Money.parse('1.40', 'EUR'),
+          priceAmount: Decimal.fromInt(500),
+          priceUnit: Unit.gram,
+          priceChanged: true,
+        );
+        expect(packResult.isOk, isTrue);
+        expect(
+          (await ingredientRepo.findById(pasta.id))!.defaultUnitCost,
+          Money.parse('0.0028', 'EUR'),
+        );
+
+        // Rejects non-positive priceAmount.
+        final badPack = await useCase(
+          recipe: savedRecipe,
+          recipeLineId: 'line-1',
+          ingredient: savedIng,
+          ingredientsById: {savedIng.id: savedIng},
+          purchases: const [],
+          currency: 'EUR',
+          name: savedIng.name,
+          quantity: Quantity.parse('120', Unit.gram),
+          yieldRate: savedIng.yieldRate,
+          unitPrice: Money.parse('1.40', 'EUR'),
+          priceAmount: Decimal.zero,
+          priceUnit: Unit.gram,
+          priceChanged: true,
+        );
+        expect(
+          (badPack.failureOrNull! as ValidationFailure).codes,
+          contains(ValidationCode.quantityNotPositive),
+        );
       },
     );
 

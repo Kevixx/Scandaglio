@@ -116,8 +116,18 @@ macOS/iOS builds require a Mac with Xcode (or a macOS CI runner).
 
 ## Changelog
 
+### 2026-12-30
+
+- **Pack-size price input (`Price` + `For [ amount ] [ unit ]`) across Recipes & Ingredients:**
+  - Added pure-Dart [`UnitPriceCalculator`](packages/scandaglio_core/lib/src/costing/unit_price_calculator.dart) (with unit tests in [`unit_price_calculator_test.dart`](packages/scandaglio_core/test/costing/unit_price_calculator_test.dart)) and optional `priceAmount` (defaulting to `1`) in [`QuickRecipeLineInput`](packages/scandaglio_core/lib/src/recipes/quick_recipe_line_input.dart), [`SaveRecipeWithIngredients`](packages/scandaglio_core/lib/src/recipes/save_recipe_with_ingredients.dart), and [`UpdateRecipeLineAndIngredient`](packages/scandaglio_core/lib/src/recipes/update_recipe_line_and_ingredient.dart).
+  - Replaced single-unit `Per [ unit ]` selectors with **`For [ amount ]` + `[ Unit ]`** (EN: `For` / IT: `Per`, defaulting to `1`) across [`RecipeLineEditorRow`](apps/scandaglio_app/lib/features/recipes/presentation/recipe_line_editor_row.dart), [`RecipeLivePreviewBar`](apps/scandaglio_app/lib/features/recipes/presentation/recipe_live_preview_bar.dart), [`CostingAddLineCard`](apps/scandaglio_app/lib/features/costing/presentation/costing_add_line_card.dart), [`CostingLineInlineEditor`](apps/scandaglio_app/lib/features/costing/presentation/costing_line_inline_editor.dart), and [`IngredientEditorCard`](apps/scandaglio_app/lib/features/ingredients/presentation/ingredient_editor_card.dart) so chefs can enter pack prices directly (e.g. `€3` for `250 ml` Panna → `€12.00/l`, `€2.80` for `250 g` butter → `€11.20/kg`) with zero mental math.
+
 ### 2026-12-29
 
+- **Highlight color on new empty ingredient slots until edited:**
+  - Added `isUntouchedEmpty` to [`PurchaseLineDraft`](apps/scandaglio_app/lib/features/purchases/presentation/purchase_line_draft.dart) and [`RecipeLineDraft`](apps/scandaglio_app/lib/features/recipes/presentation/recipe_line_draft.dart), highlighting newly added blank slots in [`PurchaseLineEditorCard`](apps/scandaglio_app/lib/features/purchases/presentation/purchase_line_editor_card.dart) and [`RecipeLineEditorRow`](apps/scandaglio_app/lib/features/recipes/presentation/recipe_line_editor_row.dart) with a soft terracotta fill and accent border (`AnimatedContainer`) that smoothly clears as soon as you start writing into any field.
+- **Themed date picker dialog with proper bottom margin on Cancel / OK:**
+  - Added [`ScandaglioDatePickerDialog`](apps/scandaglio_app/lib/shared/widgets/scandaglio_date_picker.dart) (`showScandaglioDatePicker`) wrapping Flutter's `CalendarDatePicker` with `16px` bottom/side margins around **Cancel** and **OK** (replacing Material's cramped 52px action bar in [`PurchaseEditorCard`](apps/scandaglio_app/lib/features/purchases/presentation/purchase_editor_card.dart)), plus `datePickerTheme` in [`AppTheme`](apps/scandaglio_app/lib/app/app_theme.dart).
 - **Right-aligned Edit & Delete icons on Purchase cards on phones:**
   - Updated [`PurchaseCard`](apps/scandaglio_app/lib/features/purchases/presentation/purchase_card.dart) so on compact phone widths the purchase total stays on the left while the **Edit** and **Delete** icons sit flush on the right edge (matching `IngredientCard`).
 - **iOS SideStore Wi-Fi + WireGuard VPN note in Settings (`US-906`):**

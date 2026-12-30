@@ -12,11 +12,13 @@ final class RecipeLineDraft {
     String quantity = '',
     Unit? unit,
     String unitPrice = '',
+    String priceAmount = '1',
     Unit? priceUnit,
   }) : nameController = TextEditingController(text: ingredientName),
        nameFocusNode = FocusNode(),
        quantityController = TextEditingController(text: quantity),
        unitPriceController = TextEditingController(text: unitPrice),
+       priceAmountController = TextEditingController(text: priceAmount),
        unit = unit ?? Unit.gram,
        priceUnit =
            priceUnit ?? defaultPriceUnitFor((unit ?? Unit.gram).dimension);
@@ -29,12 +31,23 @@ final class RecipeLineDraft {
   final FocusNode nameFocusNode;
   final TextEditingController quantityController;
   final TextEditingController unitPriceController;
+  final TextEditingController priceAmountController;
+
+  /// Whether this newly added empty line has not been written into yet.
+  bool get isUntouchedEmpty =>
+      id == null &&
+      ingredientId == null &&
+      nameController.text.trim().isEmpty &&
+      quantityController.text.trim().isEmpty &&
+      unitPriceController.text.trim().isEmpty &&
+      priceAmountController.text.trim() == '1';
 
   void dispose() {
     nameController.dispose();
     nameFocusNode.dispose();
     quantityController.dispose();
     unitPriceController.dispose();
+    priceAmountController.dispose();
   }
 
   /// Friendly pricing unit for a measurement [dimension] (`kg`, `l`, `pc`).

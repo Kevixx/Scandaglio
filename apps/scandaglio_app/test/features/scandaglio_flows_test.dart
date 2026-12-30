@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scandaglio_app/app/app_palette.dart';
 import 'package:scandaglio_app/app/app_preferences.dart';
 import 'package:scandaglio_app/app/desktop_sidebar.dart';
 import 'package:scandaglio_app/app/mobile_bottom_nav_bar.dart';
@@ -10,6 +11,8 @@ import 'package:scandaglio_app/features/costing/presentation/costing_recipe_inli
 import 'package:scandaglio_app/features/guide/presentation/mermaid_flowchart_view.dart';
 import 'package:scandaglio_app/features/guide/presentation/mermaid_node_card.dart';
 import 'package:scandaglio_app/features/guide/presentation/price_breakdown_chart.dart';
+import 'package:scandaglio_app/features/purchases/presentation/purchase_line_editor_card.dart';
+import 'package:scandaglio_app/features/recipes/presentation/recipe_line_editor_row.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
 import 'package:scandaglio_app/shared/widgets/app_select_field.dart';
 import 'package:scandaglio_app/shared/widgets/language_flag.dart';
@@ -638,18 +641,39 @@ void main() {
         '9.10',
       );
 
-      // Add item inserts a fresh empty slot at index 0 (top), above Olive oil.
+      // Add item inserts a fresh highlighted empty slot at index 0 (top),
+      // above Olive oil, and clears the highlight as soon as you type into it.
       await tester.tap(find.text('Add item'));
       await tester.pumpAndSettle();
       final topPurchaseField = tester.widget<TextField>(
         find.widgetWithText(TextField, 'Ingredient (pick or type new)').first,
       );
       expect(topPurchaseField.controller?.text, isEmpty);
+      final emptyPurchaseCard = tester.widget<AnimatedContainer>(
+        find.descendant(
+          of: find.byType(PurchaseLineEditorCard).first,
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+      expect(
+        (emptyPurchaseCard.decoration! as BoxDecoration).color,
+        AppPalette.light.accentSoft,
+      );
       await tester.enterText(
         find.widgetWithText(TextField, 'Ingredient (pick or type new)').first,
         'Eggs',
       );
       await tester.pumpAndSettle();
+      final editedPurchaseCard = tester.widget<AnimatedContainer>(
+        find.descendant(
+          of: find.byType(PurchaseLineEditorCard).first,
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+      expect(
+        (editedPurchaseCard.decoration! as BoxDecoration).color,
+        AppPalette.light.surface,
+      );
       await tester.enterText(
         find.widgetWithText(TextField, 'Pack size').first,
         '30',
@@ -688,18 +712,39 @@ void main() {
       await tester.tap(find.widgetWithText(MenuItemButton, 'g'));
       await tester.pumpAndSettle();
 
-      // Add ingredient inserts the new slot at the top (index 0): 120 g Eggs.
+      // Add ingredient inserts a fresh highlighted empty slot at the top
+      // (index 0) and clears the highlight as soon as you type into it.
       await tester.tap(find.text('Add ingredient'));
       await tester.pumpAndSettle();
       final topRecipeField = tester.widget<TextField>(
         find.widgetWithText(TextField, 'Ingredient (pick or type new)').first,
       );
       expect(topRecipeField.controller?.text, isEmpty);
+      final emptyRecipeRow = tester.widget<AnimatedContainer>(
+        find.descendant(
+          of: find.byType(RecipeLineEditorRow).first,
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+      expect(
+        (emptyRecipeRow.decoration! as BoxDecoration).color,
+        AppPalette.light.accentSoft,
+      );
       await tester.enterText(
         find.widgetWithText(TextField, 'Ingredient (pick or type new)').first,
         'Eggs',
       );
       await tester.pumpAndSettle();
+      final editedRecipeRow = tester.widget<AnimatedContainer>(
+        find.descendant(
+          of: find.byType(RecipeLineEditorRow).first,
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+      expect(
+        (editedRecipeRow.decoration! as BoxDecoration).color,
+        AppPalette.light.surfaceSubtle,
+      );
       await tester.enterText(
         find.widgetWithText(TextField, 'Quantity').first,
         '120',
@@ -1294,6 +1339,117 @@ void main() {
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(find.text('Serve immediately'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'supports pack-size pricing (e.g. €3 for 250 ml Panna) across Recipes '
+    'and Ingredients without mental unit conversion',
+    (tester) async {
+      final harness = TestAppHarness();
+      await harness.pump(tester);
+
+      // 1. Create a recipe with Panna: 250 ml priced at €3 for 250 ml -> €3.00.
+      await tester.tap(find.text('New recipe').first);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Recipe name'),
+        'Panna cotta',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Ingredient (pick or type new)').first,
+        'Panna',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Quantity').first,
+        '250',
+      );
+      // Select ml for Quantity unit (first AppSelectField<Unit>).
+      await tester.tap(find.byType(AppSelectField<Unit>).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(MenuItemButton, 'ml'));
+      await tester.pumpAndSettle();
+
+      // Enter Price = 3, For = 250, Unit = ml (second AppSelectField<Unit>).
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Price (EUR)').first,
+        '3',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'For').first,
+        '250',
+      );
+      await tester.tap(find.byType(AppSelectField<Unit>).at(1));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(MenuItemButton, 'ml'));
+      await tester.pumpAndSettle();
+
+      // Live preview immediately calculates €3.00 (not €0.75!).
+      expect(find.text('€3.00'), findsWidgets);
+
+      await tester.ensureVisible(find.text('Save'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      // Recipe detail shows exact €3.00 plate cost and €12.00/l usable cost.
+      expect(find.text('Panna cotta'), findsOneWidget);
+      expect(find.text('€3.00'), findsWidgets);
+      expect(find.textContaining('€12.00/l'), findsOneWidget);
+
+      // 2. Edit Panna inline in Cost & scaling: €4 for 500 ml -> €8.00/l -> €2.00.
+      await tester.ensureVisible(find.text('Panna'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Panna'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Price (EUR)'),
+        '4',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'For'),
+        '500',
+      );
+      await tester.tap(find.byType(AppSelectField<Unit>).at(1));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(MenuItemButton, 'ml'));
+      await tester.pumpAndSettle();
+      expect(find.text('250 ml × €8.00/l usable = €2.00'), findsOneWidget);
+      await tester.ensureVisible(find.text('Save'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('€2.00'), findsWidgets);
+
+      // 3. Create Butter in Ingredients priced at €2.80 for 250 g -> €11.20/kg.
+      await tester.tap(find.text('Ingredients'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('New ingredient').first);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Ingredient name'),
+        'Butter',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Price (EUR, optional)'),
+        '2.80',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'For'),
+        '250',
+      );
+      await tester.tap(find.byType(AppSelectField<Unit>).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(MenuItemButton, 'g'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Save'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Butter'), findsOneWidget);
+      expect(find.textContaining('€11.20/kg'), findsOneWidget);
     },
   );
 }

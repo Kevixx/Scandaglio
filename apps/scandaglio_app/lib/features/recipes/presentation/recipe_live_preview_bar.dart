@@ -139,25 +139,30 @@ class RecipeLivePreviewBar extends StatelessWidget {
       if (qty == null || !qty.isPositive) continue;
       if (price == null || price.isNegative) continue;
 
+      final rawAmount = draft.priceAmountController.text.trim();
+      final priceAmount = rawAmount.isEmpty
+          ? Decimal.one
+          : parser.tryParse(rawAmount);
+      if (priceAmount == null || !priceAmount.isPositive) continue;
+
       final matched =
           (draft.ingredientId != null ? byId[draft.ingredientId] : null) ??
           byLower[draft.nameController.text.trim().toLowerCase()];
       final quantity = Quantity(qty, draft.unit);
-      final unitPriceMoney = Money(price, workspace.currency);
+      final apBaseCost = const UnitPriceCalculator().toBaseUnitCostFromAmount(
+        price: Money(price, workspace.currency),
+        amount: priceAmount,
+        unit: draft.priceUnit,
+        ingredient: matched,
+      );
+      if (apBaseCost == null) continue;
 
-      if (matched != null &&
-          matched.acceptsUnit(draft.unit) &&
-          matched.acceptsUnit(draft.priceUnit)) {
-        final onePriceUnitBase = matched.toBaseQuantity(
-          Quantity(Decimal.one, draft.priceUnit),
-        );
-        final apBaseCost = unitPriceMoney.dividedBy(onePriceUnitBase.amount);
+      if (matched != null && matched.acceptsUnit(draft.unit)) {
         final epBaseCost = matched.edibleUnitCost(apBaseCost);
         subtotal =
             subtotal + (epBaseCost * matched.toBaseQuantity(quantity).amount);
       } else if (draft.unit.dimension == draft.priceUnit.dimension) {
-        final baseCost = unitPriceMoney.dividedBy(draft.priceUnit.factorToBase);
-        subtotal = subtotal + (baseCost * quantity.baseAmount);
+        subtotal = subtotal + (apBaseCost * quantity.baseAmount);
       }
     }
     return subtotal;

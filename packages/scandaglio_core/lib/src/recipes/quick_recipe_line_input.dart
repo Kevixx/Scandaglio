@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:meta/meta.dart';
 import 'package:scandaglio_core/src/shared/money.dart';
 import 'package:scandaglio_core/src/shared/quantity.dart';
@@ -15,6 +16,7 @@ final class QuickRecipeLineInput {
     this.id,
     this.ingredientId,
     this.unitPrice,
+    this.priceAmount,
     this.priceUnit,
   });
 
@@ -30,8 +32,13 @@ final class QuickRecipeLineInput {
   /// Usable (EP) quantity needed for the recipe.
   final Quantity quantity;
 
-  /// Optional price per 1 [priceUnit] (e.g. `€18.00` per `kg`).
+  /// Optional price paid for [priceAmount] of [priceUnit] (e.g. `€3.00` for
+  /// `250 ml` or `€18.00` for `1 kg`).
   final Money? unitPrice;
+
+  /// Quantity of [priceUnit] that [unitPrice] pays for (defaults to `1` when
+  /// omitted, e.g. `250` for `€3.00 / 250 ml`).
+  final Decimal? priceAmount;
 
   /// Unit that [unitPrice] refers to (defaults to [quantity]'s unit when
   /// omitted).

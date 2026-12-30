@@ -27,6 +27,15 @@ final class PurchaseLineDraft {
   final TextEditingController packSizeController;
   final TextEditingController totalPriceController;
 
+  /// Whether this newly added empty line has not been written into yet.
+  bool get isUntouchedEmpty =>
+      id == null &&
+      ingredientId == null &&
+      nameController.text.trim().isEmpty &&
+      totalPriceController.text.trim().isEmpty &&
+      packCountController.text.trim() == '1' &&
+      packSizeController.text.trim() == '1';
+
   void dispose() {
     nameController.dispose();
     nameFocusNode.dispose();

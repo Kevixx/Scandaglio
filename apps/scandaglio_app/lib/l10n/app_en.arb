@@ -356,10 +356,6 @@
       }
     }
   },
-  "ingredientsPriceUnitLabel": "Per",
-  "@ingredientsPriceUnitLabel": {
-    "description": "Unit selector label next to an ingredient price (e.g. per kg, per l, per pc)."
-  },
   "ingredientsAdvancedToggle": "Advanced options (waste %, category, unit conversions)",
   "@ingredientsAdvancedToggle": {
     "description": "Expandable section label hiding optional advanced fields in the ingredient form."
@@ -696,9 +692,9 @@
       }
     }
   },
-  "recipesPricePerLabel": "Per",
-  "@recipesPricePerLabel": {
-    "description": "Unit label for the inline ingredient price (e.g. per kg, l, pc)."
+  "recipesPriceForLabel": "For",
+  "@recipesPriceForLabel": {
+    "description": "Amount label next to a price (e.g. Price 3 · For 250 · Unit ml)."
   },
   "recipesLiveSummaryTitle": "Live food cost preview",
   "@recipesLiveSummaryTitle": {

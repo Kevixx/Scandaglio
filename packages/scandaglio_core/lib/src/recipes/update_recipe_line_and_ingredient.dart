@@ -1,4 +1,5 @@
 import 'package:decimal/decimal.dart';
+import 'package:scandaglio_core/src/costing/unit_price_calculator.dart';
 import 'package:scandaglio_core/src/ingredients/ingredient.dart';
 import 'package:scandaglio_core/src/ingredients/save_ingredient.dart';
 import 'package:scandaglio_core/src/purchases/purchase.dart';
@@ -51,6 +52,7 @@ final class UpdateRecipeLineAndIngredient {
     required Unit priceUnit,
     required bool priceChanged,
     Money? unitPrice,
+    Decimal? priceAmount,
   }) async {
     final lineExists = recipe.lines.any((l) => l.id == recipeLineId);
     if (!lineExists) {
@@ -62,6 +64,7 @@ final class UpdateRecipeLineAndIngredient {
       quantity: quantity,
       yieldRate: yieldRate,
       unitPrice: unitPrice,
+      priceAmount: priceAmount,
       priceUnit: priceUnit,
       ingredient: ingredient,
       currency: currency,
@@ -70,6 +73,7 @@ final class UpdateRecipeLineAndIngredient {
 
     final newBaseUnitCost = _baseUnitCost(
       unitPrice: unitPrice,
+      priceAmount: priceAmount,
       priceUnit: priceUnit,
       ingredient: ingredient,
     );
@@ -171,6 +175,7 @@ final class UpdateRecipeLineAndIngredient {
     required Quantity quantity,
     required Percentage yieldRate,
     required Money? unitPrice,
+    required Decimal? priceAmount,
     required Unit priceUnit,
     required Ingredient ingredient,
     required String currency,
@@ -191,20 +196,26 @@ final class UpdateRecipeLineAndIngredient {
       if (!ingredient.acceptsUnit(priceUnit)) {
         codes.add(ValidationCode.unitDimensionMismatch);
       }
+      if (priceAmount != null && priceAmount <= Decimal.zero) {
+        codes.add(ValidationCode.quantityNotPositive);
+      }
     }
     return codes.toList();
   }
 
   Money? _baseUnitCost({
     required Money? unitPrice,
+    required Decimal? priceAmount,
     required Unit priceUnit,
     required Ingredient ingredient,
   }) {
     if (unitPrice == null) return null;
-    final onePriceUnitInBase = ingredient.toBaseQuantity(
-      Quantity(Decimal.one, priceUnit),
+    return const UnitPriceCalculator().toBaseUnitCostFromAmount(
+      price: unitPrice,
+      amount: priceAmount,
+      unit: priceUnit,
+      ingredient: ingredient,
     );
-    return unitPrice.dividedBy(onePriceUnitInBase.amount);
   }
 
   Purchase? _latestPurchaseFor(List<Purchase> purchases, String ingredientId) {
