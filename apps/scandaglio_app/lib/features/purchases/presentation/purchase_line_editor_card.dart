@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_palette.dart';
 import 'package:scandaglio_app/features/purchases/presentation/purchase_line_draft.dart';
@@ -7,6 +8,7 @@ import 'package:scandaglio_app/shared/formatters/money_formatter.dart';
 import 'package:scandaglio_app/shared/formatters/quantity_formatter.dart';
 import 'package:scandaglio_app/shared/localization/domain_localizer.dart';
 import 'package:scandaglio_app/shared/widgets/app_select_field.dart';
+import 'package:scandaglio_app/shared/widgets/help_info_icon.dart';
 import 'package:scandaglio_core/scandaglio_core.dart';
 
 /// Editable card for one line inside a shopping list purchase editor:
@@ -79,7 +81,23 @@ class PurchaseLineEditorCard extends StatelessWidget {
               );
               final sizeField = _buildNumericField(
                 controller: draft.packSizeController,
-                label: l10n.purchasesPackSizeLabel,
+                label: l10n.purchasesPackSizeLabel(
+                  localizer.unit(currentUnit),
+                ),
+                suffixIcon: HelpInfoIcon(
+                  title: l10n.helpPurchasePacksTitle,
+                  body: l10n.helpPurchasePacksBody,
+                  semanticLabel: l10n.helpPurchasePacksTooltip,
+                ),
+              );
+              final timesBadge = Padding(
+                padding: const EdgeInsetsDirectional.symmetric(horizontal: 4),
+                child: Text(
+                  '×',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: p.inkMuted,
+                  ),
+                ),
               );
               final unitField = _buildUnitDropdown(
                 currentUnit,
@@ -102,17 +120,18 @@ class PurchaseLineEditorCard extends StatelessWidget {
                     )
                   : null;
 
-              if (effectiveWidth >= 560) {
+              if (effectiveWidth >= 600) {
                 return Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    SizedBox(width: 215, child: ingredientField),
-                    SizedBox(width: 96, child: packsField),
-                    SizedBox(width: 112, child: sizeField),
-                    SizedBox(width: 116, child: unitField),
-                    SizedBox(width: 140, child: totalField),
+                    SizedBox(width: 210, child: ingredientField),
+                    SizedBox(width: 112, child: packsField),
+                    timesBadge,
+                    SizedBox(width: 156, child: sizeField),
+                    SizedBox(width: 110, child: unitField),
+                    SizedBox(width: 138, child: totalField),
                     ?removeButton,
                   ],
                 );
@@ -131,13 +150,18 @@ class PurchaseLineEditorCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(child: packsField),
-                      const SizedBox(width: 8),
-                      Expanded(child: sizeField),
-                    ],
-                  ),
+                  if (effectiveWidth < 260) ...[
+                    packsField,
+                    const SizedBox(height: 10),
+                    sizeField,
+                  ] else
+                    Row(
+                      children: [
+                        Expanded(flex: 4, child: packsField),
+                        timesBadge,
+                        Expanded(flex: 5, child: sizeField),
+                      ],
+                    ),
                   const SizedBox(height: 10),
                   if (effectiveWidth < 250) ...[
                     unitField,
@@ -291,11 +315,12 @@ class PurchaseLineEditorCard extends StatelessWidget {
   Widget _buildNumericField({
     required TextEditingController controller,
     required String label,
+    Widget? suffixIcon,
   }) => TextField(
     controller: controller,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     onChanged: (_) => onChanged(),
-    decoration: InputDecoration(labelText: label),
+    decoration: InputDecoration(labelText: label, suffixIcon: suffixIcon),
   );
 
   String? _unitCostPreview(
@@ -337,10 +362,14 @@ class PurchaseLineEditorCard extends StatelessWidget {
     final unitCost = line.totalPrice.dividedBy(baseQty.amount);
     final formatted = moneyFmt.formatUnitCost(unitCost, baseQty.dimension);
     final unitName = DomainLocalizer(l10n).unit(formatted.displayUnit);
+    final totalFriendly = qtyFmt.formatFriendly(line.totalQuantity);
+    final breakdownPrefix = packs == Decimal.one
+        ? totalFriendly
+        : '${qtyFmt.formatDecimal(packs)} × '
+              '${qtyFmt.format(line.packSize)} = $totalFriendly';
     final qtyText = canConvert
-        ? '${qtyFmt.formatFriendly(line.totalQuantity)} '
-              '(= ${qtyFmt.formatFriendly(baseQty)})'
-        : qtyFmt.formatFriendly(line.totalQuantity);
+        ? '$breakdownPrefix (= ${qtyFmt.formatFriendly(baseQty)})'
+        : breakdownPrefix;
     return '$qtyText • '
         '${l10n.purchasesUnitCostPreview(formatted.price, unitName)}';
   }

@@ -45,6 +45,8 @@ class _AccountSyncCardState extends ConsumerState<AccountSyncCard> {
 
     return SectionCard(
       title: l10n.syncCardTitle,
+      headerStackBelow: 250,
+      stackedTrailingAlignment: CrossAxisAlignment.end,
       trailing: _SyncStatusPill(status: status),
       child: status.isSignedIn
           ? _buildSignedInBody(context, l10n, status)

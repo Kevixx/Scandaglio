@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scandaglio_app/app/app_palette.dart';
+import 'package:scandaglio_app/app/providers.dart';
 import 'package:scandaglio_app/features/updates/app_update_launcher.dart';
 import 'package:scandaglio_app/features/updates/app_update_progress.dart';
 import 'package:scandaglio_app/features/updates/providers.dart';
 import 'package:scandaglio_app/l10n/generated/app_localizations.dart';
+import 'package:scandaglio_app/shared/formatters/date_formatter.dart';
 import 'package:scandaglio_app/shared/widgets/responsive_header.dart';
 import 'package:scandaglio_app/shared/widgets/section_card.dart';
 import 'package:scandaglio_app/shared/widgets/status_pill.dart';
@@ -21,50 +23,77 @@ class AppUpdateCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Re-evaluate relative "Last checked" age whenever the Settings tab
+    // becomes active again inside StatefulShellRoute.indexedStack.
+    TickerMode.valuesOf(context);
     final l10n = AppLocalizations.of(context)!; // App always installs l10n.
     final p = AppPalette.of(context);
     final status = ref.watch(appUpdateProvider);
     final platform = ref.watch(appUpdateLauncherProvider).platform;
+    final nowUtc = ref.read(clockProvider).nowUtc();
+    final locale = Localizations.localeOf(context).toLanguageTag();
     final release = status.latestRelease;
     final progress = status.progress;
     final isRestarting = progress?.stage == UpdateStage.restarting;
+    final lastCheckedLabel = status.lastCheckedAt == null
+        ? null
+        : _formatLastChecked(
+            l10n: l10n,
+            locale: locale,
+            checkedAtUtc: status.lastCheckedAt!,
+            nowUtc: nowUtc,
+          );
 
     return SectionCard(
       title: l10n.updateCardTitle,
+      headerStackBelow: 250,
+      stackedTrailingAlignment: CrossAxisAlignment.end,
       trailing: _buildStatusPill(l10n, status),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            alignment: WrapAlignment.spaceBetween,
-            children: [
-              Text(
-                l10n.updateCurrentVersionLabel(status.currentVersion.toTag()),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: p.inkMuted,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+          ResponsiveHeader(
+            stackBelow: 250,
+            stackedTrailingAlignment: CrossAxisAlignment.end,
+            leading: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.updateCurrentVersionLabel(status.currentVersion.toTag()),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: p.inkMuted,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
-              ),
-              if (release == null)
-                TextButton.icon(
-                  onPressed: status.isChecking
-                      ? null
-                      : () => ref
-                            .read(appUpdateProvider.notifier)
-                            .checkNow(userInitiated: true),
-                  icon: status.isChecking
-                      ? const SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.refresh, size: 18),
-                  label: Text(l10n.updateCheckNowButton),
-                ),
-            ],
+                if (lastCheckedLabel != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    lastCheckedLabel,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: p.inkMuted,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            trailing: release == null
+                ? TextButton.icon(
+                    onPressed: status.isChecking
+                        ? null
+                        : () => ref
+                              .read(appUpdateProvider.notifier)
+                              .checkNow(userInitiated: true),
+                    icon: status.isChecking
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.refresh, size: 18),
+                    label: Text(l10n.updateCheckNowButton),
+                  )
+                : null,
           ),
           if (platform == UpdatePlatformKind.ios && release == null) ...[
             const SizedBox(height: 8),
@@ -183,6 +212,27 @@ class AppUpdateCard extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  static String _formatLastChecked({
+    required AppLocalizations l10n,
+    required String locale,
+    required DateTime checkedAtUtc,
+    required DateTime nowUtc,
+  }) {
+    final fmt = DateFormatter(locale);
+    final diff = nowUtc.difference(checkedAtUtc);
+    final time = fmt.formatTime(checkedAtUtc);
+    if (diff.isNegative || diff.inMinutes < 1) {
+      return l10n.updateLastCheckedJustNow(time);
+    }
+    if (diff.inHours < 1) {
+      return l10n.updateLastCheckedMinutesAgo(diff.inMinutes, time);
+    }
+    if (diff.inHours < 24) {
+      return l10n.updateLastCheckedHoursAgo(diff.inHours, time);
+    }
+    return l10n.updateLastCheckedAt(fmt.formatDateTime(checkedAtUtc));
   }
 
   Widget _buildStatusPill(AppLocalizations l10n, AppUpdateStatus status) {

@@ -559,13 +559,18 @@
   "@purchasesIngredientLabel": {
     "description": "Dropdown label for selecting an ingredient in a purchase line."
   },
-  "purchasesPackCountLabel": "Packs",
+  "purchasesPackCountLabel": "Packs (qty)",
   "@purchasesPackCountLabel": {
     "description": "Label for number of packs bought."
   },
-  "purchasesPackSizeLabel": "Pack size",
+  "purchasesPackSizeLabel": "Pack size ({unit})",
   "@purchasesPackSizeLabel": {
-    "description": "Label for size of each pack."
+    "description": "Label for size of each pack in the selected unit (e.g. Pack size (ml)).",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
   },
   "purchasesUnitLabel": "Unit",
   "@purchasesUnitLabel": {
@@ -1244,6 +1249,18 @@
   "helpUsableYieldTooltip": "Explain usable yield",
   "@helpUsableYieldTooltip": {
     "description": "Accessible label for the question-mark help button inside the Usable yield field."
+  },
+  "helpPurchasePacksTitle": "Packs × Pack size",
+  "@helpPurchasePacksTitle": {
+    "description": "Popup heading explaining Packs vs Pack size in Purchases."
+  },
+  "helpPurchasePacksBody": "Packs (qty) is how many cartons, bottles, or bags you bought (e.g. 5).\n\nPack size is the amount inside each pack in the selected unit (e.g. 250 ml each).\n\nExample: 5 × 250 ml = 1.25 l total. Line total is what you paid for all 5 packs combined.",
+  "@helpPurchasePacksBody": {
+    "description": "Concise popup explanation distinguishing pack count from pack size with a worked example."
+  },
+  "helpPurchasePacksTooltip": "Explain packs and pack size",
+  "@helpPurchasePacksTooltip": {
+    "description": "Accessible label for the question-mark help button inside Pack size."
   },
   "settingsCostingMethodLabel": "Ingredient costing method",
   "@settingsCostingMethodLabel": {
@@ -1982,6 +1999,48 @@
   "updateIosRequirementsNote": "Note: for now, iOS can only be updated on Wi-Fi with the WireGuard SideStore VPN connected, from SideStore.",
   "@updateIosRequirementsNote": {
     "description": "Informational caption shown inside App & updates on iOS explaining the current Wi-Fi + WireGuard SideStore VPN requirement."
+  },
+  "updateLastCheckedJustNow": "Last checked: just now · {time}",
+  "@updateLastCheckedJustNow": {
+    "description": "Timestamp shown under Installed version when the last update check was under one minute ago.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "updateLastCheckedMinutesAgo": "{minutes, plural, =1{Last checked: 1 min ago · {time}} other{Last checked: {minutes} min ago · {time}}}",
+  "@updateLastCheckedMinutesAgo": {
+    "description": "Relative + clock timestamp shown when the last update check was 1–59 minutes ago.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "updateLastCheckedHoursAgo": "{hours, plural, =1{Last checked: 1 hour ago · {time}} other{Last checked: {hours} hours ago · {time}}}",
+  "@updateLastCheckedHoursAgo": {
+    "description": "Relative + clock timestamp shown when the last update check was 1–23 hours ago.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "updateLastCheckedAt": "Last checked: {timestamp}",
+  "@updateLastCheckedAt": {
+    "description": "Localized date and time shown when the last update check was 24+ hours ago.",
+    "placeholders": {
+      "timestamp": {
+        "type": "String"
+      }
+    }
   },
   "updateHintLinux": "Runs update-scandaglio with live progress to rebuild and reopen Scandaglio, or run the command below from any terminal.",
   "@updateHintLinux": {

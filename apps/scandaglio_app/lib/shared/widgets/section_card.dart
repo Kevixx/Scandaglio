@@ -8,11 +8,15 @@ class SectionCard extends StatelessWidget {
     required this.child,
     this.title,
     this.trailing,
+    this.headerStackBelow = 380,
+    this.stackedTrailingAlignment = CrossAxisAlignment.start,
     super.key,
   });
 
   final String? title;
   final Widget? trailing;
+  final double headerStackBelow;
+  final CrossAxisAlignment stackedTrailingAlignment;
   final Widget child;
 
   @override
@@ -33,7 +37,8 @@ class SectionCard extends StatelessWidget {
           if (title != null || trailing != null) ...[
             if (title != null)
               ResponsiveHeader(
-                stackBelow: 380,
+                stackBelow: headerStackBelow,
+                stackedTrailingAlignment: stackedTrailingAlignment,
                 leading: Text(
                   title!, // Checked non-null above.
                   style: theme.textTheme.titleMedium,

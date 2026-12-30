@@ -432,10 +432,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get purchasesIngredientLabel => 'Ingrediente';
 
   @override
-  String get purchasesPackCountLabel => 'Confezioni';
+  String get purchasesPackCountLabel => 'Confezioni (n.)';
 
   @override
-  String get purchasesPackSizeLabel => 'Formato';
+  String purchasesPackSizeLabel(String unit) {
+    return 'Formato ($unit)';
+  }
 
   @override
   String get purchasesUnitLabel => 'Unità';
@@ -901,6 +903,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpUsableYieldTooltip => 'Spiega resa utile';
+
+  @override
+  String get helpPurchasePacksTitle => 'Confezioni × Formato';
+
+  @override
+  String get helpPurchasePacksBody =>
+      'Confezioni (n.) indica quanti cartoni, bottiglie o pacchi hai comprato (es. 5).\n\nFormato è la quantità in ogni confezione nell\'unità scelta (es. 250 ml ciascuno).\n\nEsempio: 5 × 250 ml = 1,25 l totali. Il totale riga è quanto hai pagato per tutte le 5 confezioni.';
+
+  @override
+  String get helpPurchasePacksTooltip => 'Spiega confezioni e formato';
 
   @override
   String get settingsCostingMethodLabel => 'Metodo di calcolo costo';
@@ -1501,6 +1513,38 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get updateIosRequirementsNote =>
       'Nota: per ora iOS può essere aggiornato solo sotto Wi-Fi con la VPN WireGuard di SideStore connessa, da SideStore.';
+
+  @override
+  String updateLastCheckedJustNow(String time) {
+    return 'Ultimo controllo: adesso · $time';
+  }
+
+  @override
+  String updateLastCheckedMinutesAgo(int minutes, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Ultimo controllo: $minutes min fa · $time',
+      one: 'Ultimo controllo: 1 min fa · $time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updateLastCheckedHoursAgo(int hours, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Ultimo controllo: $hours ore fa · $time',
+      one: 'Ultimo controllo: 1 ora fa · $time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updateLastCheckedAt(String timestamp) {
+    return 'Ultimo controllo: $timestamp';
+  }
 
   @override
   String get updateHintLinux =>

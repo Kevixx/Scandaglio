@@ -285,9 +285,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.widgetWithText(TextField, 'Packs'), '2');
       await tester.enterText(
-        find.widgetWithText(TextField, 'Pack size'),
+        find.widgetWithText(TextField, 'Packs (qty)'),
+        '2',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Pack size (kg)'),
         '2.5',
       );
       await tester.enterText(
@@ -295,7 +298,7 @@ void main() {
         '15,00',
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining('5 kg'), findsOneWidget);
+      expect(find.textContaining('2 × 2.5 kg = 5 kg'), findsOneWidget);
 
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
@@ -674,8 +677,17 @@ void main() {
         (editedPurchaseCard.decoration! as BoxDecoration).color,
         AppPalette.light.surface,
       );
+      // Pack size label shows the live unit (pc) and includes a ? help popup.
+      final packHelp = find.bySemanticsLabel('Explain packs and pack size');
+      expect(packHelp, findsWidgets);
+      await tester.ensureVisible(packHelp.first);
+      await tester.pumpAndSettle();
+      await tester.tap(packHelp.first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Packs × Pack size'), findsOneWidget);
+
       await tester.enterText(
-        find.widgetWithText(TextField, 'Pack size').first,
+        find.widgetWithText(TextField, 'Pack size (pc)').first,
         '30',
       );
       await tester.enterText(

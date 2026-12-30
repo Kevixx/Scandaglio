@@ -159,8 +159,8 @@ void main() {
           final addLineRect = tester.getRect(find.text(addLineLabel));
           expect(addLineRect.right, lessThanOrEqualTo(editorRect.right));
 
-          // Packs field gets generous width (never cramped to 80px "Pa...").
-          final packsLabel = isItalian ? 'Confezioni' : 'Packs';
+          // Packs (qty) field gets generous width (never cramped to "Pa...").
+          final packsLabel = isItalian ? 'Confezioni (n.)' : 'Packs (qty)';
           final packsField = find.ancestor(
             of: find.text(packsLabel),
             matching: find.byType(TextField),

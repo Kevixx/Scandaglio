@@ -767,14 +767,14 @@ abstract class AppLocalizations {
   /// Label for number of packs bought.
   ///
   /// In en, this message translates to:
-  /// **'Packs'**
+  /// **'Packs (qty)'**
   String get purchasesPackCountLabel;
 
-  /// Label for size of each pack.
+  /// Label for size of each pack in the selected unit (e.g. Pack size (ml)).
   ///
   /// In en, this message translates to:
-  /// **'Pack size'**
-  String get purchasesPackSizeLabel;
+  /// **'Pack size ({unit})'**
+  String purchasesPackSizeLabel(String unit);
 
   /// Label for unit dropdown.
   ///
@@ -1512,6 +1512,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Explain usable yield'**
   String get helpUsableYieldTooltip;
+
+  /// Popup heading explaining Packs vs Pack size in Purchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Packs × Pack size'**
+  String get helpPurchasePacksTitle;
+
+  /// Concise popup explanation distinguishing pack count from pack size with a worked example.
+  ///
+  /// In en, this message translates to:
+  /// **'Packs (qty) is how many cartons, bottles, or bags you bought (e.g. 5).\n\nPack size is the amount inside each pack in the selected unit (e.g. 250 ml each).\n\nExample: 5 × 250 ml = 1.25 l total. Line total is what you paid for all 5 packs combined.'**
+  String get helpPurchasePacksBody;
+
+  /// Accessible label for the question-mark help button inside Pack size.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain packs and pack size'**
+  String get helpPurchasePacksTooltip;
 
   /// Label for selecting last price vs weighted average.
   ///
@@ -2544,6 +2562,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Note: for now, iOS can only be updated on Wi-Fi with the WireGuard SideStore VPN connected, from SideStore.'**
   String get updateIosRequirementsNote;
+
+  /// Timestamp shown under Installed version when the last update check was under one minute ago.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked: just now · {time}'**
+  String updateLastCheckedJustNow(String time);
+
+  /// Relative + clock timestamp shown when the last update check was 1–59 minutes ago.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{Last checked: 1 min ago · {time}} other{Last checked: {minutes} min ago · {time}}}'**
+  String updateLastCheckedMinutesAgo(int minutes, String time);
+
+  /// Relative + clock timestamp shown when the last update check was 1–23 hours ago.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{Last checked: 1 hour ago · {time}} other{Last checked: {hours} hours ago · {time}}}'**
+  String updateLastCheckedHoursAgo(int hours, String time);
+
+  /// Localized date and time shown when the last update check was 24+ hours ago.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked: {timestamp}'**
+  String updateLastCheckedAt(String timestamp);
 
   /// Short platform hint shown in Settings on Linux.
   ///

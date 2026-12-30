@@ -210,6 +210,32 @@ void main() {
           surfaceSize: const Size(390, 844),
         );
 
+        // Up to date pill stays on the top-right corner on phone widths.
+        final titleRect = tester.getRect(find.text('App & updates'));
+        final pillRect = tester.getRect(find.text('Up to date'));
+        expect(pillRect.center.dx, greaterThan(390 / 2));
+        expect((pillRect.center.dy - titleRect.center.dy).abs(), lessThan(20));
+
+        // Shows when the last check ran (just now -> min ago -> hours ago).
+        expect(find.textContaining('Last checked: just now'), findsOneWidget);
+
+        harness.clock.advance(const Duration(minutes: 12));
+        await tester.tap(find.text('Recipes').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Settings').last);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Last checked: 12 min ago'), findsOneWidget);
+
+        harness.clock.advance(const Duration(hours: 2));
+        await tester.tap(find.text('Recipes').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Settings').last);
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('Last checked: 2 hours ago'),
+          findsOneWidget,
+        );
+
         expect(
           find.textContaining(
             'Wi-Fi with the WireGuard SideStore VPN connected, from SideStore',

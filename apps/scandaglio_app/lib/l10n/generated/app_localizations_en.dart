@@ -430,10 +430,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get purchasesIngredientLabel => 'Ingredient';
 
   @override
-  String get purchasesPackCountLabel => 'Packs';
+  String get purchasesPackCountLabel => 'Packs (qty)';
 
   @override
-  String get purchasesPackSizeLabel => 'Pack size';
+  String purchasesPackSizeLabel(String unit) {
+    return 'Pack size ($unit)';
+  }
 
   @override
   String get purchasesUnitLabel => 'Unit';
@@ -896,6 +898,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpUsableYieldTooltip => 'Explain usable yield';
+
+  @override
+  String get helpPurchasePacksTitle => 'Packs × Pack size';
+
+  @override
+  String get helpPurchasePacksBody =>
+      'Packs (qty) is how many cartons, bottles, or bags you bought (e.g. 5).\n\nPack size is the amount inside each pack in the selected unit (e.g. 250 ml each).\n\nExample: 5 × 250 ml = 1.25 l total. Line total is what you paid for all 5 packs combined.';
+
+  @override
+  String get helpPurchasePacksTooltip => 'Explain packs and pack size';
 
   @override
   String get settingsCostingMethodLabel => 'Ingredient costing method';
@@ -1488,6 +1500,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get updateIosRequirementsNote =>
       'Note: for now, iOS can only be updated on Wi-Fi with the WireGuard SideStore VPN connected, from SideStore.';
+
+  @override
+  String updateLastCheckedJustNow(String time) {
+    return 'Last checked: just now · $time';
+  }
+
+  @override
+  String updateLastCheckedMinutesAgo(int minutes, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Last checked: $minutes min ago · $time',
+      one: 'Last checked: 1 min ago · $time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updateLastCheckedHoursAgo(int hours, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Last checked: $hours hours ago · $time',
+      one: 'Last checked: 1 hour ago · $time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updateLastCheckedAt(String timestamp) {
+    return 'Last checked: $timestamp';
+  }
 
   @override
   String get updateHintLinux =>
